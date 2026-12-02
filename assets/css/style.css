@@ -270,8 +270,7 @@ kbd {
   gap: 12px;
 }
 .card {
-  display: block;
-  padding: 15px 17px;
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -283,10 +282,15 @@ kbd {
   border-color: var(--accent);
   box-shadow: var(--shadow-lg);
 }
+.card-link {
+  display: block;
+  padding: 15px 17px;
+}
 .card .name {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding-right: 22px;
   font-weight: 600;
   font-size: 0.98rem;
 }
@@ -308,6 +312,136 @@ kbd {
   color: var(--accent);
   opacity: 0.85;
 }
+.card .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+}
+.card .tags .tag {
+  font-size: 0.68rem;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+mark {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+/* 收藏按钮 */
+.fav {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.15s, color 0.15s, transform 0.15s;
+}
+.card:hover .fav { opacity: 1; }
+.fav:hover { transform: scale(1.15); }
+.fav[aria-pressed="true"] {
+  color: #f5a623;
+  opacity: 1;
+}
+
+/* 标签云 / 标签页 */
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.85rem;
+  transition: all 0.15s;
+}
+.tag-pill:hover { color: var(--text); border-color: var(--accent); }
+.tag-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.tag-n {
+  font-size: 0.72em;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.tag-pill.active .tag-n { background: rgba(255, 255, 255, 0.25); color: #fff; }
+
+.tags-bar { margin-bottom: 14px; }
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tag-chip:hover { color: var(--text); border-color: var(--accent); }
+.tag-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.tag-chip.active .tag-n { background: rgba(255,255,255,.25); color: #fff; }
+
+.tag-head { margin-bottom: 18px; }
+.tag-head h1 { margin: 0 0 6px; font-size: clamp(1.4rem, 3.5vw, 1.9rem); letter-spacing: -0.02em; }
+.shown-count { margin: 0 0 12px; color: var(--muted); font-size: 0.8rem; min-height: 1em; }
+
+/* 回到顶部 */
+.back-to-top {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+  z-index: 60;
+}
+.back-to-top.show { opacity: 1; visibility: visible; transform: none; }
+.back-to-top:hover { border-color: var(--accent); }
 
 /* ---------- Search results ---------- */
 #search-results { margin-top: 40px; }

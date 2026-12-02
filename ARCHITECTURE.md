@@ -7,16 +7,18 @@
 
 | 层 | 位置 | 职责 |
 |----|------|------|
-| 数据层 | `data/sites.json` | 分类、站点、标签、描述。唯一内容来源 |
-| 视图层 | `index.html` / `category.html` / `about.html` / `404.html` + `assets/css/style.css` | 结构、样式、主题，无业务数据 |
-| 逻辑层 | `assets/js/core.js` `home.js` `category.js` | 拉数据、渲染卡片、搜索过滤、主题持久化 |
+| 数据层 | `data/sites.json` | 分类、站点、标签、描述、精选。唯一内容来源 |
+| 视图层 | 6 个 HTML + `assets/css/style.css` | 结构、样式、主题，无业务数据 |
+| 逻辑层 | `assets/js/core.js` + 4 个页面脚本 | 拉数据、渲染卡片、搜索高亮、标签聚合、收藏、主题 |
 | 交付层 | `.github/workflows/deploy.yml` | push → 打包根目录 → GitHub Pages |
 
 ## 页面与路由
-无框架、无 SPA 路由，用多页 + 查询参数，简单可预测：
+无框架、无 SPA 路由。多页 + 查询参数，简单可预测、可直接分享链接：
 
-- `/` → 首页（分类概览 + 预览 + 全局搜索）
-- `/category.html?id=dev|design|learn|deploy` → 分类页
+- `/` → 首页
+- `/category.html?id=dev` → 分类页
+- `/tags.html` / `/tags.html?tag=工具` → 标签云 / 标签筛选
+- `/favorites.html` → 收藏
 - `/about.html` → 关于
 - `404.html` → Pages 兜底
 
@@ -24,7 +26,7 @@
 
 ```ts
 type Site = {
-  id?: string;         // 可选，用于 featured 引用 / 深链
+  id?: string;         // 建议填：收藏的键、featured 的引用；缺省回退 url
   name: string;
   url: string;
   desc?: string;
@@ -41,17 +43,39 @@ type SiteData = {
   title?: string;
   subtitle?: string;
   description?: string;
-  featured?: string[]; // 预留：首页精选（按 site.id）
+  featured?: string[]; // 首页"精选推荐"，按 site.id 引用
   categories: Category[];
 };
 ```
 
+## core.js 的职责
+页面脚本只写自己那点差异，公共能力全部在这里：
+
+| 导出 | 作用 |
+|------|------|
+| `loadData()` | fetch + 错误包装 |
+| `allSites()` / `keyOf()` | 扁平化所有站点 / 取稳定键（id 或 url） |
+| `matchSite()` | 搜索匹配：名称 / 描述 / 域名 / 标签 |
+| `highlight()` | 先转义再 `<mark>` 高亮，避免 XSS |
+| `tagIndex()` | 汇总标签及出现次数，降序 |
+| `getFavs()` / `toggleFav()` / `onFavChange()` | localStorage 收藏，派发自定义事件 |
+| `siteCard()` / `siteGrid()` | 卡片与网格 HTML |
+| `initFavButtons()` | 事件委托绑定所有 ☆ 按钮（每页一次） |
+| `initChrome()` | 主题 + 收藏委托 + 年份 + 回到顶部，每页一行调用 |
+
 ## 渲染流程
 1. `loadData()` → `fetch('data/sites.json')`，失败给出可读错误。
-2. 首页：统计分类数/资源数 → 渲染分类概览卡 → 渲染各分类前 4 个站点 + "查看全部"。
-3. 搜索：输入即过滤（名称 / 描述 / 域名 / 标签），命中时隐藏概览、只显示结果网格；`/` 键聚焦搜索框。
-4. 分类页：读 `?id=`，找不到就回落到第一个分类；渲染面包屑、标题、兄弟分类 chips、完整网格 + 站内搜索。
-5. 主题：`html[data-theme]` 优先，否则跟随 `prefers-color-scheme`；选择存 `localStorage`。
+2. 首页：统计 → 精选（featured）→ 分类概览卡 → 热门标签（前 14）→ 各分类前 4 个 + "查看全部"。
+3. 搜索：输入即过滤，命中时隐藏浏览区、只显示结果网格并高亮关键词；`/` 聚焦、`Esc` 清空。
+4. 分类页：读 `?id=`，找不到回落到第一个分类；渲染面包屑、标题、兄弟分类 chips、分类内标签 chips、网格。
+5. 标签页：无 `tag` 参数时只显示标签云；有参数时显示该标签下资源 + 搜索。
+6. 收藏页：从 localStorage 读键，过滤 `allSites()`；监听 `webgo-favs-change` 实时刷新。
+7. 主题：`html[data-theme]` 优先，否则跟随 `prefers-color-scheme`；选择存 `localStorage`。
+
+## 样式约定
+- CSS 变量集中在 `:root`，深浅色两套值，组件只引用变量。
+- 断点：`680px`（手机：隐藏次级导航、网格两列起）、`400px`（单列）。
+- 卡片是 `position: relative` 容器 + 内部 `.card-link` 铺满 + 绝对定位的 `.fav` 按钮，保证整卡可点且按钮不触发跳转。
 
 ## 部署流程
 - 触发：`push` 到 `main`，或手动 `workflow_dispatch`。
@@ -60,9 +84,8 @@ type SiteData = {
 - 站点在 `https://<user>.github.io/webgo/` 子路径下，站内链接用相对路径，404 页用绝对子路径。
 
 ## 扩展方向（按需）
-- **精选区**：`featured` 字段已预留，首页可加"编辑推荐"横条。
-- **排序/置顶**：`Site` 增加 `weight` 字段，渲染前排序。
-- **标签页**：由 `tags` 汇总生成 `tag.html?t=xxx`，做交叉索引。
-- **数据校验**：`scripts/validate.mjs` 在 CI 里校验 JSON 结构与 URL 合法性，坏数据直接挡住部署。
-- **收藏**：`localStorage` 存收藏的 `site.id`，首页加"我的收藏"。
+- **排序/置顶**：`Site` 增加 `weight`，渲染前排序。
+- **数据校验**：`scripts/validate.mjs` 在 CI 校验 JSON 结构与 URL 合法性、id 唯一，坏数据挡住部署。
+- **搜索增强**：多维打分（名称命中 > 标签 > 描述）、拼音首字母。
+- **导入/导出收藏**：把 localStorage 导出为 JSON 文件，可跨设备迁移。
 - **后端化**：若需用户提交/审核，可接 GitHub Issues 表单，前端结构不变。

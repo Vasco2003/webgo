@@ -15,6 +15,8 @@
     </a>
     <nav class="topnav">
       <a href="index.html">首页</a>
+      <a href="tags.html">标签</a>
+      <a href="favorites.html">收藏</a>
       <a href="about.html">关于</a>
       <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">GitHub</a>
       <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
@@ -31,13 +33,16 @@
     <div class="page-head">
       <h1 id="cat-title">分类</h1>
       <p id="cat-desc" class="page-desc"></p>
-      <p id="cat-count" class="page-count"></p>
+      <p class="page-count" id="cat-count"></p>
     </div>
 
     <div class="toolbar">
       <input id="search" type="search" placeholder="搜索…" autocomplete="off" />
       <div id="siblings" class="chips"></div>
     </div>
+
+    <div id="cat-tags" class="chips tags-bar" hidden></div>
+    <p class="shown-count" id="shown-count"></p>
 
     <div id="list"></div>
     <p class="empty" id="empty" hidden>这个分类下没有匹配的资源 🔍</p>
@@ -50,6 +55,8 @@
       <a href="about.html">关于本页</a>
     </p>
   </footer>
+
+  <button class="back-to-top" data-back-to-top type="button" aria-label="回到顶部">↑</button>
 
   <script type="module" src="assets/js/category.js"></script>
 </body>

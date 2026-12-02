@@ -1,8 +1,8 @@
 {
   "title": "WEbGO",
   "subtitle": "精选开发与设计资源，一页直达",
-  "description": "WEbGO 是一个零构建、可直接部署的资源导航站：按分类收录常用开发、设计、学习与部署资源，支持搜索与深色模式。",
-  "featured": ["github", "mdn", "figma", "unsplash", "roadmap-sh", "vercel"],
+  "description": "WEbGO 是一个零构建、可直接部署的资源导航站：按分类收录常用开发、设计、学习与部署资源，支持搜索、标签与收藏。",
+  "featured": ["github", "mdn", "figma", "roadmap-sh", "vercel", "unsplash"],
   "categories": [
     {
       "id": "dev",
@@ -10,12 +10,14 @@
       "icon": "🛠️",
       "desc": "写代码、查文档、调试时最常打开的那几个",
       "sites": [
-        { "id": "github", "name": "GitHub", "url": "https://github.com", "desc": "代码托管与协作平台", "tags": ["git", "协作"] },
-        { "id": "mdn", "name": "MDN", "url": "https://developer.mozilla.org", "desc": "Web 技术权威文档", "tags": ["文档", "web"] },
+        { "id": "github", "name": "GitHub", "url": "https://github.com", "desc": "代码托管与协作平台", "tags": ["Git", "协作"] },
+        { "id": "mdn", "name": "MDN", "url": "https://developer.mozilla.org", "desc": "Web 技术权威文档", "tags": ["文档", "Web"] },
         { "id": "caniuse", "name": "Can I use", "url": "https://caniuse.com", "desc": "浏览器特性兼容查询", "tags": ["兼容性"] },
-        { "id": "regex101", "name": "regex101", "url": "https://regex101.com", "desc": "正则表达式在线调试", "tags": ["正则"] },
-        { "id": "npm", "name": "npm", "url": "https://www.npmjs.com", "desc": "JavaScript 包仓库", "tags": ["包管理"] },
-        { "id": "devtools", "name": "Chrome DevTools", "url": "https://developer.chrome.com/docs/devtools", "desc": "浏览器调试工具官方文档", "tags": ["调试", "浏览器"] }
+        { "id": "regex101", "name": "regex101", "url": "https://regex101.com", "desc": "正则表达式在线调试", "tags": ["正则", "工具"] },
+        { "id": "npm", "name": "npm", "url": "https://www.npmjs.com", "desc": "JavaScript 包仓库", "tags": ["包管理", "Node"] },
+        { "id": "devtools", "name": "Chrome DevTools", "url": "https://developer.chrome.com/docs/devtools", "desc": "浏览器调试工具官方文档", "tags": ["调试", "浏览器"] },
+        { "id": "stackoverflow", "name": "Stack Overflow", "url": "https://stackoverflow.com", "desc": "程序员问答社区", "tags": ["问答"] },
+        { "id": "vscode", "name": "VS Code", "url": "https://code.visualstudio.com", "desc": "主流轻量代码编辑器", "tags": ["编辑器"] }
       ]
     },
     {
@@ -27,8 +29,10 @@
         { "id": "figma", "name": "Figma", "url": "https://figma.com", "desc": "在线协作设计工具", "tags": ["UI", "协作"] },
         { "id": "unsplash", "name": "Unsplash", "url": "https://unsplash.com", "desc": "免费高清图片素材", "tags": ["图片"] },
         { "id": "google-fonts", "name": "Google Fonts", "url": "https://fonts.google.com", "desc": "免费开源字体库", "tags": ["字体"] },
-        { "id": "coolors", "name": "Coolors", "url": "https://coolors.co", "desc": "配色方案生成器", "tags": ["配色"] },
-        { "id": "iconify", "name": "Iconify", "url": "https://icon-sets.iconify.design", "desc": "海量开源图标集合", "tags": ["图标"] }
+        { "id": "coolors", "name": "Coolors", "url": "https://coolors.co", "desc": "配色方案生成器", "tags": ["配色", "工具"] },
+        { "id": "iconify", "name": "Iconify", "url": "https://icon-sets.iconify.design", "desc": "海量开源图标集合", "tags": ["图标"] },
+        { "id": "dribbble", "name": "Dribbble", "url": "https://dribbble.com", "desc": "设计师作品灵感社区", "tags": ["灵感"] },
+        { "id": "undraw", "name": "unDraw", "url": "https://undraw.co", "desc": "可换色开源插画库", "tags": ["插画"] }
       ]
     },
     {
@@ -37,10 +41,12 @@
       "icon": "📚",
       "desc": "从入门到进阶的系统学习路径",
       "sites": [
-        { "id": "freecodecamp", "name": "freeCodeCamp", "url": "https://freecodecamp.org", "desc": "免费编程课程与实践", "tags": ["课程"] },
+        { "id": "freecodecamp", "name": "freeCodeCamp", "url": "https://freecodecamp.org", "desc": "免费编程课程与实践", "tags": ["课程", "免费"] },
         { "id": "roadmap-sh", "name": "Roadmap.sh", "url": "https://roadmap.sh", "desc": "开发者学习路线图", "tags": ["路线图"] },
         { "id": "coursera", "name": "Coursera", "url": "https://coursera.org", "desc": "大学级在线课程", "tags": ["课程"] },
-        { "id": "leetcode", "name": "LeetCode", "url": "https://leetcode.cn", "desc": "算法题练习与面试准备", "tags": ["算法"] }
+        { "id": "leetcode", "name": "LeetCode", "url": "https://leetcode.cn", "desc": "算法题练习与面试准备", "tags": ["算法", "面试"] },
+        { "id": "javascript-info", "name": "现代 JavaScript 教程", "url": "https://zh.javascript.info", "desc": "系统深入的中文 JS 教程", "tags": ["JavaScript", "教程"] },
+        { "id": "rust-book", "name": "Rust 程序设计语言", "url": "https://kaisery.github.io/trpl-zh-cn", "desc": "Rust 官方书中文版", "tags": ["Rust", "教程"] }
       ]
     },
     {
@@ -49,9 +55,25 @@
       "icon": "🚀",
       "desc": "把静态站和前端项目免费发到线上",
       "sites": [
-        { "id": "github-pages", "name": "GitHub Pages", "url": "https://pages.github.com", "desc": "静态站点免费托管", "tags": ["静态"] },
+        { "id": "github-pages", "name": "GitHub Pages", "url": "https://pages.github.com", "desc": "静态站点免费托管", "tags": ["静态", "免费"] },
         { "id": "vercel", "name": "Vercel", "url": "https://vercel.com", "desc": "前端项目一键部署", "tags": ["前端"] },
-        { "id": "cloudflare-pages", "name": "Cloudflare Pages", "url": "https://pages.cloudflare.com", "desc": "边缘加速静态托管", "tags": ["CDN"] }
+        { "id": "cloudflare-pages", "name": "Cloudflare Pages", "url": "https://pages.cloudflare.com", "desc": "边缘加速静态托管", "tags": ["CDN", "静态"] },
+        { "id": "netlify", "name": "Netlify", "url": "https://netlify.com", "desc": "带 CI 的静态站点平台", "tags": ["静态"] },
+        { "id": "railway", "name": "Railway", "url": "https://railway.app", "desc": "全栈应用快速部署", "tags": ["后端"] }
+      ]
+    },
+    {
+      "id": "toolbox",
+      "name": "效率工具",
+      "icon": "⚡",
+      "desc": "格式转换、图片压缩、临时传输这类小事",
+      "sites": [
+        { "id": "squoosh", "name": "Squoosh", "url": "https://squoosh.app", "desc": "浏览器内图片压缩", "tags": ["图片", "工具"] },
+        { "id": "tinypng", "name": "TinyPNG", "url": "https://tinypng.com", "desc": "PNG/JPG 无损压缩", "tags": ["图片"] },
+        { "id": "jsonformatter", "name": "JSON Formatter", "url": "https://jsonformatter.org", "desc": "JSON 格式化与校验", "tags": ["JSON", "工具"] },
+        { "id": "carbon", "name": "Carbon", "url": "https://carbon.now.sh", "desc": "生成漂亮的代码截图", "tags": ["截图"] },
+        { "id": "excalidraw", "name": "Excalidraw", "url": "https://excalidraw.com", "desc": "手绘风格白板画图", "tags": ["绘图"] },
+        { "id": "regexper", "name": "Regexper", "url": "https://regexper.com", "desc": "正则表达式可视化", "tags": ["正则"] }
       ]
     }
   ]

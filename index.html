@@ -15,7 +15,9 @@
       <span class="brand-name">WEbGO</span>
     </a>
     <nav class="topnav">
-      <a href="index.html">首页</a>
+      <a href="index.html" class="active">首页</a>
+      <a href="tags.html">标签</a>
+      <a href="favorites.html">收藏</a>
       <a href="about.html">关于</a>
       <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">GitHub</a>
       <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
@@ -27,7 +29,7 @@
       <h1 id="site-title">WEbGO</h1>
       <p id="site-subtitle" class="subtitle">资源导航</p>
       <div class="search-wrap">
-        <input id="search" type="search" placeholder="搜索资源…（按名称、描述或标签）" autocomplete="off" />
+        <input id="search" type="search" placeholder="搜索资源…（名称、描述或标签）" autocomplete="off" />
         <kbd class="search-hint">/</kbd>
       </div>
       <p class="stats">
@@ -42,17 +44,37 @@
     <!-- 搜索结果 -->
     <section id="search-results" hidden></section>
 
-    <!-- 分类概览 -->
-    <section class="block">
-      <div class="block-head">
-        <h2>按分类浏览</h2>
-        <span class="block-desc">点进分类看完整清单</span>
-      </div>
-      <div id="cat-grid" class="cat-grid"></div>
-    </section>
+    <div id="browse">
+      <!-- 精选 -->
+      <section class="block" id="featured" hidden>
+        <div class="block-head">
+          <h2>⭐ 精选推荐</h2>
+          <span class="block-desc">日常最常用的几个</span>
+        </div>
+        <div id="featured-grid" class="grid"></div>
+      </section>
 
-    <!-- 各分类预览 -->
-    <div id="sections"></div>
+      <!-- 分类概览 -->
+      <section class="block">
+        <div class="block-head">
+          <h2>按分类浏览</h2>
+          <span class="block-desc">点进分类看完整清单</span>
+        </div>
+        <div id="cat-grid" class="cat-grid"></div>
+      </section>
+
+      <!-- 标签云 -->
+      <section class="block" id="tags" hidden>
+        <div class="block-head">
+          <h2>热门标签</h2>
+          <span class="block-desc">按主题横切查找</span>
+        </div>
+        <div id="tag-cloud" class="tag-cloud"></div>
+      </section>
+
+      <!-- 各分类预览 -->
+      <div id="sections"></div>
+    </div>
   </main>
 
   <footer class="footer">
@@ -62,6 +84,8 @@
       <a href="about.html">关于本页</a>
     </p>
   </footer>
+
+  <button class="back-to-top" data-back-to-top type="button" aria-label="回到顶部">↑</button>
 
   <script type="module" src="assets/js/home.js"></script>
 </body>

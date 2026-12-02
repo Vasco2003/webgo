@@ -1,14 +1,25 @@
-/* WEbGO — 共享逻辑：数据加载、站点卡片、主题切换
- * 纯浏览器模块，无构建、无依赖。
+/* WEbGO — 共享逻辑：数据、卡片、搜索、标签、收藏、主题
+ * 纯浏览器 ES 模块，无构建、无依赖。
  */
 
 export const DATA_URL = "data/sites.json";
+
+/* ---------- 数据 ---------- */
 
 export async function loadData() {
   const res = await fetch(DATA_URL, { cache: "no-cache" });
   if (!res.ok) throw new Error(`加载数据失败（HTTP ${res.status}）`);
   return res.json();
 }
+
+/** 扁平化所有站点，并附上所属分类 */
+export const allSites = (data) =>
+  data.categories.flatMap((c) => c.sites.map((s) => ({ ...s, category: c })));
+
+/** 站点的稳定键：优先 id，否则用 url */
+export const keyOf = (site) => site.id || site.url;
+
+/* ---------- 工具 ---------- */
 
 export const hostOf = (url) => {
   try { return new URL(url).hostname.replace(/^www\./, ""); }
@@ -23,24 +34,7 @@ export const escapeHtml = (s = "") =>
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   }[c]));
 
-/** 站点卡片 HTML（返回值可直接拼进 innerHTML） */
-export function siteCard(site) {
-  const href = escapeHtml(site.url);
-  return `
-    <a class="card" href="${href}" target="_blank" rel="noopener">
-      <div class="name">
-        <img class="favicon" src="${faviconOf(href)}" alt="" loading="lazy"
-             onerror="this.style.display='none'"/>
-        <span>${escapeHtml(site.name)}</span>
-      </div>
-      <div class="desc">${escapeHtml(site.desc || "")}</div>
-      <div class="host">${escapeHtml(hostOf(href))}</div>
-    </a>`;
-}
-
-export function siteGrid(sites) {
-  return `<div class="grid">${sites.map(siteCard).join("")}</div>`;
-}
+/* ---------- 搜索 ---------- */
 
 /** 关键词匹配：名称 / 描述 / 域名 / 标签 */
 export function matchSite(site, query) {
@@ -54,12 +48,121 @@ export function matchSite(site, query) {
   );
 }
 
-export const allSites = (data) =>
-  data.categories.flatMap((c) => c.sites.map((s) => ({ ...s, category: c })));
+/**
+ * 把查询词高亮（先转义再包裹，避免 XSS）
+ * 只高亮名称与描述，避免破坏 URL
+ */
+export function highlight(text, query) {
+  const safe = escapeHtml(text || "");
+  if (!query) return safe;
+  const q = escapeHtml(query).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return safe.replace(new RegExp(q, "gi"), (m) => `<mark>${m}</mark>`);
+}
+
+/* ---------- 标签 ---------- */
+
+/** 汇总所有标签及出现次数，按次数降序 */
+export function tagIndex(data) {
+  const map = new Map();
+  data.categories.forEach((c) =>
+    c.sites.forEach((s) =>
+      (s.tags || []).forEach((t) => map.set(t, (map.get(t) || 0) + 1))
+    )
+  );
+  return [...map.entries()]
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+}
+
+/* ---------- 收藏（localStorage） ---------- */
+
+const FAV_KEY = "webgo-favs";
+const FAV_EVENT = "webgo-favs-change";
+
+export function getFavs() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+    return Array.isArray(raw) ? raw : [];
+  } catch { return []; }
+}
+
+export const isFav = (site) => getFavs().includes(keyOf(site));
+
+export function toggleFav(site) {
+  const key = keyOf(site);
+  const favs = getFavs();
+  const i = favs.indexOf(key);
+  if (i >= 0) favs.splice(i, 1);
+  else favs.push(key);
+  localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+  document.dispatchEvent(new CustomEvent(FAV_EVENT, { detail: { key, fav: i < 0 } }));
+  return i < 0;
+}
+
+/** 订阅收藏变化，返回取消订阅函数 */
+export function onFavChange(handler) {
+  document.addEventListener(FAV_EVENT, handler);
+  return () => document.removeEventListener(FAV_EVENT, handler);
+}
+
+/* ---------- 卡片渲染 ---------- */
+
+export function siteCard(site, { query = "" } = {}) {
+  const href = escapeHtml(site.url);
+  const key = escapeHtml(keyOf(site));
+  const fav = isFav(site);
+  const tags = (site.tags || [])
+    .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
+    .join("");
+
+  return `
+    <div class="card" data-key="${key}">
+      <a class="card-link" href="${href}" target="_blank" rel="noopener">
+        <div class="name">
+          <img class="favicon" src="${faviconOf(href)}" alt="" loading="lazy"
+               onerror="this.style.display='none'"/>
+          <span>${highlight(site.name, query)}</span>
+        </div>
+        <div class="desc">${highlight(site.desc || "", query)}</div>
+        ${tags ? `<div class="tags">${tags}</div>` : ""}
+        <div class="host">${escapeHtml(hostOf(href))}</div>
+      </a>
+      <button class="fav" type="button" data-fav="${key}"
+              aria-pressed="${fav}" aria-label="${fav ? "取消收藏" : "收藏"}"
+              title="${fav ? "取消收藏" : "收藏"}">${fav ? "★" : "☆"}</button>
+    </div>`;
+}
+
+export function siteGrid(sites, opts = {}) {
+  if (!sites.length) return "";
+  return `<div class="grid">${sites.map((s) => siteCard(s, opts)).join("")}</div>`;
+}
+
+/** 全局绑定收藏按钮（事件委托，一次即可） */
+export function initFavButtons() {
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-fav]");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const key = btn.dataset.fav;
+    const site = { id: key, url: key };
+    const nowFav = toggleFav(site);
+    btn.textContent = nowFav ? "★" : "☆";
+    btn.setAttribute("aria-pressed", String(nowFav));
+    btn.setAttribute("aria-label", nowFav ? "取消收藏" : "收藏");
+    btn.title = nowFav ? "取消收藏" : "收藏";
+  });
+}
 
 /* ---------- 主题 ---------- */
 
 const THEME_KEY = "webgo-theme";
+
+const prefersDark = () => matchMedia("(prefers-color-scheme: dark)").matches;
+
+const currentTheme = () =>
+  document.documentElement.dataset.theme || (prefersDark() ? "dark" : "light");
 
 export function applyStoredTheme() {
   const saved = localStorage.getItem(THEME_KEY);
@@ -70,12 +173,8 @@ export function applyStoredTheme() {
 }
 
 export function toggleTheme() {
-  const root = document.documentElement;
-  const current =
-    root.dataset.theme ||
-    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  const next = current === "dark" ? "light" : "dark";
-  root.dataset.theme = next;
+  const next = currentTheme() === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
   localStorage.setItem(THEME_KEY, next);
   syncThemeButton();
 }
@@ -83,23 +182,38 @@ export function toggleTheme() {
 function syncThemeButton() {
   const btn = document.querySelector("[data-theme-toggle]");
   if (!btn) return;
-  const dark =
-    document.documentElement.dataset.theme === "dark" ||
-    (!document.documentElement.dataset.theme &&
-      matchMedia("(prefers-color-scheme: dark)").matches);
+  const dark = currentTheme() === "dark";
   btn.textContent = dark ? "☀️" : "🌙";
   btn.setAttribute("aria-label", dark ? "切换到浅色模式" : "切换到深色模式");
 }
 
-/** 在页面脚本里调用一次，绑定主题按钮 */
-export function initTheme() {
+/** 每页调用一次：应用主题 + 绑定切换按钮 + 绑定收藏 + 年份 */
+export function initChrome() {
   applyStoredTheme();
   document
     .querySelector("[data-theme-toggle]")
     ?.addEventListener("click", toggleTheme);
+  initFavButtons();
+  markYear();
+  initBackToTop();
 }
 
 export function markYear() {
   const el = document.getElementById("year");
   if (el) el.textContent = new Date().getFullYear();
+}
+
+/* ---------- 回到顶部 ---------- */
+
+function initBackToTop() {
+  const btn = document.querySelector("[data-back-to-top]");
+  if (!btn) return;
+  const onScroll = () => {
+    btn.classList.toggle("show", window.scrollY > 600);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  btn.addEventListener("click", () =>
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  );
+  onScroll();
 }

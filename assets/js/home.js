@@ -1,15 +1,16 @@
-/* WEbGO — 首页：分类概览 + 搜索 */
+/* WEbGO — 首页：精选 + 分类概览 + 分类预览 + 全局搜索 */
 import {
-  loadData, siteGrid, siteCard, matchSite, initTheme, markYear, escapeHtml,
+  loadData, siteGrid, siteCard, matchSite, allSites, tagIndex,
+  initChrome, escapeHtml,
 } from "./core.js";
 
-const PREVIEW = 4; // 每个分类在首页预览几个
+const PREVIEW = 4; // 每个分类预览几个
+const TOP_TAGS = 14; // 标签云显示几个
 
 const $ = (s) => document.querySelector(s);
 
 function renderCategoryCards(data) {
-  const wrap = $("#cat-grid");
-  wrap.innerHTML = data.categories
+  $("#cat-grid").innerHTML = data.categories
     .map(
       (cat) => `
       <a class="cat-card" href="category.html?id=${encodeURIComponent(cat.id)}">
@@ -22,15 +23,41 @@ function renderCategoryCards(data) {
     .join("");
 }
 
+function renderFeatured(data) {
+  const ids = data.featured || [];
+  if (!ids.length) return;
+  const pool = allSites(data);
+  const picked = ids
+    .map((id) => pool.find((s) => s.id === id))
+    .filter(Boolean);
+  if (!picked.length) return;
+
+  $("#featured").hidden = false;
+  $("#featured-grid").innerHTML = picked.map((s) => siteCard(s)).join("");
+}
+
+function renderTagCloud(data) {
+  const tags = tagIndex(data).slice(0, TOP_TAGS);
+  if (!tags.length) return;
+  $("#tags").hidden = false;
+  $("#tag-cloud").innerHTML = tags
+    .map(
+      (t) =>
+        `<a class="tag-pill" href="tags.html?tag=${encodeURIComponent(t.tag)}">
+           #${escapeHtml(t.tag)}<span class="tag-n">${t.count}</span>
+         </a>`
+    )
+    .join("");
+}
+
 function renderSections(data) {
-  const wrap = $("#sections");
-  wrap.innerHTML = data.categories
+  $("#sections").innerHTML = data.categories
     .map((cat) => {
       const sites = cat.sites.slice(0, PREVIEW);
       const more =
         cat.sites.length > PREVIEW
           ? `<a class="more" href="category.html?id=${encodeURIComponent(cat.id)}">查看全部 ${cat.sites.length} 个 →</a>`
-          : "";
+          : `<a class="more" href="category.html?id=${encodeURIComponent(cat.id)}">进入分类 →</a>`;
       return `
         <section class="category">
           <div class="category-head">
@@ -47,34 +74,32 @@ function renderSections(data) {
 
 function renderSearch(data, query) {
   const wrap = $("#search-results");
+  const browse = $("#browse");
+
   if (!query) {
     wrap.hidden = true;
     wrap.innerHTML = "";
-    $("#cat-grid").parentElement.hidden = false;
-    $("#sections").hidden = false;
+    browse.hidden = false;
     return;
   }
-  const hits = data.categories.flatMap((c) =>
-    c.sites.filter((s) => matchSite(s, query)).map((s) => ({ ...s, cat: c }))
-  );
-  $("#cat-grid").parentElement.hidden = true;
-  $("#sections").hidden = true;
+
+  const hits = allSites(data).filter((s) => matchSite(s, query));
+  browse.hidden = true;
   wrap.hidden = false;
   wrap.innerHTML = hits.length
-    ? `<p class="result-count">找到 ${hits.length} 个结果</p>
-       <div class="grid">${hits.map(siteCard).join("")}</div>`
+    ? `<p class="result-count">找到 <strong>${hits.length}</strong> 个结果</p>
+       ${siteGrid(hits, { query })}`
     : `<p class="empty">没有找到匹配「${escapeHtml(query)}」的资源 🔍</p>`;
 }
 
 async function init() {
-  initTheme();
-  markYear();
+  initChrome();
 
   let data;
   try {
     data = await loadData();
   } catch (e) {
-    $("#cat-grid").parentElement.innerHTML = `<p class="empty">${escapeHtml(e.message)}</p>`;
+    $("#cat-grid").innerHTML = `<p class="empty">${escapeHtml(e.message)}</p>`;
     return;
   }
 
@@ -86,16 +111,23 @@ async function init() {
   $("#stat-cats").textContent = data.categories.length;
   $("#stat-sites").textContent = total;
 
+  renderFeatured(data);
   renderCategoryCards(data);
+  renderTagCloud(data);
   renderSections(data);
 
   const search = $("#search");
   search.addEventListener("input", (e) => renderSearch(data, e.target.value.trim()));
-  // 键盘 / 快捷键：按 "/" 聚焦搜索
+
+  // 按 "/" 聚焦搜索，Esc 清空
   document.addEventListener("keydown", (e) => {
     if (e.key === "/" && document.activeElement !== search) {
       e.preventDefault();
       search.focus();
+    }
+    if (e.key === "Escape" && document.activeElement === search) {
+      search.value = "";
+      renderSearch(data, "");
     }
   });
 }

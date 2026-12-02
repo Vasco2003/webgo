@@ -8,10 +8,21 @@
 
 | 页面 | 作用 |
 |------|------|
-| `index.html` | 首页：Hero + 搜索 + 分类概览 + 各分类预览（每类 4 个） |
-| `category.html?id=<分类id>` | 分类页：该分类完整清单 + 站内搜索 + 兄弟分类切换 |
+| `index.html` | 首页：Hero + 全局搜索 + 精选推荐 + 分类概览 + 热门标签 + 各分类预览 |
+| `category.html?id=<分类id>` | 分类页：完整清单 + 站内搜索 + 分类标签筛选 + 兄弟分类切换 |
+| `tags.html` | 标签云；`tags.html?tag=xxx` 查看某个标签下的全部资源 |
+| `favorites.html` | 我的收藏（存在浏览器 localStorage） |
 | `about.html` | 关于页：站点说明与使用方式 |
 | `404.html` | GitHub Pages 未找到页面时的兜底 |
+
+## 功能
+
+- **全局搜索** —— 按名称 / 描述 / 域名 / 标签匹配，结果关键词高亮；`/` 聚焦，`Esc` 清空
+- **分类浏览** —— 5 个分类，首页每类预览 4 个，可进入查看全部
+- **标签索引** —— 同一资源跨分类按主题聚合，分类页还能就地按标签筛
+- **收藏** —— 卡片右上角 ☆ 一键收藏，收藏页集中查看
+- **深浅色主题** —— 手动切换 + 跟随系统，选择持久化
+- **响应式** —— 手机 / 平板 / 桌面自适应；回到顶部按钮
 
 ## 目录结构
 
@@ -19,16 +30,20 @@
 WEbGO/
 ├── index.html              # 首页
 ├── category.html           # 分类页（?id=dev 等）
+├── tags.html               # 标签云 / 标签筛选
+├── favorites.html          # 收藏
 ├── about.html              # 关于页
 ├── 404.html                # 404 兜底
 ├── data/
 │   └── sites.json          # ★ 唯一数据源：分类 + 站点清单
 ├── assets/
-│   ├── css/style.css       # 全站样式（深色/浅色 + 响应式）
+│   ├── css/style.css       # 全站样式（深浅色 + 响应式）
 │   └── js/
-│       ├── core.js         # 共享：数据加载、卡片渲染、搜索匹配、主题
-│       ├── home.js         # 首页逻辑
-│       └── category.js     # 分类页逻辑
+│       ├── core.js         # 共享：数据、卡片、搜索高亮、标签、收藏、主题
+│       ├── home.js         # 首页
+│       ├── category.js     # 分类页
+│       ├── tags.js         # 标签页
+│       └── favorites.js    # 收藏页
 ├── .github/workflows/
 │   └── deploy.yml          # push 到 main 自动部署 GitHub Pages
 ├── ARCHITECTURE.md
@@ -40,7 +55,7 @@ WEbGO/
 1. **数据与视图分离** —— 所有内容都在 `data/sites.json`，页面只负责渲染。增删资源只改 JSON。
 2. **零构建** —— 原生 ES 模块 + Fetch，无打包、无框架、无 npm。克隆即用。
 3. **静态托管** —— 纯 HTML/CSS/JS，可直接挂 GitHub Pages / Vercel / Cloudflare Pages。
-4. **渐进增强** —— 搜索、分类、主题切换全在前端完成；favicon 懒加载，失败自动隐藏。
+4. **渐进增强** —— 搜索、筛选、收藏、主题全在前端完成；favicon 懒加载，失败自动隐藏。
 
 ## 本地预览
 
@@ -59,11 +74,13 @@ python -m http.server 8080
 编辑 `data/sites.json`，在对应分类的 `sites` 数组里加一项：
 
 ```json
-{ "name": "站点名", "url": "https://example.com", "desc": "一句话描述", "tags": ["标签"] }
+{ "id": "唯一短id", "name": "站点名", "url": "https://example.com",
+  "desc": "一句话描述", "tags": ["标签1", "标签2"] }
 ```
 
-新增分类则往 `categories` 里加一个带 `id / name / icon / desc / sites` 的对象
-（`id` 会出现在 `category.html?id=` 里，请用英文短横线命名）。
+- `id` 可选但建议填：收藏功能以它为键，`featured` 也按它引用（不填则回退用 `url`）。
+- 新增分类则往 `categories` 里加一个带 `id / name / icon / desc / sites` 的对象
+  （`id` 会出现在 `category.html?id=` 里，请用英文短横线命名）。
 
 ## 部署到 GitHub Pages
 
