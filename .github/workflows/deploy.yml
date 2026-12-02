@@ -30,6 +30,8 @@ jobs:
           cp -r index.html category.html tags.html favorites.html about.html 404.html _site/
           cp -r data assets _site/
           du -sh _site
+          test -f _site/assets/vendor/icons.svg
+          test -f _site/assets/vendor/fonts/geist-sans-var.woff2
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

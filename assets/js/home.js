@@ -1,7 +1,7 @@
 /* WEbGO — 首页：精选 + 分类概览 + 分类预览 + 全局搜索 */
 import {
   loadData, siteGrid, siteCard, matchSite, allSites, tagIndex,
-  initChrome, escapeHtml,
+  initChrome, escapeHtml, icon,
 } from "./core.js";
 
 const PREVIEW = 4; // 每个分类预览几个
@@ -14,10 +14,10 @@ function renderCategoryCards(data) {
     .map(
       (cat) => `
       <a class="cat-card" href="category.html?id=${encodeURIComponent(cat.id)}">
-        <div class="cat-icon">${cat.icon || "📁"}</div>
+        <span class="cat-icon">${icon(cat.icon || "layers")}</span>
         <div class="cat-name">${escapeHtml(cat.name)}</div>
         <div class="cat-desc">${escapeHtml(cat.desc || "")}</div>
-        <div class="cat-count">${cat.sites.length} 个资源 →</div>
+        <div class="cat-count">${cat.sites.length} resources →</div>
       </a>`
     )
     .join("");
@@ -56,14 +56,14 @@ function renderSections(data) {
       const sites = cat.sites.slice(0, PREVIEW);
       const more =
         cat.sites.length > PREVIEW
-          ? `<a class="more" href="category.html?id=${encodeURIComponent(cat.id)}">查看全部 ${cat.sites.length} 个 →</a>`
-          : `<a class="more" href="category.html?id=${encodeURIComponent(cat.id)}">进入分类 →</a>`;
+          ? `<a class="more" href="category.html?id=${encodeURIComponent(cat.id)}">查看全部 ${cat.sites.length} 个 ${icon("arrow-right")}</a>`
+          : `<a class="more" href="category.html?id=${encodeURIComponent(cat.id)}">进入分类 ${icon("arrow-right")}</a>`;
       return `
         <section class="category">
           <div class="category-head">
-            <span class="icon">${cat.icon || "📁"}</span>
+            ${icon(cat.icon || "layers", "cat-ico")}
             <h2>${escapeHtml(cat.name)}</h2>
-            <span class="count">${cat.sites.length} 个</span>
+            <span class="count">${cat.sites.length}</span>
           </div>
           ${siteGrid(sites)}
           ${more}
@@ -89,7 +89,7 @@ function renderSearch(data, query) {
   wrap.innerHTML = hits.length
     ? `<p class="result-count">找到 <strong>${hits.length}</strong> 个结果</p>
        ${siteGrid(hits, { query })}`
-    : `<p class="empty">没有找到匹配「${escapeHtml(query)}」的资源 🔍</p>`;
+    : `<p class="empty">没有找到匹配「${escapeHtml(query)}」的资源</p>`;
 }
 
 async function init() {

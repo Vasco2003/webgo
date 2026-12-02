@@ -7,7 +7,7 @@
     {
       "id": "dev",
       "name": "开发工具",
-      "icon": "🛠️",
+      "icon": "wrench",
       "desc": "写代码、查文档、调试时最常打开的那几个",
       "sites": [
         { "id": "github", "name": "GitHub", "url": "https://github.com", "desc": "代码托管与协作平台", "tags": ["Git", "协作"] },
@@ -23,7 +23,7 @@
     {
       "id": "design",
       "name": "设计资源",
-      "icon": "🎨",
+      "icon": "palette",
       "desc": "配色、字体、图片素材与设计协作",
       "sites": [
         { "id": "figma", "name": "Figma", "url": "https://figma.com", "desc": "在线协作设计工具", "tags": ["UI", "协作"] },
@@ -38,7 +38,7 @@
     {
       "id": "learn",
       "name": "学习成长",
-      "icon": "📚",
+      "icon": "book-open",
       "desc": "从入门到进阶的系统学习路径",
       "sites": [
         { "id": "freecodecamp", "name": "freeCodeCamp", "url": "https://freecodecamp.org", "desc": "免费编程课程与实践", "tags": ["课程", "免费"] },
@@ -52,7 +52,7 @@
     {
       "id": "deploy",
       "name": "部署托管",
-      "icon": "🚀",
+      "icon": "rocket",
       "desc": "把静态站和前端项目免费发到线上",
       "sites": [
         { "id": "github-pages", "name": "GitHub Pages", "url": "https://pages.github.com", "desc": "静态站点免费托管", "tags": ["静态", "免费"] },
@@ -65,7 +65,7 @@
     {
       "id": "toolbox",
       "name": "效率工具",
-      "icon": "⚡",
+      "icon": "zap",
       "desc": "格式转换、图片压缩、临时传输这类小事",
       "sites": [
         { "id": "squoosh", "name": "Squoosh", "url": "https://squoosh.app", "desc": "浏览器内图片压缩", "tags": ["图片", "工具"] },

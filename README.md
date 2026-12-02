@@ -51,6 +51,24 @@ WEbGO/
 └── README.md
 ```
 
+## 视觉方案
+
+**Vercel 风格**：半透明玻璃卡片浮在铺满整页的极光渐变 + 网格背景上。
+
+素材全部本地内置，运行时零外部请求：
+
+| 素材 | 来源 | 许可 |
+|------|------|------|
+| 字体 | [Geist](https://github.com/vercel/geist-font) / Geist Mono（Vercel 官方开源字体） | SIL OFL 1.1 |
+| 图标 | [Lucide](https://lucide.dev) v0.460.0，打包为本地 SVG sprite | ISC |
+
+图标 sprite 在 `assets/vendor/icons.svg`，用 `<svg class="icon"><use href="assets/vendor/icons.svg#i-搜索名"></use></svg>` 引用。字号、颜色自动跟随 `currentColor`。
+
+### 背景主体
+
+`body::after` 铺 6 层径向渐变（蓝 / 紫 / 青）+ `body::before` 网格与噪点，都固定定位。
+卡片用 `rgba(255,255,255,.58)` + `backdrop-filter: blur(4px) saturate(160%)`，背景从下方透出来。
+
 ## 视觉设计参考
 
 视觉层重写时参考了高星 UI 开源项目的做法，原始代码拉在 `.ref/pico-main/`（已 gitignore，不进部署产物）：

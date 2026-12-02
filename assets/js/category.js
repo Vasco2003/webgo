@@ -1,6 +1,6 @@
 /* WEbGO — 分类页：category.html?id=xxx */
 import {
-  loadData, siteGrid, matchSite, tagIndex, initChrome, escapeHtml,
+  loadData, siteGrid, matchSite, tagIndex, initChrome, escapeHtml, icon,
 } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
@@ -26,7 +26,8 @@ async function init() {
 
   document.title = `${cat.name} · ${data.title}`;
   $("#crumb-current").textContent = cat.name;
-  $("#cat-title").textContent = `${cat.icon || "📁"} ${cat.name}`;
+  const titleEl = $("#cat-title");
+  titleEl.innerHTML = `${icon(cat.icon || "layers")}<span>${escapeHtml(cat.name)}</span>`;
   $("#cat-desc").textContent = cat.desc || "";
   $("#cat-count").textContent = `${cat.sites.length} 个资源`;
 
@@ -34,7 +35,7 @@ async function init() {
   $("#siblings").innerHTML = data.categories
     .map(
       (c) =>
-        `<a class="chip${c.id === cat.id ? " active" : ""}" href="category.html?id=${encodeURIComponent(c.id)}">${c.icon || "📁"} ${escapeHtml(c.name)}</a>`
+        `<a class="chip${c.id === cat.id ? " active" : ""}" href="category.html?id=${encodeURIComponent(c.id)}">${icon(c.icon || "layers")}${escapeHtml(c.name)}</a>`
     )
     .join("");
 

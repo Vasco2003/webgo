@@ -4,9 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>页面不存在 · WEbGO</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='9'/><path d='m16 8-2.5 5.5L8 16l2.5-5.5z'/></svg>" />
   <script>
-    // 早于首帧应用主题，避免深浅色闪烁
     try {
       var t = localStorage.getItem("webgo-theme");
       if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
@@ -17,23 +16,33 @@
 <body>
   <header class="topbar">
     <a class="brand" href="/webgo/">
-      <span class="brand-mark">🧭</span>
-      <span class="brand-name">WEbGO</span>
+      <span class="brand-mark">
+        <svg class="icon" aria-hidden="true"><use href="/webgo/assets/vendor/icons.svg#i-compass"></use></svg>
+      </span>
+      <span>WEbGO</span>
     </a>
     <nav class="topnav">
       <a href="/webgo/">首页</a>
       <a href="/webgo/about.html">关于</a>
-      <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
-    </nav>  </header>
+      <button class="theme-toggle" data-theme-toggle type="button" aria-label="切换主题">
+        <svg class="icon" aria-hidden="true"><use href="/webgo/assets/vendor/icons.svg#i-moon"></use></svg>
+      </button>
+    </nav>
+  </header>
 
   <main class="container page prose" style="text-align:center">
     <h1>404</h1>
     <p class="lead">这个地址下没有页面，可能链接已经变了。</p>
-    <p class="back"><a href="/webgo/">← 回首页找找</a></p>
+    <p class="back" style="justify-content:center">
+      <a href="/webgo/" style="justify-content:center">
+        <svg class="icon" aria-hidden="true"><use href="/webgo/assets/vendor/icons.svg#i-arrow-right"></use></svg>
+        回首页找找
+      </a>
+    </p>
   </main>
 
   <script type="module">
-    import { initChrome } from "./assets/js/core.js";
+    import { initChrome } from "/webgo/assets/js/core.js";
     initChrome();
   </script>
 </body>

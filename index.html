@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WEbGO · 资源导航</title>
   <meta name="description" content="精选开发与设计资源导航站，零构建、可直接部署。" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='9'/><path d='m16 8-2.5 5.5L8 16l2.5-5.5z'/></svg>" />
   <script>
     // 早于首帧应用主题，避免深浅色闪烁
     try {
@@ -18,81 +18,97 @@
 <body>
   <header class="topbar">
     <a class="brand" href="index.html">
-      <span class="brand-mark">🧭</span>
-      <span class="brand-name">WEbGO</span>
+      <span class="brand-mark">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-compass"></use></svg>
+      </span>
+      <span>WEbGO</span>
     </a>
     <nav class="topnav">
       <a href="index.html" class="active">首页</a>
-      <a href="tags.html">标签</a>
-      <a href="favorites.html">收藏</a>
+      <a href="tags.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-tag"></use></svg>标签</a>
+      <a href="favorites.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-star"></use></svg>收藏</a>
       <a href="about.html">关于</a>
-      <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">GitHub</a>
-      <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+      <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-github"></use></svg>GitHub
+      </a>
+      <button class="theme-toggle" data-theme-toggle type="button" aria-label="切换主题">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-moon"></use></svg>
+      </button>
     </nav>
   </header>
 
   <section class="hero">
     <div class="hero-inner">
+      <a class="hero-badge" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">
+        <span class="dot"></span>
+        零构建 · 纯静态 · 已开源于 GitHub
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-arrow-right"></use></svg>
+      </a>
       <h1 id="site-title">WEbGO</h1>
       <p id="site-subtitle" class="subtitle">资源导航</p>
       <div class="search-wrap">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg>
         <input id="search" type="search" placeholder="搜索资源…（名称、描述或标签）" autocomplete="off" />
         <kbd class="search-hint">/</kbd>
       </div>
       <p class="stats">
-        <span><strong id="stat-cats">-</strong> 个分类</span>
-        <span class="dot">·</span>
-        <span><strong id="stat-sites">-</strong> 个资源</span>
+        <span><strong id="stat-cats">-</strong> categories</span>
+        <span class="dot">/</span>
+        <span><strong id="stat-sites">-</strong> resources</span>
       </p>
     </div>
   </section>
 
   <main class="container">
-    <!-- 搜索结果 -->
     <section id="search-results" hidden></section>
 
     <div id="browse">
-      <!-- 精选 -->
       <section class="block" id="featured" hidden>
         <div class="block-head">
-          <h2>⭐ 精选推荐</h2>
+          <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-sparkles"></use></svg>
+          <h2>精选推荐</h2>
           <span class="block-desc">日常最常用的几个</span>
         </div>
         <div id="featured-grid" class="grid"></div>
       </section>
 
-      <!-- 分类概览 -->
       <section class="block">
         <div class="block-head">
+          <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-layers"></use></svg>
           <h2>按分类浏览</h2>
           <span class="block-desc">点进分类看完整清单</span>
         </div>
         <div id="cat-grid" class="cat-grid"></div>
       </section>
 
-      <!-- 标签云 -->
       <section class="block" id="tags" hidden>
         <div class="block-head">
+          <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-tag"></use></svg>
           <h2>热门标签</h2>
           <span class="block-desc">按主题横切查找</span>
         </div>
         <div id="tag-cloud" class="tag-cloud"></div>
       </section>
 
-      <!-- 各分类预览 -->
       <div id="sections"></div>
     </div>
   </main>
 
   <footer class="footer">
     <p>
-      <span id="year"></span> WEbGO · 零构建静态站 ·
-      <a href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">源码</a> ·
+      <span id="year"></span>
+      <span class="sep">/</span>
+      WEbGO
+      <span class="sep">/</span>
+      <a href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">源码</a>
+      <span class="sep">/</span>
       <a href="about.html">关于本页</a>
     </p>
   </footer>
 
-  <button class="back-to-top" data-back-to-top type="button" aria-label="回到顶部">↑</button>
+  <button class="back-to-top" data-back-to-top type="button" aria-label="回到顶部">
+    <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-arrow-up"></use></svg>
+  </button>
 
   <script type="module" src="assets/js/home.js"></script>
 </body>

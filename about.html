@@ -4,9 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>关于 · WEbGO</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='9'/><path d='m16 8-2.5 5.5L8 16l2.5-5.5z'/></svg>" />
   <script>
-    // 早于首帧应用主题，避免深浅色闪烁
     try {
       var t = localStorage.getItem("webgo-theme");
       if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
@@ -17,14 +16,22 @@
 <body>
   <header class="topbar">
     <a class="brand" href="index.html">
-      <span class="brand-mark">🧭</span>
-      <span class="brand-name">WEbGO</span>
+      <span class="brand-mark">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-compass"></use></svg>
+      </span>
+      <span>WEbGO</span>
     </a>
     <nav class="topnav">
       <a href="index.html">首页</a>
+      <a href="tags.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-tag"></use></svg>标签</a>
+      <a href="favorites.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-star"></use></svg>收藏</a>
       <a href="about.html" class="active">关于</a>
-      <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">GitHub</a>
-      <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+      <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-github"></use></svg>GitHub
+      </a>
+      <button class="theme-toggle" data-theme-toggle type="button" aria-label="切换主题">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-moon"></use></svg>
+      </button>
     </nav>
   </header>
 
@@ -44,9 +51,26 @@
 
     <h2>如何使用</h2>
     <ul>
-      <li>首页按分类浏览，或用顶部搜索框直接找（按 <kbd>/</kbd> 快速聚焦）。</li>
-      <li>点分类卡片进入分类页，可在该分类内二次搜索。</li>
+      <li>首页按分类浏览，或用顶部搜索框直接找（按 <kbd>/</kbd> 快速聚焦，<kbd>Esc</kbd> 清空）。</li>
+      <li>点分类卡片进入分类页，可在该分类内二次搜索，也能按标签快速筛选。</li>
+      <li><a href="tags.html">标签页</a>把所有资源按主题横切索引，跨分类查找同类。</li>
+      <li>点卡片右上角的星标收藏，<a href="favorites.html">收藏页</a>集中查看（存在本地浏览器）。</li>
       <li>右上角按钮切换深色 / 浅色模式，选择会被记住。</li>
+    </ul>
+
+    <h2>页面结构</h2>
+    <ul>
+      <li><code>index.html</code> —— 精选、分类概览、热门标签、各分类预览</li>
+      <li><code>category.html?id=dev</code> —— 单个分类的完整清单</li>
+      <li><code>tags.html</code> / <code>tags.html?tag=文档</code> —— 标签云与标签筛选</li>
+      <li><code>favorites.html</code> —— 本地收藏</li>
+    </ul>
+
+    <h2>设计与素材</h2>
+    <ul>
+      <li>字体：<strong>Geist</strong> / Geist Mono（Vercel 开源字体，本地内置，无外部请求）。</li>
+      <li>图标：<strong>Lucide</strong>（ISC 许可，本地 SVG sprite）。</li>
+      <li>视觉：参考 Vercel 官网的克制排版与半透明玻璃卡片。</li>
     </ul>
 
     <h2>想加一个资源？</h2>
@@ -56,15 +80,27 @@
       提交后站点会自动更新。
     </p>
 
-    <p class="back"><a href="index.html">← 返回首页</a></p>
+    <p class="back">
+      <a href="index.html">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-arrow-right"></use></svg>
+        返回首页
+      </a>
+    </p>
   </main>
 
   <footer class="footer">
     <p>
-      <span id="year"></span> WEbGO · 零构建静态站 ·
+      <span id="year"></span>
+      <span class="sep">/</span>
+      WEbGO
+      <span class="sep">/</span>
       <a href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">源码</a>
     </p>
   </footer>
+
+  <button class="back-to-top" data-back-to-top type="button" aria-label="回到顶部">
+    <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-arrow-up"></use></svg>
+  </button>
 
   <script type="module">
     import { initChrome } from "./assets/js/core.js";

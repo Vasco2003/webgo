@@ -107,10 +107,18 @@ export function onFavChange(handler) {
 
 /* ---------- 卡片渲染 ---------- */
 
+/** SVG sprite 图标（Lucide，本地内置） */
+export const ICONS = "assets/vendor/icons.svg";
+
+export function icon(name, cls = "") {
+  return `<svg class="icon${cls ? " " + cls : ""}" aria-hidden="true"><use href="${ICONS}#i-${name}"></use></svg>`;
+}
+
 export function siteCard(site, { query = "" } = {}) {
   const href = escapeHtml(site.url);
   const key = escapeHtml(keyOf(site));
   const fav = isFav(site);
+  const initial = (site.name || "?").trim().charAt(0).toUpperCase();
   const tags = (site.tags || [])
     .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
     .join("");
@@ -120,7 +128,7 @@ export function siteCard(site, { query = "" } = {}) {
       <a class="card-link" href="${href}" target="_blank" rel="noopener">
         <span class="card-avatar" aria-hidden="true">
           <img class="favicon" src="${faviconOf(href)}" alt="" loading="lazy"
-               onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'favicon-fallback',textContent:'${escapeHtml((site.name || "?").trim().charAt(0).toUpperCase())}'}))"/>
+               onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'favicon-fallback',textContent:'${escapeHtml(initial)}'}))"/>
         </span>
         <span class="card-body">
           <span class="name">${highlight(site.name, query)}</span>
@@ -130,7 +138,7 @@ export function siteCard(site, { query = "" } = {}) {
       </a>
       <button class="fav" type="button" data-fav="${key}"
               aria-pressed="${fav}" aria-label="${fav ? "取消收藏" : "收藏"}"
-              title="${fav ? "取消收藏" : "收藏"}">${fav ? "★" : "☆"}</button>
+              title="${fav ? "取消收藏" : "收藏"}">${icon("star")}</button>
     </div>`;
 }
 
@@ -149,7 +157,6 @@ export function initFavButtons() {
     const key = btn.dataset.fav;
     const site = { id: key, url: key };
     const nowFav = toggleFav(site);
-    btn.textContent = nowFav ? "★" : "☆";
     btn.setAttribute("aria-pressed", String(nowFav));
     btn.setAttribute("aria-label", nowFav ? "取消收藏" : "收藏");
     btn.title = nowFav ? "取消收藏" : "收藏";
@@ -184,7 +191,7 @@ function syncThemeButton() {
   const btn = document.querySelector("[data-theme-toggle]");
   if (!btn) return;
   const dark = currentTheme() === "dark";
-  btn.textContent = dark ? "☀️" : "🌙";
+  btn.innerHTML = icon(dark ? "sun" : "moon");
   btn.setAttribute("aria-label", dark ? "切换到浅色模式" : "切换到深色模式");
 }
 
