@@ -35,7 +35,7 @@ jobs:
 
           # 素材完整性检查：缺任何一个都别发
           test -f _site/assets/vendor/icons.svg
-          test -f _site/assets/vendor/fonts/geist-sans-var.woff2
+          test -f _site/assets/vendor/fonts/geist-sans.woff2
           test -f _site/data/icons.json
           test -d _site/assets/icons
           test -f _site/assets/css/pages.css

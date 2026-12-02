@@ -248,6 +248,7 @@ export function initFavButtons() {
     btn.setAttribute("aria-pressed", String(nowFav));
     btn.setAttribute("aria-label", nowFav ? "取消收藏" : "收藏");
     btn.title = nowFav ? "取消收藏" : "收藏";
+    toast(nowFav ? "已加入收藏" : "已取消收藏");
   });
 }
 
@@ -283,6 +284,166 @@ function syncThemeButton() {
   btn.setAttribute("aria-label", dark ? "切换到浅色模式" : "切换到深色模式");
 }
 
+/* ---------- Toast ---------- */
+
+function toastHost() {
+  let host = document.querySelector(".toast-stack");
+  if (!host) {
+    host = document.createElement("div");
+    host.className = "toast-stack";
+    host.setAttribute("role", "status");
+    host.setAttribute("aria-live", "polite");
+    document.body.appendChild(host);
+  }
+  return host;
+}
+
+export function toast(message, iconName = "star") {
+  const host = toastHost();
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = `${icon(iconName)}<span>${escapeHtml(message)}</span>`;
+  host.appendChild(el);
+
+  setTimeout(() => {
+    el.classList.add("out");
+    el.addEventListener("animationend", () => el.remove(), { once: true });
+  }, 1800);
+}
+
+/* ---------- 数字滚动 ---------- */
+
+export function countUp(el, to, duration = 620) {
+  if (!el) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) { el.textContent = to; return; }
+  const start = performance.now();
+  const from = 0;
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    // easeOutCubic
+    const e = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(from + (to - from) * e);
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------- 顶栏滚动阴影 ---------- */
+
+export function initScrollEffects() {
+  const bar = document.querySelector(".topbar");
+  if (!bar) return;
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      bar.classList.toggle("scrolled", window.scrollY > 8);
+      ticking = false;
+    });
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+}
+
+/* ---------- 骨架屏 ---------- */
+
+export function skeletonGrid(n = 8) {
+  return `<div class="grid">${Array.from({ length: n }, () =>
+    '<div class="skeleton skeleton-card"></div>').join("")}</div>`;
+}
+
+/* ---------- 键盘快捷键 ---------- */
+
+/**
+ * /        聚焦搜索框
+ * Esc      清空搜索 / 关掉提示
+ * g 然后 h 回首页，c 专题，t 标签，r 排行，u 更新，s 搜索，f 收藏
+ */
+export function initShortcuts() {
+  const MAP = {
+    h: "index.html", c: "collections.html", t: "tags.html",
+    r: "ranking.html", u: "changelog.html", s: "search.html",
+    f: "favorites.html", a: "about.html",
+  };
+  let gPressed = false;
+  let gTimer = null;
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target.tagName || "").toLowerCase();
+    const typing = tag === "input" || tag === "textarea" || tag === "select"
+      || e.target.isContentEditable;
+
+    // Esc：清空并失焦
+    if (e.key === "Escape") {
+      if (typing && e.target.value) {
+        e.target.value = "";
+        e.target.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      e.target.blur?.();
+      gPressed = false;
+      return;
+    }
+
+    if (typing) return;
+
+    // "/" 聚焦搜索
+    if (e.key === "/") {
+      const input = document.querySelector("#search");
+      if (input) { e.preventDefault(); input.focus(); return; }
+    }
+
+    // g 序列
+    if (e.key === "g") {
+      gPressed = true;
+      clearTimeout(gTimer);
+      gTimer = setTimeout(() => { gPressed = false; }, 1200);
+      return;
+    }
+    if (gPressed && MAP[e.key]) {
+      gPressed = false;
+      clearTimeout(gTimer);
+      location.href = MAP[e.key];
+    }
+  });
+}
+
+/* ---------- 页面预取 ---------- */
+
+/**
+ * 站点内的页面在浏览器空闲时预取，让点击跳转变成"瞬间"。
+ * 只预取同源 html，且只做一次；失败静默。
+ */
+const PREFETCHED = new Set();
+
+export function initPrefetch() {
+  const pages = [
+    "index.html", "search.html", "collections.html", "tags.html",
+    "ranking.html", "changelog.html", "favorites.html", "about.html",
+  ];
+
+  const run = () => {
+    for (const p of pages) {
+      if (PREFETCHED.has(p)) continue;
+      if (location.pathname.endsWith("/" + p)) continue; // 当前页跳过
+      PREFETCHED.add(p);
+      const link = document.createElement("link");
+      link.rel = "prefetch";
+      link.href = p;
+      link.as = "document";
+      document.head.appendChild(link);
+    }
+  };
+
+  // 空闲时再预取，别抢首屏带宽
+  if ("requestIdleCallback" in window) {
+    requestIdleCallback(run, { timeout: 2500 });
+  } else {
+    setTimeout(run, 1800);
+  }
+}
+
 /** 每页调用一次：应用主题 + 绑定切换按钮 + 绑定收藏 + 年份 */
 export function initChrome() {
   applyStoredTheme();
@@ -292,6 +453,9 @@ export function initChrome() {
   initFavButtons();
   markYear();
   initBackToTop();
+  initScrollEffects();
+  initShortcuts();
+  initPrefetch();
 }
 
 export function markYear() {

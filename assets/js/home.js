@@ -1,7 +1,7 @@
 /* WEbGO — 首页：精选 + 分类概览 + 分类预览 + 全局搜索 */
 import {
   loadData, loadIcons, setIconMap, siteGrid, siteCard, matchSite,
-  allSites, tagIndex, initChrome, escapeHtml, icon,
+  allSites, tagIndex, initChrome, escapeHtml, icon, countUp, skeletonGrid,
 } from "./core.js";
 
 const PREVIEW = 4; // 每个分类预览几个
@@ -94,6 +94,9 @@ function renderSearch(data, query) {
 
 async function init() {
   initChrome();
+  // 数据到达前先给骨架屏，避免白屏
+  const catWrap = $("#cat-grid");
+  if (catWrap) catWrap.innerHTML = skeletonGrid(5);
 
   let data;
   try {
@@ -108,8 +111,8 @@ async function init() {
   $("#site-subtitle").textContent = data.subtitle || "";
 
   const total = data.categories.reduce((n, c) => n + c.sites.length, 0);
-  $("#stat-cats").textContent = data.categories.length;
-  $("#stat-sites").textContent = total;
+  countUp($("#stat-cats"), data.categories.length);
+  countUp($("#stat-sites"), total);
 
   renderFeatured(data);
   renderCategoryCards(data);

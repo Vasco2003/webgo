@@ -2,7 +2,7 @@
 import {
   loadData, loadIcons, setIconMap, loadCollections, initChrome, escapeHtml,
   icon, iconFile, siteIndex, keyOf, relatedSites, collectionsOf,
-  isFav, toggleFav, onFavChange, hostOf,
+  isFav, toggleFav, onFavChange, hostOf, toast,
 } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
@@ -115,6 +115,7 @@ function render(site, data, collections) {
     const now = toggleFav(site);
     btn.setAttribute("aria-pressed", String(now));
     btn.querySelector("span").textContent = now ? "已收藏" : "收藏";
+    toast(now ? "已加入收藏" : "已取消收藏");
   });
   onFavChange(() => {
     const now = isFav(site);
