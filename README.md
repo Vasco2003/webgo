@@ -37,7 +37,7 @@ WEbGO/
 ├── data/
 │   └── sites.json          # ★ 唯一数据源：分类 + 站点清单
 ├── assets/
-│   ├── css/style.css       # 全站样式（深浅色 + 响应式）
+│   ├── css/style.css       # 全站视觉层（色阶 + 语义变量 + 两套主题）
 │   └── js/
 │       ├── core.js         # 共享：数据、卡片、搜索高亮、标签、收藏、主题
 │       ├── home.js         # 首页
@@ -46,16 +46,29 @@ WEbGO/
 │       └── favorites.js    # 收藏页
 ├── .github/workflows/
 │   └── deploy.yml          # push 到 main 自动部署 GitHub Pages
+├── .ref/                   # 本地参考资料（已 gitignore，不部署）
 ├── ARCHITECTURE.md
 └── README.md
 ```
+
+## 视觉设计参考
+
+视觉层重写时参考了高星 UI 开源项目的做法，原始代码拉在 `.ref/pico-main/`（已 gitignore，不进部署产物）：
+
+- **[Pico.css](https://github.com/picocss/pico) · 16.8k★** —— 主要参考：
+  - `scss/themes/default/_light.scss` / `_dark.scss`：两套主题用同名语义变量切换
+  - `scss/components/_card.scss`：卡片只用 `card-background-color` / `card-border-color` / `card-box-shadow` 三个变量
+  - `scss/themes/default/_schemes.scss`：`[data-theme]` + `prefers-color-scheme` 的三态优先级模型
+
+借鉴要点：**色彩分层**（原始色阶 → 语义变量 → 组件）+ **单一 spacing/radius 基准** + **主题切换只改变量**。没有用它的 CSS 文件本身，保持零依赖。
 
 ## 设计原则
 
 1. **数据与视图分离** —— 所有内容都在 `data/sites.json`，页面只负责渲染。增删资源只改 JSON。
 2. **零构建** —— 原生 ES 模块 + Fetch，无打包、无框架、无 npm。克隆即用。
-3. **静态托管** —— 纯 HTML/CSS/JS，可直接挂 GitHub Pages / Vercel / Cloudflare Pages。
-4. **渐进增强** —— 搜索、筛选、收藏、主题全在前端完成；favicon 懒加载，失败自动隐藏。
+3. **语义化设计 token** —— 参考 [Pico.css](https://github.com/picocss/pico)（16.8k★）的做法：底层是一套中性色阶（zinc / slate），上面叠一层语义变量（`--text` `--card-bg` `--accent` …），组件只引用语义变量。换配色只改一处。
+4. **三态主题** —— `data-theme` 可强制 `light` / `dark`，缺省跟随系统；首帧前内联脚本恢复偏好，避免白屏闪烁。
+5. **静态托管** —— 纯 HTML/CSS/JS，可直接挂 GitHub Pages / Vercel / Cloudflare Pages。
 
 ## 本地预览
 

@@ -9,5 +9,10 @@ Thumbs.db
 .vscode/
 *.swp
 
-# 本地预览截图
+# 本地预览截图 / 临时验证文件
 .preview-*.png
+__*.html
+__*.js
+
+# 本地参考资料（第三方 UI 项目，仅作设计参考，不参与部署）
+.ref/

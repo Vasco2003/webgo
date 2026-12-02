@@ -73,9 +73,22 @@ type SiteData = {
 7. 主题：`html[data-theme]` 优先，否则跟随 `prefers-color-scheme`；选择存 `localStorage`。
 
 ## 样式约定
-- CSS 变量集中在 `:root`，深浅色两套值，组件只引用变量。
-- 断点：`680px`（手机：隐藏次级导航、网格两列起）、`400px`（单列）。
-- 卡片是 `position: relative` 容器 + 内部 `.card-link` 铺满 + 绝对定位的 `.fav` 按钮，保证整卡可点且按钮不触发跳转。
+
+参考 Pico.css 的分层思路，分三段：
+
+1. **色阶**（`--zinc-*` / `--slate-*` / `--blue-*`）—— 原始颜色，不直接用在组件上。
+2. **语义变量**（`--bg` / `--text` / `--text-muted` / `--card-bg` / `--accent` …）—— 组件只用这一层。浅色在 `:root`，深色在 `@media` 与 `[data-theme="dark"]` 两处同名重定义。
+3. **组件** —— 只引语义变量，不写具体颜色值。
+
+其他约定：
+
+- 主题三态：`[data-theme="light"]` 强制浅色；`[data-theme="dark"]` 强制深色；无属性则跟随系统。首帧前由内联脚本写入 `dataset.theme`，避免 FOUC。
+- 尺寸基准：`--spacing`、`--radius` / `--radius-sm` / `--radius-lg`、`--transition` 各一份，其余派生。
+- 卡片结构：`position: relative` 容器 + `.card-link`（flex：`.card-avatar` + `.card-body`）+ 绝对定位的 `.fav`，整卡可点且 ☆ 不触发跳转。
+- favicon 加载失败时由 `onerror` 就地替换为站名首字母色块，不留空洞。
+- 对比度：正文与次要文字均过 WCAG AA（≥4.5:1），实测值记录在提交里。
+- 断点：`720px`（导航横向滚动、网格 2 列）、`420px`（单列）。
+- 动效：全部走 `--transition`，并在 `prefers-reduced-motion` 下禁用。
 
 ## 部署流程
 - 触发：`push` 到 `main`，或手动 `workflow_dispatch`。

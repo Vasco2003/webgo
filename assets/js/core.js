@@ -118,14 +118,15 @@ export function siteCard(site, { query = "" } = {}) {
   return `
     <div class="card" data-key="${key}">
       <a class="card-link" href="${href}" target="_blank" rel="noopener">
-        <div class="name">
+        <span class="card-avatar" aria-hidden="true">
           <img class="favicon" src="${faviconOf(href)}" alt="" loading="lazy"
-               onerror="this.style.display='none'"/>
-          <span>${highlight(site.name, query)}</span>
-        </div>
-        <div class="desc">${highlight(site.desc || "", query)}</div>
-        ${tags ? `<div class="tags">${tags}</div>` : ""}
-        <div class="host">${escapeHtml(hostOf(href))}</div>
+               onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'favicon-fallback',textContent:'${escapeHtml((site.name || "?").trim().charAt(0).toUpperCase())}'}))"/>
+        </span>
+        <span class="card-body">
+          <span class="name">${highlight(site.name, query)}</span>
+          <span class="desc">${highlight(site.desc || "", query)}</span>
+          ${tags ? `<span class="tags">${tags}</span>` : ""}
+        </span>
       </a>
       <button class="fav" type="button" data-fav="${key}"
               aria-pressed="${fav}" aria-label="${fav ? "取消收藏" : "收藏"}"
