@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>关于 · WEbGO</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">🧭</span>
+      <span class="brand-name">WEbGO</span>
+    </a>
+    <nav class="topnav">
+      <a href="index.html">首页</a>
+      <a href="about.html" class="active">关于</a>
+      <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+    </nav>
+  </header>
+
+  <main class="container page prose">
+    <h1>关于 WEbGO</h1>
+    <p class="lead">
+      WEbGO 是一个极简的资源导航站：把每天真正会用到的开发、设计、学习与部署资源，
+      按分类整理成一页可搜的清单。
+    </p>
+
+    <h2>它是怎么做的</h2>
+    <ul>
+      <li><strong>零构建</strong>：纯 HTML / CSS / 原生 ES 模块，没有打包步骤，克隆即可运行。</li>
+      <li><strong>数据驱动</strong>：所有内容都在 <code>data/sites.json</code>，页面只负责渲染。</li>
+      <li><strong>静态托管</strong>：push 到 <code>main</code>，GitHub Actions 自动发布到 GitHub Pages。</li>
+    </ul>
+
+    <h2>如何使用</h2>
+    <ul>
+      <li>首页按分类浏览，或用顶部搜索框直接找（按 <kbd>/</kbd> 快速聚焦）。</li>
+      <li>点分类卡片进入分类页，可在该分类内二次搜索。</li>
+      <li>右上角按钮切换深色 / 浅色模式，选择会被记住。</li>
+    </ul>
+
+    <h2>想加一个资源？</h2>
+    <p>
+      编辑 <code>data/sites.json</code>，在对应分类的 <code>sites</code> 数组里加一项
+      <code>{ "name": "...", "url": "...", "desc": "...", "tags": ["..."] }</code>，
+      提交后站点会自动更新。
+    </p>
+
+    <p class="back"><a href="index.html">← 返回首页</a></p>
+  </main>
+
+  <footer class="footer">
+    <p>
+      <span id="year"></span> WEbGO · 零构建静态站 ·
+      <a href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">源码</a>
+    </p>
+  </footer>
+
+  <script type="module">
+    import { initTheme, markYear } from "./assets/js/core.js";
+    initTheme();
+    markYear();
+  </script>
+</body>
+</html>

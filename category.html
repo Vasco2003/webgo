@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>分类 · WEbGO</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">🧭</span>
+      <span class="brand-name">WEbGO</span>
+    </a>
+    <nav class="topnav">
+      <a href="index.html">首页</a>
+      <a href="about.html">关于</a>
+      <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+    </nav>
+  </header>
+
+  <main id="page" class="container page">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="index.html">首页</a>
+      <span>/</span>
+      <span id="crumb-current">分类</span>
+    </nav>
+
+    <div class="page-head">
+      <h1 id="cat-title">分类</h1>
+      <p id="cat-desc" class="page-desc"></p>
+      <p id="cat-count" class="page-count"></p>
+    </div>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="搜索…" autocomplete="off" />
+      <div id="siblings" class="chips"></div>
+    </div>
+
+    <div id="list"></div>
+    <p class="empty" id="empty" hidden>这个分类下没有匹配的资源 🔍</p>
+  </main>
+
+  <footer class="footer">
+    <p>
+      <span id="year"></span> WEbGO · 零构建静态站 ·
+      <a href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">源码</a> ·
+      <a href="about.html">关于本页</a>
+    </p>
+  </footer>
+
+  <script type="module" src="assets/js/category.js"></script>
+</body>
+</html>

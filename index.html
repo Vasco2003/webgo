@@ -4,30 +4,65 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WEbGO · 资源导航</title>
-  <meta name="description" content="精选开发与设计资源导航站" />
+  <meta name="description" content="精选开发与设计资源导航站，零构建、可直接部署。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
-  <header class="hero">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">🧭</span>
+      <span class="brand-name">WEbGO</span>
+    </a>
+    <nav class="topnav">
+      <a href="index.html">首页</a>
+      <a href="about.html">关于</a>
+      <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+    </nav>
+  </header>
+
+  <section class="hero">
     <div class="hero-inner">
       <h1 id="site-title">WEbGO</h1>
       <p id="site-subtitle" class="subtitle">资源导航</p>
       <div class="search-wrap">
-        <input id="search" type="search" placeholder="搜索资源…（按名称或描述）" autocomplete="off" />
+        <input id="search" type="search" placeholder="搜索资源…（按名称、描述或标签）" autocomplete="off" />
+        <kbd class="search-hint">/</kbd>
       </div>
-      <nav id="filters" class="filters" aria-label="分类筛选"></nav>
+      <p class="stats">
+        <span><strong id="stat-cats">-</strong> 个分类</span>
+        <span class="dot">·</span>
+        <span><strong id="stat-sites">-</strong> 个资源</span>
+      </p>
     </div>
-  </header>
+  </section>
 
-  <main id="app" class="container">
-    <p class="empty" id="empty" hidden>没有找到匹配的资源 🔍</p>
+  <main class="container">
+    <!-- 搜索结果 -->
+    <section id="search-results" hidden></section>
+
+    <!-- 分类概览 -->
+    <section class="block">
+      <div class="block-head">
+        <h2>按分类浏览</h2>
+        <span class="block-desc">点进分类看完整清单</span>
+      </div>
+      <div id="cat-grid" class="cat-grid"></div>
+    </section>
+
+    <!-- 各分类预览 -->
+    <div id="sections"></div>
   </main>
 
   <footer class="footer">
-    <span id="year"></span> WEbGO · 由 GitHub Pages 驱动 ·
-    <a href="https://github.com" target="_blank" rel="noopener">开源维护</a>
+    <p>
+      <span id="year"></span> WEbGO · 零构建静态站 ·
+      <a href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">源码</a> ·
+      <a href="about.html">关于本页</a>
+    </p>
   </footer>
 
-  <script src="assets/js/app.js"></script>
+  <script type="module" src="assets/js/home.js"></script>
 </body>
 </html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>页面不存在 · WEbGO</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/webgo/">
+      <span class="brand-mark">🧭</span>
+      <span class="brand-name">WEbGO</span>
+    </a>
+    <nav class="topnav">
+      <a href="/webgo/">首页</a>
+      <a href="/webgo/about.html">关于</a>
+      <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+    </nav>
+  </header>
+
+  <main class="container page prose" style="text-align:center">
+    <h1>404</h1>
+    <p class="lead">这个地址下没有页面，可能链接已经变了。</p>
+    <p class="back"><a href="/webgo/">← 回首页找找</a></p>
+  </main>
+
+  <script type="module">
+    import { initTheme, markYear } from "./assets/js/core.js";
+    initTheme();
+    markYear();
+  </script>
+</body>
+</html>

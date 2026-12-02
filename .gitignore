@@ -8,3 +8,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# 本地预览截图
+.preview-*.png
