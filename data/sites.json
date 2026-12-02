@@ -1,0 +1,48 @@
+{
+  "title": "WEbGO · 资源导航",
+  "subtitle": "精选开发与设计资源，一页直达",
+  "categories": [
+    {
+      "id": "dev",
+      "name": "开发工具",
+      "icon": "🛠️",
+      "sites": [
+        { "name": "GitHub", "url": "https://github.com", "desc": "代码托管与协作平台" },
+        { "name": "MDN", "url": "https://developer.mozilla.org", "desc": "Web 技术权威文档" },
+        { "name": "Can I use", "url": "https://caniuse.com", "desc": "浏览器特性兼容查询" },
+        { "name": "regex101", "url": "https://regex101.com", "desc": "正则表达式在线调试" }
+      ]
+    },
+    {
+      "id": "design",
+      "name": "设计资源",
+      "icon": "🎨",
+      "sites": [
+        { "name": "Figma", "url": "https://figma.com", "desc": "在线协作设计工具" },
+        { "name": "Unsplash", "url": "https://unsplash.com", "desc": "免费高清图片素材" },
+        { "name": "Google Fonts", "url": "https://fonts.google.com", "desc": "免费开源字体库" },
+        { "name": "Coolors", "url": "https://coolors.co", "desc": "配色方案生成器" }
+      ]
+    },
+    {
+      "id": "learn",
+      "name": "学习成长",
+      "icon": "📚",
+      "sites": [
+        { "name": "freeCodeCamp", "url": "https://freecodecamp.org", "desc": "免费编程课程与实践" },
+        { "name": "Roadmap.sh", "url": "https://roadmap.sh", "desc": "开发者学习路线图" },
+        { "name": "Coursera", "url": "https://coursera.org", "desc": "大学级在线课程" }
+      ]
+    },
+    {
+      "id": "deploy",
+      "name": "部署托管",
+      "icon": "🚀",
+      "sites": [
+        { "name": "GitHub Pages", "url": "https://pages.github.com", "desc": "静态站点免费托管" },
+        { "name": "Vercel", "url": "https://vercel.com", "desc": "前端项目一键部署" },
+        { "name": "Cloudflare Pages", "url": "https://pages.cloudflare.com", "desc": "边缘加速静态托管" }
+      ]
+    }
+  ]
+}

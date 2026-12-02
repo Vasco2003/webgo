@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WEbGO · 资源导航</title>
+  <meta name="description" content="精选开发与设计资源导航站" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <h1 id="site-title">WEbGO</h1>
+      <p id="site-subtitle" class="subtitle">资源导航</p>
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="搜索资源…（按名称或描述）" autocomplete="off" />
+      </div>
+      <nav id="filters" class="filters" aria-label="分类筛选"></nav>
+    </div>
+  </header>
+
+  <main id="app" class="container">
+    <p class="empty" id="empty" hidden>没有找到匹配的资源 🔍</p>
+  </main>
+
+  <footer class="footer">
+    <span id="year"></span> WEbGO · 由 GitHub Pages 驱动 ·
+    <a href="https://github.com" target="_blank" rel="noopener">开源维护</a>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
