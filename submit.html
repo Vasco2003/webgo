@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>提交资源 · WEbGO</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='9'/><path d='m16 8-2.5 5.5L8 16l2.5-5.5z'/></svg>" />
+  <script>
+    try {
+      var t = localStorage.getItem("webgo-theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/pages.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-compass"></use></svg>
+      </span>
+      <span>WEbGO</span>
+    </a>
+    <nav class="topnav">
+      <a href="index.html">首页</a>
+      <a href="collections.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-layers"></use></svg>专题</a>
+      <a href="tags.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-tag"></use></svg>标签</a>
+      <a href="ranking.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-zap"></use></svg>排行</a>
+      <a href="changelog.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-book-open"></use></svg>更新</a>
+      <a href="search.html" title="搜索"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg></a>
+      <a href="favorites.html" title="收藏"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-star"></use></svg></a>
+      <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-github"></use></svg>GitHub
+      </a>
+      <button class="theme-toggle" data-theme-toggle type="button" aria-label="切换主题">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-moon"></use></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container page">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="index.html">首页</a>
+      <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-chevron-right"></use></svg>
+      <span id="crumb-current">提交资源</span>
+    </nav>
+    <div class="page-head">
+      <h1>提交资源</h1>
+      <p class="page-desc">推荐一个好用的站点。提交后会生成一条 GitHub Issue，我审核后加进清单。</p>
+    </div>
+
+    <div class="submit-layout">
+      <form id="submit-form" class="submit-form" novalidate>
+        <div class="field">
+          <label for="name">资源名称 <span class="req">*</span></label>
+          <input id="name" name="name" type="text" placeholder="例如：Excalidraw" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="url">网址 <span class="req">*</span></label>
+          <input id="url" name="url" type="url" placeholder="https://example.com" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="category">分类</label>
+          <select id="category" name="category"></select>
+        </div>
+
+        <div class="field">
+          <label for="desc">一句话描述 <span class="req">*</span></label>
+          <input id="desc" name="desc" type="text" placeholder="它解决什么问题？20 字以内最好" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="tags">标签</label>
+          <input id="tags" name="tags" type="text" placeholder="用逗号分隔，例如：绘图, 协作" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="why">推荐理由</label>
+          <textarea id="why" name="why" rows="3" placeholder="为什么值得收录？和其它同类比好在哪？"></textarea>
+        </div>
+
+        <p class="form-error" id="form-error" hidden></p>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">
+            <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-github"></use></svg>
+            去 GitHub 提交
+          </button>
+          <a class="btn btn-ghost" href="index.html">取消</a>
+        </div>
+
+        <div class="done" id="done" hidden>
+          <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-sparkles"></use></svg>
+          <p>已在新标签打开 GitHub 提交页。如果没弹出来，点<a id="issue-link" href="#" target="_blank" rel="noopener">这里</a>。</p>
+        </div>
+      </form>
+
+      <aside class="submit-aside">
+        <h2>提交前先确认</h2>
+        <ul>
+          <li>站点还在正常访问，不是已经关停的项目</li>
+          <li>优先收录免费或有免费额度的工具</li>
+          <li>不要重复提交清单里已有的资源</li>
+          <li>描述写清楚「解决什么问题」，不要只写「很好用的工具」</li>
+        </ul>
+        <div id="preview" class="preview"></div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>
+      <span id="year"></span>
+      <span class="sep">/</span>
+      WEbGO
+      <span class="sep">/</span>
+      <a href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">源码</a>
+      <span class="sep">/</span>
+      <a href="submit.html">提交资源</a>
+      <span class="sep">/</span>
+      <a href="about.html">关于</a>
+    </p>
+  </footer>
+
+  <button class="back-to-top" data-back-to-top type="button" aria-label="回到顶部">
+    <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-arrow-up"></use></svg>
+  </button>
+
+  <script type="module" src="assets/js/submit.js"></script>
+</body>
+</html>

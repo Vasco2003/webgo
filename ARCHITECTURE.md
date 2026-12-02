@@ -15,22 +15,37 @@
 ## 页面与路由
 无框架、无 SPA 路由。多页 + 查询参数，简单可预测、可直接分享链接：
 
+| 路由 | 页面 | 依赖数据 |
+|------|------|----------|
+| `/` | 首页 | sites + icons |
+| `/site.html?id=` | 资源详情 | sites + icons + collections |
+| `/search.html?q=&cat=&tag=&sort=` | 搜索 | sites + icons |
+| `/category.html?id=` | 分类 | sites + icons |
+
 - `/` → 首页
-- `/category.html?id=dev` → 分类页
-- `/tags.html` / `/tags.html?tag=工具` → 标签云 / 标签筛选
+- `/collections.html` / `?id=` → 专题列表 / 专题详情
+- `/tags.html` / `?tag=工具` → 标签云 / 标签筛选
+- `/ranking.html` → 排行榜
+- `/changelog.html` → 最近更新
 - `/favorites.html` → 收藏
+- `/submit.html` → 提交资源
 - `/about.html` → 关于
 - `404.html` → Pages 兜底
+
+**状态同步**：搜索页把 q/cat/tag/sort 写回 URL（`history.replaceState`），刷新和分享都能还原视图。
 
 ## 数据模型
 
 ```ts
 type Site = {
-  id?: string;         // 建议填：收藏的键、featured 的引用；缺省回退 url
+  id?: string;         // 建议填：收藏的键、featured/collections 的引用；缺省回退 url
   name: string;
   url: string;
   desc?: string;
   tags?: string[];
+  why?: string;        // 详情页"为什么收录"
+  addedAt?: string;    // 收录日期 YYYY-MM-DD，供更新日志与"按收录时间"排序
+  popularity?: number; // 收录推荐度 0-100，供排行榜与"按热度"排序
 };
 type Category = {
   id: string;          // 出现在 category.html?id=
@@ -44,8 +59,21 @@ type SiteData = {
   subtitle?: string;
   description?: string;
   featured?: string[]; // 首页"精选推荐"，按 site.id 引用
+  updatedAt?: string;
   categories: Category[];
 };
+
+// data/collections.json —— 专题合集
+type Collection = {
+  id: string;
+  name: string;
+  icon?: string;       // Lucide 图标名
+  accent?: string;     // 主题色
+  summary: string;     // 卡片上的简介
+  note?: string;       // 详情页提示条
+  sites: string[];     // 站点 id 列表，按展示顺序
+};
+type CollectionsData = { updatedAt?: string; items: Collection[] };
 ```
 
 ## 站点图标管线
@@ -87,6 +115,10 @@ assets/icons/<id>.<ext>  +  data/icons.json
 | `siteCard()` / `siteGrid()` | 卡片与网格 HTML |
 | `initFavButtons()` | 事件委托绑定所有 ☆ 按钮（每页一次） |
 | `initChrome()` | 主题 + 收藏委托 + 年份 + 回到顶部，每页一行调用 |
+| `siteIndex()` | 按 id 建 Map，详情页 O(1) 查找 |
+| `relatedSites()` | 同分类其它站点，按热度降序（详情页推荐） |
+| `collectionsOf()` | 查出某站点属于哪些专题 |
+| `SORTS` | 三种排序策略：popular / newest / name |
 
 ## 渲染流程
 1. `loadData()` → `fetch('data/sites.json')`，失败给出可读错误。

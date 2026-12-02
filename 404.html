@@ -11,7 +11,8 @@
       if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="/webgo/assets/css/style.css" />
+  <link rel="stylesheet" href="/webgo/assets/css/pages.css" />
 </head>
 <body>
   <header class="topbar">
@@ -22,10 +23,18 @@
       <span>WEbGO</span>
     </a>
     <nav class="topnav">
-      <a href="/webgo/">首页</a>
-      <a href="/webgo/about.html">关于</a>
+      <a href="/webgo/index.html">首页</a>
+      <a href="/webgo/collections.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-layers"></use></svg>专题</a>
+      <a href="/webgo/tags.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-tag"></use></svg>标签</a>
+      <a href="/webgo/ranking.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-zap"></use></svg>排行</a>
+      <a href="/webgo/changelog.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-book-open"></use></svg>更新</a>
+      <a href="/webgo/search.html" title="搜索"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg></a>
+      <a href="/webgo/favorites.html" title="收藏"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-star"></use></svg></a>
+      <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-github"></use></svg>GitHub
+      </a>
       <button class="theme-toggle" data-theme-toggle type="button" aria-label="切换主题">
-        <svg class="icon" aria-hidden="true"><use href="/webgo/assets/vendor/icons.svg#i-moon"></use></svg>
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-moon"></use></svg>
       </button>
     </nav>
   </header>

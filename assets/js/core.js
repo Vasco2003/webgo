@@ -3,6 +3,7 @@
  */
 
 export const DATA_URL = "data/sites.json";
+export const COLLECTIONS_URL = "data/collections.json";
 export const ICON_MANIFEST_URL = "data/icons.json";
 
 /* ---------- 数据 ---------- */
@@ -24,12 +25,57 @@ export async function loadIcons() {
   }
 }
 
+/** 专题合集；拿不到就返回空 */
+export async function loadCollections() {
+  try {
+    const res = await fetch(COLLECTIONS_URL, { cache: "no-cache" });
+    if (!res.ok) return { items: [] };
+    return await res.json();
+  } catch {
+    return { items: [] };
+  }
+}
+
 /** 扁平化所有站点，并附上所属分类 */
 export const allSites = (data) =>
   data.categories.flatMap((c) => c.sites.map((s) => ({ ...s, category: c })));
 
 /** 站点的稳定键：优先 id，否则用 url */
 export const keyOf = (site) => site.id || site.url;
+
+/** 按 id 建索引，方便详情页 O(1) 查找 */
+export function siteIndex(data) {
+  const map = new Map();
+  data.categories.forEach((c) =>
+    c.sites.forEach((s) => map.set(keyOf(s), { ...s, category: c }))
+  );
+  return map;
+}
+
+/** 同分类的其它站点（详情页"相关推荐"用），按热度排 */
+export function relatedSites(data, site, limit = 6) {
+  const idx = siteIndex(data);
+  const self = idx.get(keyOf(site));
+  if (!self) return [];
+  const sameCat = self.category.sites
+    .filter((s) => keyOf(s) !== keyOf(site))
+    .map((s) => ({ ...s, category: self.category }))
+    .sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+  return sameCat.slice(0, limit);
+}
+
+/** 站点出现在哪些专题里 */
+export function collectionsOf(collections, site) {
+  const key = keyOf(site);
+  return (collections.items || []).filter((it) => it.sites.includes(key));
+}
+
+/** 排序方式 */
+export const SORTS = {
+  popular: { label: "按热度", fn: (a, b) => (b.popularity || 0) - (a.popularity || 0) },
+  newest: { label: "按收录时间", fn: (a, b) => String(b.addedAt || "").localeCompare(String(a.addedAt || "")) },
+  name: { label: "按名称", fn: (a, b) => a.name.localeCompare(b.name, "zh-Hans-CN") },
+};
 
 /* ---------- 工具 ---------- */
 
@@ -48,6 +94,12 @@ export function iconFile(site) {
   const entry = ICON_MAP[keyOf(site)];
   return entry?.file || null;
 }
+
+/** 取域名，去掉 www. */
+export const hostOf = (url) => {
+  try { return new URL(url).hostname.replace(/^www./, ""); }
+  catch { return String(url || ""); }
+};
 
 export const escapeHtml = (s = "") =>
   String(s).replace(/[&<>"']/g, (c) => ({
@@ -148,17 +200,19 @@ function avatarInner(site, initial) {
 }
 
 export function siteCard(site, { query = "" } = {}) {
-  const href = escapeHtml(site.url);
   const key = escapeHtml(keyOf(site));
+  const href = escapeHtml(site.url);
+  const detail = `site.html?id=${encodeURIComponent(keyOf(site))}`;
   const fav = isFav(site);
   const initial = (site.name || "?").trim().charAt(0).toUpperCase();
   const tags = (site.tags || [])
+    .slice(0, 3)
     .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
     .join("");
 
   return `
     <div class="card" data-key="${key}">
-      <a class="card-link" href="${href}" target="_blank" rel="noopener">
+      <a class="card-link" href="${detail}">
         <span class="card-avatar" aria-hidden="true">
           ${avatarInner(site, initial)}
         </span>
@@ -168,6 +222,8 @@ export function siteCard(site, { query = "" } = {}) {
           ${tags ? `<span class="tags">${tags}</span>` : ""}
         </span>
       </a>
+      <a class="card-ext" href="${href}" target="_blank" rel="noopener"
+         aria-label="在新标签打开 ${escapeHtml(site.name)}" title="直接打开站点">${icon("external-link")}</a>
       <button class="fav" type="button" data-fav="${key}"
               aria-pressed="${fav}" aria-label="${fav ? "取消收藏" : "收藏"}"
               title="${fav ? "取消收藏" : "收藏"}">${icon("star")}</button>

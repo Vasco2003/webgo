@@ -119,6 +119,13 @@ async function init() {
   const search = $("#search");
   search.addEventListener("input", (e) => renderSearch(data, e.target.value.trim()));
 
+  // 回车 / 点击结果 → 跳到独立搜索页（可分享链接）
+  search.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && search.value.trim()) {
+      location.href = `search.html?q=${encodeURIComponent(search.value.trim())}`;
+    }
+  });
+
   // 按 "/" 聚焦搜索，Esc 清空
   document.addEventListener("keydown", (e) => {
     if (e.key === "/" && document.activeElement !== search) {

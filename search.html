@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>搜索 · WEbGO</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='9'/><path d='m16 8-2.5 5.5L8 16l2.5-5.5z'/></svg>" />
+  <script>
+    try {
+      var t = localStorage.getItem("webgo-theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/pages.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-compass"></use></svg>
+      </span>
+      <span>WEbGO</span>
+    </a>
+    <nav class="topnav">
+      <a href="index.html">首页</a>
+      <a href="collections.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-layers"></use></svg>专题</a>
+      <a href="tags.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-tag"></use></svg>标签</a>
+      <a href="ranking.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-zap"></use></svg>排行</a>
+      <a href="changelog.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-book-open"></use></svg>更新</a>
+      <a href="search.html" title="搜索" class="active"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg></a>
+      <a href="favorites.html" title="收藏"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-star"></use></svg></a>
+      <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-github"></use></svg>GitHub
+      </a>
+      <button class="theme-toggle" data-theme-toggle type="button" aria-label="切换主题">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-moon"></use></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container page">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="index.html">首页</a>
+      <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-chevron-right"></use></svg>
+      <span id="crumb-current">搜索</span>
+    </nav>
+    <div class="page-head">
+      <div class="search-wrap big">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg>
+        <input id="search" type="search" placeholder="搜索资源…（名称、描述或标签）" autocomplete="off" />
+        <kbd class="search-hint">/</kbd>
+      </div>
+    </div>
+
+    <div class="filter-block">
+      <div class="filter-row"><span class="filter-label">分类</span><div id="f-cat" class="chips"></div></div>
+      <div class="filter-row"><span class="filter-label">标签</span><div id="f-tag" class="chips"></div></div>
+      <div class="filter-row"><span class="filter-label">排序</span><div id="f-sort" class="chips"></div></div>
+    </div>
+
+    <div id="result-head" class="result-head"></div>
+    <div id="results"></div>
+  </main>
+
+  <footer class="footer">
+    <p>
+      <span id="year"></span>
+      <span class="sep">/</span>
+      WEbGO
+      <span class="sep">/</span>
+      <a href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">源码</a>
+      <span class="sep">/</span>
+      <a href="submit.html">提交资源</a>
+      <span class="sep">/</span>
+      <a href="about.html">关于</a>
+    </p>
+  </footer>
+
+  <button class="back-to-top" data-back-to-top type="button" aria-label="回到顶部">
+    <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-arrow-up"></use></svg>
+  </button>
+
+  <script type="module" src="assets/js/search.js"></script>
+</body>
+</html>
