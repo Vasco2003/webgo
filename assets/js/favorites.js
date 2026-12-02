@@ -1,6 +1,7 @@
 /* WEbGO — 收藏页：favorites.html */
 import {
-  loadData, siteGrid, allSites, keyOf, initChrome, escapeHtml,
+  loadData, loadIcons, setIconMap, siteGrid, allSites, keyOf,
+  initChrome, escapeHtml,
 } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
@@ -10,7 +11,7 @@ async function init() {
 
   let data;
   try {
-    data = await loadData();
+    [data] = await Promise.all([loadData(), loadIcons().then(setIconMap)]);
   } catch (e) {
     $("#list").innerHTML = `<p class="empty">${escapeHtml(e.message)}</p>`;
     return;

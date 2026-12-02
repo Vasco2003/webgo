@@ -35,8 +35,13 @@ WEbGO/
 ├── about.html              # 关于页
 ├── 404.html                # 404 兜底
 ├── data/
-│   └── sites.json          # ★ 唯一数据源：分类 + 站点清单
+│   ├── sites.json          # ★ 唯一数据源：分类 + 站点清单
+│   └── icons.json          # 图标清单（脚本生成，勿手改）
 ├── assets/
+│   ├── icons/              # 各站点本地图标（脚本抓取）
+│   ├── vendor/
+│   │   ├── icons.svg       # Lucide 界面图标 sprite
+│   │   └── fonts/          # Geist 变量字体
 │   ├── css/style.css       # 全站视觉层（色阶 + 语义变量 + 两套主题）
 │   └── js/
 │       ├── core.js         # 共享：数据、卡片、搜索高亮、标签、收藏、主题
@@ -44,6 +49,8 @@ WEbGO/
 │       ├── category.js     # 分类页
 │       ├── tags.js         # 标签页
 │       └── favorites.js    # 收藏页
+├── scripts/
+│   └── fetch-icons.mjs     # 站点图标抓取器（零依赖）
 ├── .github/workflows/
 │   └── deploy.yml          # push 到 main 自动部署 GitHub Pages
 ├── .ref/                   # 本地参考资料（已 gitignore，不部署）
@@ -60,9 +67,35 @@ WEbGO/
 | 素材 | 来源 | 许可 |
 |------|------|------|
 | 字体 | [Geist](https://github.com/vercel/geist-font) / Geist Mono（Vercel 官方开源字体） | SIL OFL 1.1 |
-| 图标 | [Lucide](https://lucide.dev) v0.460.0，打包为本地 SVG sprite | ISC |
+| 界面图标 | [Lucide](https://lucide.dev) v0.460.0，打包为本地 SVG sprite | ISC |
+| 站点图标 | 构建期从各站点直接抓取，存本地 `assets/icons/` | 各站自有 |
 
-图标 sprite 在 `assets/vendor/icons.svg`，用 `<svg class="icon"><use href="assets/vendor/icons.svg#i-搜索名"></use></svg>` 引用。字号、颜色自动跟随 `currentColor`。
+界面图标 sprite 在 `assets/vendor/icons.svg`，用 `<svg class="icon"><use href="assets/vendor/icons.svg#i-图标名"></use></svg>` 引用。字号、颜色自动跟随 `currentColor`。
+
+### 站点图标自动抓取
+
+站点图标**不再依赖 Google favicon 服务**，由 `scripts/fetch-icons.mjs` 在构建期抓下来存本地：
+
+```bash
+node scripts/fetch-icons.mjs            # 抓缺失的
+node scripts/fetch-icons.mjs --force    # 全部重抓
+node scripts/fetch-icons.mjs --only github,mdn
+node scripts/fetch-icons.mjs --concurrency 12
+```
+
+抓取策略（三级回退）：
+
+1. **读站点首页 HTML**，解析 `<link rel="apple-touch-icon|icon">`，按声明的尺寸从大到小试
+2. **常见路径**：`/apple-touch-icon.png` → `/favicon-32x32.png` → `/favicon.png` → `/favicon.ico`
+3. **品牌图标兜底**：被 Cloudflare 挡住的站（npm / Stack Overflow / Dribbble…）走 Simple Icons
+
+产物：
+- `assets/icons/<id>.<ext>` —— 单个站点图标
+- `data/icons.json` —— 清单，记录 `file / width / height / bytes / source`
+
+前端只读这份清单，运行时零外部请求；某个站抓不到就回退到首字母色块（色相按站名哈希，稳定不跳）。
+
+校验逻辑内置在脚本里：magic bytes 识别格式（PNG/ICO/SVG/GIF/JPEG/WebP）、单文件 ≤200KB、宽高 ≥16px，不合格的当失败处理。
 
 ### 背景主体
 

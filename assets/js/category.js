@@ -1,6 +1,7 @@
 /* WEbGO — 分类页：category.html?id=xxx */
 import {
-  loadData, siteGrid, matchSite, tagIndex, initChrome, escapeHtml, icon,
+  loadData, loadIcons, setIconMap, siteGrid, matchSite, tagIndex,
+  initChrome, escapeHtml, icon,
 } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
@@ -11,7 +12,7 @@ async function init() {
 
   let data;
   try {
-    data = await loadData();
+    [data] = await Promise.all([loadData(), loadIcons().then(setIconMap)]);
   } catch (e) {
     $("#page").innerHTML = `<p class="empty">${escapeHtml(e.message)}</p>`;
     return;

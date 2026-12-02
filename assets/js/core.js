@@ -3,6 +3,7 @@
  */
 
 export const DATA_URL = "data/sites.json";
+export const ICON_MANIFEST_URL = "data/icons.json";
 
 /* ---------- 数据 ---------- */
 
@@ -10,6 +11,17 @@ export async function loadData() {
   const res = await fetch(DATA_URL, { cache: "no-cache" });
   if (!res.ok) throw new Error(`加载数据失败（HTTP ${res.status}）`);
   return res.json();
+}
+
+/** 本地图标清单：site.id -> { file, width, height }；拿不到就是空对象 */
+export async function loadIcons() {
+  try {
+    const res = await fetch(ICON_MANIFEST_URL, { cache: "no-cache" });
+    if (!res.ok) return {};
+    return await res.json();
+  } catch {
+    return {};
+  }
 }
 
 /** 扁平化所有站点，并附上所属分类 */
@@ -21,13 +33,21 @@ export const keyOf = (site) => site.id || site.url;
 
 /* ---------- 工具 ---------- */
 
-export const hostOf = (url) => {
-  try { return new URL(url).hostname.replace(/^www\./, ""); }
-  catch { return url; }
-};
+/**
+ * 图标清单（由 scripts/fetch-icons.mjs 在构建期生成）。
+ * 前端只读本地文件，不再请求 Google favicon 服务。
+ */
+let ICON_MAP = {};
 
-export const faviconOf = (url) =>
-  `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostOf(url))}&sz=64`;
+export function setIconMap(map) {
+  ICON_MAP = map || {};
+}
+
+/** 取本地图标路径；没有则返回 null（调用方回退首字母） */
+export function iconFile(site) {
+  const entry = ICON_MAP[keyOf(site)];
+  return entry?.file || null;
+}
 
 export const escapeHtml = (s = "") =>
   String(s).replace(/[&<>"']/g, (c) => ({
@@ -107,11 +127,24 @@ export function onFavChange(handler) {
 
 /* ---------- 卡片渲染 ---------- */
 
-/** SVG sprite 图标（Lucide，本地内置） */
+/** 站点卡片 */
 export const ICONS = "assets/vendor/icons.svg";
 
 export function icon(name, cls = "") {
   return `<svg class="icon${cls ? " " + cls : ""}" aria-hidden="true"><use href="${ICONS}#i-${name}"></use></svg>`;
+}
+
+/** 卡片左侧图示：优先本地图标，缺失则用首字母色块 */
+function avatarInner(site, initial) {
+  const file = iconFile(site);
+  const fallback = `<span class="favicon-fallback">${escapeHtml(initial)}</span>`;
+  if (!file) return fallback;
+
+  // 按 id 分配固定的色相，让首字母色决也有辨识度
+  const hue = [...(site.name || "?")].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+  return `<img class="favicon" src="${escapeHtml(file)}" alt="" loading="lazy"
+               style="--hue:${hue}"
+               onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'favicon-fallback',textContent:'${escapeHtml(initial)}',style:'--hue:${hue}'}))"/>`;
 }
 
 export function siteCard(site, { query = "" } = {}) {
@@ -127,8 +160,7 @@ export function siteCard(site, { query = "" } = {}) {
     <div class="card" data-key="${key}">
       <a class="card-link" href="${href}" target="_blank" rel="noopener">
         <span class="card-avatar" aria-hidden="true">
-          <img class="favicon" src="${faviconOf(href)}" alt="" loading="lazy"
-               onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'favicon-fallback',textContent:'${escapeHtml(initial)}'}))"/>
+          ${avatarInner(site, initial)}
         </span>
         <span class="card-body">
           <span class="name">${highlight(site.name, query)}</span>

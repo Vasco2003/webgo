@@ -1,6 +1,7 @@
 /* WEbGO — 标签页：tags.html （标签云） / tags.html?tag=xxx（按标签筛选） */
 import {
-  loadData, siteGrid, matchSite, allSites, tagIndex, initChrome, escapeHtml,
+  loadData, loadIcons, setIconMap, siteGrid, matchSite, allSites,
+  tagIndex, initChrome, escapeHtml,
 } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
@@ -53,7 +54,7 @@ async function init() {
   initChrome();
 
   try {
-    DATA = await loadData();
+    [DATA] = await Promise.all([loadData(), loadIcons().then(setIconMap)]);
   } catch (e) {
     $("#cloud").innerHTML = `<p class="empty">${escapeHtml(e.message)}</p>`;
     return;

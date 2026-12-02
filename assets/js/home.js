@@ -1,7 +1,7 @@
 /* WEbGO — 首页：精选 + 分类概览 + 分类预览 + 全局搜索 */
 import {
-  loadData, siteGrid, siteCard, matchSite, allSites, tagIndex,
-  initChrome, escapeHtml, icon,
+  loadData, loadIcons, setIconMap, siteGrid, siteCard, matchSite,
+  allSites, tagIndex, initChrome, escapeHtml, icon,
 } from "./core.js";
 
 const PREVIEW = 4; // 每个分类预览几个
@@ -97,7 +97,7 @@ async function init() {
 
   let data;
   try {
-    data = await loadData();
+    [data] = await Promise.all([loadData(), loadIcons().then(setIconMap)]);
   } catch (e) {
     $("#cat-grid").innerHTML = `<p class="empty">${escapeHtml(e.message)}</p>`;
     return;

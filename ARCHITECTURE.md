@@ -48,12 +48,37 @@ type SiteData = {
 };
 ```
 
+## 站点图标管线
+
+```
+data/sites.json
+      │
+      ▼
+scripts/fetch-icons.mjs          构建期，零依赖
+  ├─ 1. GET 站点首页 → 解析 <link rel="icon|apple-touch-icon">（按尺寸降序）
+  ├─ 2. 常见路径兜底 /apple-touch-icon.png, /favicon-32x32.png, /favicon.ico …
+  └─ 3. Simple Icons 品牌图标兜底（应对 Cloudflare 403）
+      │
+      ▼
+assets/icons/<id>.<ext>  +  data/icons.json
+      │
+      ▼
+前端 core.js: loadIcons() → setIconMap() → iconFile(site)
+  命中   → <img src="assets/icons/x.png">
+  未命中 → 首字母色块（色相按站名哈希，稳定不跳）
+```
+
+**为什么在构建期抓**：运行时调 Google favicon 服务有三个问题——隐私（把用户访问的站点列表给了第三方）、可用性（第三方挂了图标全空）、性能（每张卡片一次外部请求，移动端尤其慢）。构建期抓一次落盘，运行时零外部请求，还能进 CDN 缓存。
+
+**校验**：magic bytes 识别真实格式（不信任 Content-Type），单文件 ≤200KB，宽高 ≥16px，小图标当失败处理。清单里保留 `source` 字段，方便追溯每个图标从哪来。
+
 ## core.js 的职责
 页面脚本只写自己那点差异，公共能力全部在这里：
 
 | 导出 | 作用 |
 |------|------|
 | `loadData()` | fetch + 错误包装 |
+| `loadIcons()` / `setIconMap()` / `iconFile()` | 读本地图标清单并查表（不再请求 Google） |
 | `allSites()` / `keyOf()` | 扁平化所有站点 / 取稳定键（id 或 url） |
 | `matchSite()` | 搜索匹配：名称 / 描述 / 域名 / 标签 |
 | `highlight()` | 先转义再 `<mark>` 高亮，避免 XSS |
