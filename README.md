@@ -96,6 +96,7 @@ WEbGO/
 | 字体 | [Geist](https://github.com/vercel/geist-font) / Geist Mono（Vercel 官方开源字体） | SIL OFL 1.1 |
 | 界面图标 | [Lucide](https://lucide.dev) v0.460.0，打包为本地 SVG sprite | ISC |
 | 站点图标 | 构建期从各站点直接抓取，存本地 `assets/icons/` | 各站自有 |
+| 首页插画 | 自绘生成，存 `assets/bg/` | 自有 |
 
 界面图标 sprite 在 `assets/vendor/icons.svg`，用 `<svg class="icon"><use href="assets/vendor/icons.svg#i-图标名"></use></svg>` 引用。字号、颜色自动跟随 `currentColor`。
 
@@ -124,7 +125,16 @@ node scripts/fetch-icons.mjs --concurrency 12
 
 校验逻辑内置在脚本里：magic bytes 识别格式（PNG/ICO/SVG/GIF/JPEG/WebP）、单文件 ≤200KB、宽高 ≥16px，不合格的当失败处理。
 
-### 背景主体
+### 首页插画背景
+
+`index.html` 的 hero 区用一张插画铺底（`assets/bg/illustration.webp`，19KB）：
+
+- 插画本身**中间完全留白**，内容集中左右两侧，正好避开标题和搜索框
+- 通过 `.hero::before` 的 `--hero-art` 变量施加，上下用 mask 淡出，没有硬接缝
+- 深色模式下透明度压到 `0.055`，避免浅色插画把页面提亮
+- 想换图：替换 `assets/bg/illustration.webp`，或改 `--hero-art` 变量
+
+### 背景主体（正文区域）
 
 `body::after` 铺 6 层径向渐变（蓝 / 紫 / 青）+ `body::before` 网格与噪点，都固定定位。
 卡片用 `rgba(255,255,255,.58)` + `backdrop-filter: blur(4px) saturate(160%)`，背景从下方透出来。

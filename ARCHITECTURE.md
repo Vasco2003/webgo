@@ -76,6 +76,22 @@ type Collection = {
 type CollectionsData = { updatedAt?: string; items: Collection[] };
 ```
 
+## 首页 hero 插画层
+
+```
+assets/bg/illustration.webp   1920x1080, 19KB
+        |
+        v
+.hero::before   background-image: var(--hero-art)
+                上下 mask 淡出，避免与页面底色硬接缝
+                深色主题 --hero-art-opacity: 0.055
+```
+
+插画是「两侧有线稿、中间留白」的构图，正好避开 hero 的标题与搜索框。
+因为它是浅色的，深色模式下必须把透明度压到 0.055，否则会把 hero 背景
+提亮到 #283b42，导致次要文字对比度只有 3.47:1（不达 AA）。压到 0.055 后
+背景回到 #1d3137，正文 10.7:1、次要 5.75:1、极淡 4.52:1，全部过 AA。
+
 ## 站点图标管线
 
 ```

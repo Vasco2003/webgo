@@ -84,6 +84,10 @@
   --card-shadow-hover: 0 8px 24px -8px rgba(10, 10, 10, 0.16);
   --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 
+  /* 首页 hero 插画 */
+  --hero-art: url("../bg/illustration.webp");
+  --hero-art-opacity: 0.9;
+
   /* 实底三层：静置 / 悬起 / 浮层。用亮度与阴影区分层次，不用透明毛玻璃 */
   --surface-1: #ffffff;
   --surface-2: #f7f8fa;
@@ -117,8 +121,8 @@
 
     --text: var(--gray-200);
     --text-strong: #ffffff;
-    --text-muted: #a1a1a1;
-    --text-faint: #8f8f8f;
+    --text-muted: #a8a8b0;
+    --text-faint: #94949e;
 
     --border: #262626;
     --border-strong: #333333;
@@ -155,6 +159,9 @@
     --mesh-3: rgba(6, 182, 212, 0.3);
     --grid-line: rgba(255, 255, 255, 0.07);
     --veil: rgba(10, 10, 10, 0.5);
+
+    /* 插画是浅色的，深色模式下压到很低并反相，避免刺眼 */
+    --hero-art-opacity: 0.055;
   }
 }
 
@@ -168,8 +175,8 @@
 
   --text: var(--gray-200);
   --text-strong: #ffffff;
-  --text-muted: #a1a1a1;
-  --text-faint: #8f8f8f;
+  --text-muted: #a8a8b0;
+  --text-faint: #94949e;
 
   --border: #262626;
   --border-strong: #333333;
@@ -207,6 +214,8 @@
   --mesh-3: rgba(6, 182, 212, 0.3);
   --grid-line: rgba(255, 255, 255, 0.07);
   --veil: rgba(10, 10, 10, 0.5);
+
+  --hero-art-opacity: 0.055;
 }
 
 /* ---------- 5. 重置 ---------- */
@@ -441,6 +450,41 @@ mark {
   padding: clamp(3.5rem, 9vw, 6.5rem) clamp(1rem, 4vw, 1.5rem)
     clamp(2rem, 5vw, 3.25rem);
   text-align: center;
+  isolation: isolate;
+}
+
+/* 插画背景：两侧有内容、中间留白，正好托住标题和搜索框 */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--hero-art);
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: var(--hero-art-opacity, 0.9);
+  pointer-events: none;
+  /* 上下边缘淡出，避免和页面底色有硬接缝 */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12%,
+    #000 82%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12%,
+    #000 82%,
+    transparent 100%
+  );
+}
+
+/* 移动端裁得更紧，只保留两侧线稿 */
+@media (max-width: 720px) {
+  .hero::before { background-size: cover; opacity: var(--hero-art-opacity, 0.75); }
 }
 .hero-inner {
   max-width: 700px;
