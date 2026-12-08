@@ -87,6 +87,39 @@
 
         <p class="form-error" id="form-error" hidden></p>
 
+        <div class="ai-entry">
+          <button class="btn btn-ghost" type="button" id="ai-toggle">
+            <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-sparkles"></use></svg>
+            用 AI 自动填写
+          </button>
+          <span class="ai-entry-hint">填好网址后点这里，生成提示词，交给任意 AI 生成条目</span>
+        </div>
+
+        <div class="ai-panel" id="ai-panel" hidden>
+          <div class="ai-step">
+            <span class="ai-step-no">1</span>
+            <div class="ai-step-body">
+              <p class="ai-step-title">复制这段提示词，粘给任意 AI（ChatGPT / Claude / DeepSeek 都行）</p>
+              <textarea id="ai-prompt" rows="6" readonly></textarea>
+              <button class="btn btn-ghost btn-sm" type="button" id="ai-copy">复制提示词</button>
+            </div>
+          </div>
+
+          <div class="ai-step">
+            <span class="ai-step-no">2</span>
+            <div class="ai-step-body">
+              <p class="ai-step-title">把 AI 返回的 JSON 粘到这里</p>
+              <textarea id="ai-json" rows="5" placeholder='{"name":"...","desc":"...","why":"...","tags":[],"category":"dev","popularity":80}'></textarea>
+              <div class="ai-step-actions">
+                <button class="btn btn-primary btn-sm" type="button" id="ai-apply">填入表单</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="ai-close">取消</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="ai-msg" id="ai-msg"></p>
+        </div>
+
         <div class="form-actions">
           <button class="btn btn-primary" type="submit">
             <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-github"></use></svg>

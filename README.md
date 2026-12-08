@@ -170,7 +170,37 @@ python -m http.server 8080
 
 访问 http://localhost:8080 。
 
-## 新增一个资源
+## 新增资源
+
+### 一条命令搞定（推荐）
+
+`scripts/ingest.mjs` 把「抓取 → AI 写文案 → 下载图标 → 写入 JSON」串成一条命令：
+
+```bash
+node scripts/ingest.mjs https://obsidian.md               # 加一个
+node scripts/ingest.mjs https://a.com https://b.com       # 批量
+node scripts/ingest.mjs https://x.com --dry-run           # 只看结果不写文件
+node scripts/ingest.mjs https://x.com --category 效率工具  # 强制指定分类
+```
+
+它会做四件事：
+
+1. 抓页面 `og:title` / `og:description` / favicon（SPA 站点抓不到时用域名兜底）
+2. 调 AI 生成 `name` / `desc` / `why` / `tags` / `category` / `popularity`
+3. 下载 favicon 到 `assets/icons/`，更新 `data/icons.json`
+4. 按 url 去重，写回 `data/sites.json`（格式化输出，diff 可读）
+
+AI 凭据从 `~/.pi/agent/models.json` 自动读取（找带 deepseek 的 provider），
+也可用环境变量覆盖：`WEBGO_AI_KEY` / `WEBGO_AI_BASE` / `WEBGO_AI_MODEL`。
+
+### 在网页上提交
+
+`submit.html` 提供两条路径：
+
+- **用 AI 自动填写** —— 填网址 → 生成提示词 → 粘给任意 AI → 把返回的 JSON 粘回来 → 自动填表
+- **直接填表** —— 手填后生成预填的 GitHub Issue 链接
+
+### 手动编辑
 
 编辑 `data/sites.json`，在对应分类的 `sites` 数组里加一项：
 
