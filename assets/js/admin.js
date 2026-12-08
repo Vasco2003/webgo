@@ -87,6 +87,20 @@ async function analyze() {
 
     LAST_META = r.meta;
     fillForm(r.entry, r.meta);
+
+    // 显示图标预检结果
+    const box = $("#icon-status");
+    if (r.icon?.ok) {
+      box.className = "icon-status ok";
+      box.innerHTML = `<strong>图标已抓到</strong>
+        <span>${r.icon.width}×${r.icon.height} ${r.icon.ext.toUpperCase()} · ${(r.icon.bytes / 1024).toFixed(1)}KB</span>`;
+    } else {
+      box.className = "icon-status warn";
+      box.innerHTML = `<strong>没有图标</strong>
+        <span>${escapeHtml(r.icon?.reason || "未知原因")}，发布后会显示首字母色块</span>`;
+    }
+    box.hidden = false;
+
     $("#step-preview").hidden = false;
     msg.textContent = "";
     $("#step-preview").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -143,33 +157,46 @@ let LIST = [];
 
 function renderList(filter = "") {
   const q = filter.toLowerCase();
-  const rows = LIST.filter(
-    (s) =>
-      !q ||
+  const onlyMissing = $("#only-missing")?.checked;
+  const rows = LIST.filter((s) => {
+    if (onlyMissing && s.icon) return false;
+    if (!q) return true;
+    return (
       s.name.toLowerCase().includes(q) ||
       s.url.toLowerCase().includes(q) ||
       (s.tags || []).some((t) => t.toLowerCase().includes(q))
-  );
+    );
+  });
 
-  $("#list-count").textContent = `${rows.length} / ${LIST.length}`;
+  // 统计缺图标的条目
+  const missing = LIST.filter((x) => !x.icon);
+  $("#list-count").innerHTML =
+    `${rows.length} / ${LIST.length}` +
+    (missing.length
+      ? ` · <span class="icon-warn">${missing.length} 个缺图标</span>`
+      : "");
+
   $("#list-rows").innerHTML = rows
-    .map(
-      (s) => `
-      <div class="admin-list-row">
-        <span class="card-avatar">
-          ${s.icon
-            ? `<img class="favicon" src="${escapeHtml(s.icon)}" alt="" loading="lazy">`
+    .map((s) => {
+      const hasIcon = Boolean(s.icon);
+      return `
+      <div class="admin-list-row${hasIcon ? "" : " no-icon"}">
+        <span class="card-avatar" title="${hasIcon ? escapeHtml(s.icon) : "没有图标"}">
+          ${hasIcon
+            ? `<img class="favicon" src="${escapeHtml(s.icon)}" alt="" loading="lazy"
+                    onerror="this.parentElement.innerHTML='<span class=\'favicon-fallback broken\'>!</span>'">`
             : `<span class="favicon-fallback">${escapeHtml((s.name || "?").charAt(0).toUpperCase())}</span>`}
         </span>
         <span class="admin-list-text">
           <strong>${escapeHtml(s.name)}</strong>
           <em>${escapeHtml(s.desc || "")}</em>
         </span>
+        ${hasIcon ? "" : `<span class="no-icon-badge" title="没有图标文件">缺图标</span>`}
         <span class="admin-list-cat">${escapeHtml(s.catName)}</span>
         <button class="admin-del" type="button" data-del="${escapeHtml(s.id)}"
                 title="删除 ${escapeHtml(s.name)}">${icon("x")}</button>
-      </div>`
-    )
+      </div>`;
+    })
     .join("");
 }
 
@@ -249,6 +276,7 @@ async function init() {
   });
 
   $("#list-filter").addEventListener("input", (e) => renderList(e.target.value));
+  $("#only-missing").addEventListener("change", () => renderList($("#list-filter").value));
 
   $("#list-rows").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-del]");

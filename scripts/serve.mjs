@@ -318,8 +318,32 @@ const server = createServer(async (req, res) => {
       const entry = await askAi(ai, buildPrompt(scraped, data.categories));
       console.log(`  AI: ${entry.name} / ${entry.category} / ${entry.popularity}`);
 
+      // 预检图标：分析阶段就告诉用户能不能抓到
+      let iconPreview = null;
+      try {
+        const got = await grabIcon(scraped.iconCandidates, scraped.origin);
+        if (got) {
+          iconPreview = {
+            ok: true,
+            width: got.w,
+            height: got.h,
+            ext: got.ext,
+            bytes: got.buf.length,
+            source: got.source,
+          };
+          console.log(`  图标预检: ${got.w}x${got.h} ${got.ext} ${(got.buf.length / 1024).toFixed(1)}KB`);
+        } else {
+          iconPreview = { ok: false, reason: "页面上没找到可用的图标文件" };
+          console.log("  图标预检: 未找到");
+        }
+      } catch (e) {
+        iconPreview = { ok: false, reason: e.message };
+        console.log("  图标预检失败:", e.message);
+      }
+
       send(res, 200, {
         ok: true,
+        icon: iconPreview,
         entry: {
           name: entry.name || scraped.title || scraped.host,
           url: scraped.origin,

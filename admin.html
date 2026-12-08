@@ -91,6 +91,8 @@
           <div class="field"><label>为什么收录</label><textarea id="f-why" rows="3"></textarea></div>
         </div>
 
+        <div class="icon-status" id="icon-status" hidden></div>
+
         <div class="admin-actions">
           <button class="btn btn-primary" type="button" id="btn-commit">
             <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-bookmark"></use></svg>
@@ -109,7 +111,13 @@
           <h2>现有资源</h2>
           <span class="admin-status" id="list-count"></span>
         </div>
-        <input id="list-filter" type="search" placeholder="过滤…" autocomplete="off" />
+        <div class="admin-list-tools">
+          <input id="list-filter" type="search" placeholder="过滤…" autocomplete="off" />
+          <label class="admin-toggle">
+            <input id="only-missing" type="checkbox" />
+            <span>只看缺图标</span>
+          </label>
+        </div>
         <div id="list-rows" class="admin-list"></div>
       </section>
 

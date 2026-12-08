@@ -1215,3 +1215,95 @@ a.meta-chip:hover { color: var(--accent); }
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
+
+/* 管理台：图标缺失提示 */
+.admin-list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.6rem;
+}
+.admin-list-tools input[type="search"] {
+  flex: 1;
+  min-width: 10rem;
+  padding: 0.4rem 0.65rem;
+  font-family: inherit;
+  font-size: 0.84rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+}
+.admin-list-tools input[type="search"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.admin-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.79rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+.admin-toggle input { accent-color: var(--accent); cursor: pointer; }
+
+.icon-warn {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.admin-list-row.no-icon {
+  background: rgba(245, 158, 11, 0.05);
+}
+.no-icon-badge {
+  flex: none;
+  padding: 0.05rem 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.14);
+  border-radius: var(--radius-sm);
+}
+
+/* 图标加载失败时的标记 */
+.favicon-fallback.broken {
+  color: #b91c1c;
+  background: rgba(220, 38, 38, 0.12);
+  font-weight: 700;
+}
+
+/* 管理台：分析结果里的图标状态 */
+.icon-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.8rem;
+  border-radius: var(--radius);
+}
+.icon-status strong {
+  font-size: 0.82rem;
+  font-weight: 620;
+}
+.icon-status span {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  opacity: 0.85;
+}
+.icon-status.ok {
+  color: #0a7c3f;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+.icon-status.warn {
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
