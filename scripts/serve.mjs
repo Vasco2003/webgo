@@ -466,19 +466,54 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`
-  WEbGO 本地管理服务
-  ─────────────────────────────────────
-    管理台   http://localhost:${PORT}/admin.html
-    首页     http://localhost:${PORT}/
+/** 端口被占用时：能自动换端口就换，换不了给清晰提示 */
+/** 端口被占用时给出可操作的提示，而不是抛一堆栈 */
+function listen(port) {
+  server.once("error", (err) => {
+    if (err.code === "EADDRINUSE") {
+      console.log("");
+      console.log("  端口 " + port + " 已被占用。");
+      console.log("  多半是上一次的 serve.mjs 还在后台跑。停掉它：");
+      console.log("");
+      console.log("    Windows:      netstat -ano | findstr :" + port);
+      console.log("                  taskkill /PID <上面查到的PID> /F");
+      console.log("    macOS/Linux:  lsof -ti:" + port + " | xargs kill");
+      console.log("");
+      console.log("  或者直接换个端口：");
+      console.log("    node scripts/serve.mjs --port " + (port + 1));
+      console.log("");
+      process.exit(1);
+    }
+    throw err;
+  });
 
-  接口：
-    POST   /api/analyze   { url }      抓取 + AI 生成
-    POST   /api/commit    { entry }    写入 sites.json
-    GET    /api/sites                  当前清单
-    DELETE /api/sites/:id              删除条目
+  server.listen(port, () => {
+    console.log("");
+    console.log("  WEbGO 本地管理服务");
+    console.log("  ─────────────────────────────────────");
+    console.log("    管理台   http://localhost:" + port + "/admin.html");
+    console.log("    首页     http://localhost:" + port + "/");
+    console.log("");
+    console.log("  接口：");
+    console.log("    POST   /api/analyze   { url }      抓取 + AI 生成");
+    console.log("    POST   /api/commit    { entry }    写入 sites.json");
+    console.log("    GET    /api/sites                  当前清单");
+    console.log("    DELETE /api/sites/:id              删除条目");
+    console.log("");
+    console.log("  直接改本地文件，之后自己 git push。");
+    console.log("  按 Ctrl+C 停止。");
+    console.log("");
+  });
+}
 
-  无需 GitHub token —— 直接改本地文件，之后自己 git push。
-`);
-});
+// Ctrl+C 优雅退出，确保端口被释放
+for (const sig of ["SIGINT", "SIGTERM"]) {
+  process.on(sig, () => {
+    console.log("");
+    console.log("  已停止。");
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 800);
+  });
+}
+
+listen(PORT);
