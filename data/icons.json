@@ -229,5 +229,12 @@
     "height": 64,
     "bytes": 1878,
     "source": "https://code.visualstudio.com/assets/apple-touch-icon.png"
+  },
+  "foxcode": {
+    "file": "assets/icons/foxcode.ico",
+    "width": 32,
+    "height": 32,
+    "bytes": 4286,
+    "source": "https://foxcoding.ai/_nuxt/favicon.CAp0phsj.ico"
   }
 }

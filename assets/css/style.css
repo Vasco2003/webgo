@@ -1369,3 +1369,11 @@ textarea:focus-visible {
   min-width: 1.2em;
   transition: color var(--transition);
 }
+
+/* ---------- hidden 属性强制生效 ----------
+   HTML 的 hidden 默认是 display:none，但优先级低，
+   会被 .admin-offline { display:flex } 这类规则覆盖。
+   这里统一兜底，保证 hidden 一定隐藏。 */
+[hidden] {
+  display: none !important;
+}

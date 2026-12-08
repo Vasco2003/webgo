@@ -117,6 +117,35 @@
           "why": "最主流的轻量编辑器，扩展生态覆盖几乎所有语言。",
           "addedAt": "2025-11-11",
           "popularity": 91
+        },
+        {
+          "id": "foxcode",
+          "name": "FoxCode",
+          "url": "https://foxcoding.ai",
+          "desc": "AI 编程助手登录入口，快速接入代码生成",
+          "tags": [
+            "AI编程",
+            "代码生成",
+            "开发工具"
+          ],
+          "why": "支持 Linux.do 账号一键登录，免去注册流程；作为 AI 编程工具的统一入口，登录后即可调用代码补全与生成能力，日常开发随手可用。",
+          "addedAt": "2026-12-08",
+          "popularity": 66
+        },
+        {
+          "id": "deepseek",
+          "name": "DeepSeek",
+          "url": "https://www.deepseek.com",
+          "desc": "对话、推理与 API 接入一体的国产大模型平台",
+          "tags": [
+            "大模型",
+            "AI 对话",
+            "API",
+            "开源模型"
+          ],
+          "why": "提供网页对话、开放 API 与开源模型权重，R1、V4 系列推理能力突出且价格低；同一平台即可完成问答、联网搜索和开发者接入，无需在多站间切换。",
+          "addedAt": "2026-12-08",
+          "popularity": 92
         }
       ]
     },
