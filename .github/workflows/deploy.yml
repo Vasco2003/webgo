@@ -30,7 +30,7 @@ jobs:
           # 所有页面（新增页面时记得加到这里）
           cp index.html site.html search.html category.html tags.html \
              favorites.html collections.html changelog.html ranking.html \
-             submit.html about.html 404.html _site/
+             submit.html admin.html about.html 404.html _site/
           cp -r data assets _site/
 
           # 素材完整性检查：缺任何一个都别发

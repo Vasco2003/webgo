@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管理台 · WEbGO</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='9'/><path d='m16 8-2.5 5.5L8 16l2.5-5.5z'/></svg>" />
+  <script>
+    try {
+      var t = localStorage.getItem("webgo-theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="preload" href="assets/vendor/fonts/geist-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/pages.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-compass"></use></svg>
+      </span>
+      <span>WEbGO</span>
+    </a>
+    <nav class="topnav">
+      <a href="index.html">首页</a>
+      <a href="search.html" title="搜索"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg></a>
+      <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-github"></use></svg>GitHub
+      </a>
+      <button class="theme-toggle" data-theme-toggle type="button" aria-label="切换主题">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-moon"></use></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container page">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="index.html">首页</a>
+      <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-chevron-right"></use></svg>
+      <span>管理台</span>
+    </nav>
+
+    <div class="page-head">
+      <h1>管理台</h1>
+      <p class="page-desc">在这里直接添加资源，改动会提交到 GitHub 并自动部署。</p>
+    </div>
+
+    <!-- 第一步：连接 -->
+    <section class="admin-box">
+      <div class="admin-box-head">
+        <span class="admin-step">1</span>
+        <h2>连接 GitHub</h2>
+        <span class="admin-status" id="conn-status">未连接</span>
+      </div>
+      <p class="admin-hint">
+        需要一个有 <code>contents: write</code> 权限的 token。只存在你自己的浏览器里，不会上传。
+      </p>
+      <div class="admin-row">
+        <input id="token" type="password" placeholder="ghp_... 或 github_pat_..." autocomplete="off" />
+        <button class="btn btn-primary btn-sm" type="button" id="btn-connect">连接</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="btn-disconnect">清除</button>
+      </div>
+      <p class="admin-msg" id="conn-msg"></p>
+    </section>
+
+    <!-- 第二步：输入网址 -->
+    <section class="admin-box">
+      <div class="admin-box-head">
+        <span class="admin-step">2</span>
+        <h2>输入网址</h2>
+      </div>
+      <div class="admin-row">
+        <input id="new-url" type="url" placeholder="https://example.com" autocomplete="off" />
+        <button class="btn btn-primary btn-sm" type="button" id="btn-gen-prompt">
+          <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-sparkles"></use></svg>
+          生成提示词
+        </button>
+      </div>
+      <p class="admin-msg" id="gen-msg"></p>
+    </section>
+
+    <!-- 第三步：贴 AI 结果 -->
+    <section class="admin-box" id="step-ai" hidden>
+      <div class="admin-box-head">
+        <span class="admin-step">3</span>
+        <h2>把提示词交给 AI，再把结果粘回来</h2>
+      </div>
+
+      <div class="admin-split">
+        <div>
+          <p class="admin-hint">复制这段，粘给任意 AI（ChatGPT / Claude / DeepSeek 都行）</p>
+          <textarea id="prompt-out" rows="8" readonly></textarea>
+          <button class="btn btn-ghost btn-sm" type="button" id="btn-copy-prompt">复制</button>
+        </div>
+        <div>
+          <p class="admin-hint">把 AI 返回的 JSON 粘到这里</p>
+          <textarea id="ai-out" rows="8" placeholder='{"name":"...","desc":"...","why":"...","tags":[],"category":"dev","popularity":80}'></textarea>
+          <button class="btn btn-primary btn-sm" type="button" id="btn-parse">解析并预览</button>
+        </div>
+      </div>
+      <p class="admin-msg" id="parse-msg"></p>
+    </section>
+
+    <!-- 第四步：预览确认 -->
+    <section class="admin-box" id="step-preview" hidden>
+      <div class="admin-box-head">
+        <span class="admin-step">4</span>
+        <h2>确认后提交</h2>
+      </div>
+
+      <div class="admin-form" id="preview-form">
+        <div class="field"><label>名称</label><input id="f-name" type="text" /></div>
+        <div class="field"><label>网址</label><input id="f-url" type="url" /></div>
+        <div class="field"><label>分类</label><select id="f-category"></select></div>
+        <div class="field"><label>描述</label><input id="f-desc" type="text" /></div>
+        <div class="field"><label>标签（逗号分隔）</label><input id="f-tags" type="text" /></div>
+        <div class="field"><label>为什么收录</label><textarea id="f-why" rows="3"></textarea></div>
+        <div class="field"><label>推荐度 0-100</label><input id="f-pop" type="number" min="0" max="100" /></div>
+        <div class="field">
+          <label>图标（可选，PNG/ICO/SVG）</label>
+          <input id="icon-file" type="file" accept="image/png,image/x-icon,image/svg+xml,image/jpeg" />
+        </div>
+      </div>
+
+      <div class="admin-actions">
+        <button class="btn btn-primary" type="button" id="btn-submit">
+          <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-github"></use></svg>
+          提交到 GitHub
+        </button>
+        <button class="btn btn-ghost" type="button" id="btn-download">下载 JSON</button>
+      </div>
+      <p class="admin-msg" id="submit-msg"></p>
+      <div class="admin-log" id="submit-log" hidden></div>
+    </section>
+
+    <!-- 已有资源的快捷编辑 -->
+    <section class="admin-box" id="step-list">
+      <div class="admin-box-head">
+        <span class="admin-step">·</span>
+        <h2>现有资源</h2>
+        <span class="admin-status" id="list-count"></span>
+      </div>
+      <input id="list-filter" type="search" placeholder="过滤…" autocomplete="off" />
+      <div id="list-rows" class="admin-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      <span id="year"></span>
+      <span class="sep">/</span>
+      WEbGO 管理台
+      <span class="sep">/</span>
+      <a href="index.html">回首页</a>
+    </p>
+  </footer>
+
+  <script type="module" src="assets/js/admin.js"></script>
+</body>
+</html>

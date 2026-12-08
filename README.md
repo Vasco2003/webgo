@@ -17,7 +17,8 @@
 | `ranking.html` | **排行榜**：总榜 Top 10 + 各分类 Top 5，带进度条 |
 | `changelog.html` | **最近更新**：按收录日期/周分组的时间线 |
 | `favorites.html` | 我的收藏（localStorage） |
-| `submit.html` | **提交资源**：表单校验 + 实时预览 + 生成 GitHub Issue |
+| `submit.html` | **提交资源**：AI 辅助填写 + 生成 GitHub Issue |
+| `admin.html` | **管理台**：浏览器内直接增删资源，提交到 GitHub（需 token） |
 | `about.html` | 关于页 |
 | `404.html` | GitHub Pages 兜底 |
 
@@ -200,6 +201,22 @@ AI 凭据从 `~/.pi/agent/models.json` 自动读取（找带 deepseek 的 provid
 - **用 AI 自动填写** —— 填网址 → 生成提示词 → 粘给任意 AI → 把返回的 JSON 粘回来 → 自动填表
 - **直接填表** —— 手填后生成预填的 GitHub Issue 链接
 
+### 管理台（`admin.html`）
+
+仓库维护者用的页面，**直接在浏览器里增删资源，不用开终端**：
+
+1. **连接 GitHub** —— 粘一个有 `contents: write` 权限的 token，只存本机 localStorage
+2. **输入网址** → 生成 AI 提示词
+3. **粘 AI 结果** → 解析并自动填表
+4. **确认提交** → 浏览器直接调 GitHub Contents API 写 `sites.json` 和 `icons.json`，Actions 自动部署
+
+页面下方还有现有资源列表，支持过滤和删条目（`×` 按钮）。
+
+**为什么 AI 那步要手动粘**：实测 `api.foxcoding.ai` 不返回 CORS 头，
+浏览器里 `fetch` 会失败；而 `api.github.com` 是 `access-control-allow-origin: *`，
+可以直接写。所以只能在浏览器里做「写文件」，AI 生成那步交给用户自己复制粘贴。
+
+**Token 权限**：Fine-grained PAT 勾选 `Contents: Read and write` 即可，不需要更大的权限。
 ### 手动编辑
 
 编辑 `data/sites.json`，在对应分类的 `sites` 数组里加一项：
