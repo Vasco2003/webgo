@@ -1,0 +1,484 @@
+#!/usr/bin/env node
+/**
+ * WEbGO 本地管理服务
+ *
+ * 解决两个纯静态站做不到的事：
+ *   1. 抓目标网站的 HTML（浏览器有 CORS 限制）
+ *   2. 调 AI 接口（api.foxcoding.ai 不返回 CORS 头）
+ *
+ * 用法：
+ *   node scripts/serve.mjs            # 默认 http://localhost:8787
+ *   node scripts/serve.mjs --port 9000
+ *
+ * 做的事情：
+ *   · 提供静态文件（整个站点）
+ *   · POST /api/analyze  { url }  → 抓取 + AI 生成条目，返回 JSON
+ *   · POST /api/commit   { site } → 写入 data/sites.json（并抓图标）
+ *   · GET  /api/sites           → 当前清单
+ *   · DELETE /api/sites/:id      → 删除条目
+ *
+ * 不需要 GitHub token —— 因为写的是本地文件，push 由你自己做。
+ */
+
+import { createServer } from "node:http";
+import { readFile, writeFile, mkdir, stat } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { join, dirname, extname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { homedir } from "node:os";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SITES = join(ROOT, "data/sites.json");
+const ICONS_JSON = join(ROOT, "data/icons.json");
+const ICON_DIR = join(ROOT, "assets/icons");
+
+const PORT = (() => {
+  const i = process.argv.indexOf("--port");
+  return i >= 0 ? Number(process.argv[i + 1]) || 8787 : 8787;
+})();
+
+const UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
+  "(KHTML, like Gecko) Chrome/126.0 Safari/537.36";
+const HTML_MAX = 600 * 1024;
+const TIMEOUT = 20000;
+
+/* ============================================================
+   AI 配置
+   ============================================================ */
+
+async function resolveAi() {
+  if (process.env.WEBGO_AI_KEY) {
+    return {
+      baseUrl: process.env.WEBGO_AI_BASE || "https://api.foxcoding.ai/v1",
+      apiKey: process.env.WEBGO_AI_KEY,
+      model: process.env.WEBGO_AI_MODEL || "deepseek-v4.1-flash",
+    };
+  }
+  for (const p of [
+    join(homedir(), ".pi", "agent", "models.json"),
+    join(process.env.APPDATA || "", "pi", "agent", "models.json"),
+  ]) {
+    if (!existsSync(p)) continue;
+    try {
+      const cfg = JSON.parse(await readFile(p, "utf8"));
+      for (const prov of Object.values(cfg.providers || {})) {
+        if (!prov.apiKey) continue;
+        const m = (prov.models || []).find((x) =>
+          String(x.id || "").toLowerCase().includes("deepseek")
+        );
+        if (m) return { baseUrl: prov.baseUrl, apiKey: prov.apiKey, model: m.id };
+      }
+    } catch {}
+  }
+  throw new Error("找不到 AI 凭据（~/.pi/agent/models.json 里没有带 deepseek 的 provider）");
+}
+
+/* ============================================================
+   抓取
+   ============================================================ */
+
+function fetchTimeout(url, opts = {}) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), TIMEOUT);
+  return fetch(url, {
+    ...opts,
+    signal: c.signal,
+    redirect: "follow",
+    headers: { "User-Agent": UA, ...(opts.headers || {}) },
+  }).finally(() => clearTimeout(t));
+}
+
+const unescapeHtml = (s = "") =>
+  s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+   .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").trim();
+
+function metaOf(html, key) {
+  const re = new RegExp(
+    `<meta[^>]+(?:property|name)=["']${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["'][^>]*>`,
+    "i"
+  );
+  const tag = html.match(re)?.[0];
+  if (!tag) return null;
+  return unescapeHtml(tag.match(/content=["']([^"']*)["']/i)?.[1] || "") || null;
+}
+
+async function scrape(url) {
+  const res = await fetchTimeout(url, { headers: { Accept: "text/html" } });
+  if (!res.ok) throw new Error(`目标站返回 HTTP ${res.status}`);
+
+  const html = Buffer.from(await res.arrayBuffer()).subarray(0, HTML_MAX).toString("utf8");
+  const finalUrl = res.url || url;
+  const origin = new URL(finalUrl).origin;
+  const host = new URL(finalUrl).hostname.replace(/^www\./, "");
+
+  const title =
+    metaOf(html, "og:title") || metaOf(html, "twitter:title") ||
+    unescapeHtml(html.match(/<title[^>]*>([^<]*)/i)?.[1] || "") || null;
+
+  const desc =
+    metaOf(html, "og:description") || metaOf(html, "twitter:description") ||
+    metaOf(html, "description") || null;
+
+  // 抓取页面正文可读文本，给 AI 更多上下文
+  let bodyText = html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  bodyText = unescapeHtml(bodyText).slice(0, 1500);
+
+  // 图标候选
+  const icons = [];
+  for (const tag of html.match(/<link\b[^>]*>/gi) || []) {
+    const rel = (tag.match(/rel\s*=\s*["']([^"']*)["']/i) || [])[1] || "";
+    if (!/icon/i.test(rel)) continue;
+    const href = (tag.match(/href\s*=\s*["']([^"']*)["']/i) || [])[1];
+    if (!href || href.startsWith("data:")) continue;
+    try {
+      icons.push({ url: new URL(unescapeHtml(href), finalUrl).href, apple: /apple-touch/i.test(rel) });
+    } catch {}
+  }
+  icons.sort((a, b) => Number(b.apple) - Number(a.apple));
+
+  return {
+    inputUrl: url, finalUrl, origin, host, title, desc, bodyText,
+    siteName: metaOf(html, "og:site_name"),
+    iconCandidates: icons.map((i) => i.url),
+  };
+}
+
+/* ============================================================
+   AI 生成
+   ============================================================ */
+
+function buildPrompt(s, categories) {
+  return `为下面这个网站生成一条资源导航站的收录条目，只输出 JSON。
+
+网址：${s.inputUrl}
+域名：${s.host}
+${s.title ? `页面标题：${s.title}` : ""}
+${s.siteName ? `站点名：${s.siteName}` : ""}
+${s.desc ? `页面描述：${s.desc}` : ""}
+${s.bodyText ? `\n页面正文摘录：\n${s.bodyText}` : ""}
+
+分类（只能选一个，填 id）：
+${categories.map((c) => `- ${c.id}：${c.name} —— ${c.desc || ""}`).join("\n")}
+
+分类含义：
+- dev：写代码、调试、查文档、版本控制、包管理
+- design：配色、字体、图标、插画、图片素材、界面设计
+- learn：课程、教程、路线图、练习题、技术书
+- deploy：把网站或应用发布到线上、云服务
+- toolbox：绘图、压缩、格式转换、JSON 处理、截图等日常小工具
+
+输出字段：
+- name：简洁名称，保留官方原名
+- desc：一句话描述，15-22 字，说清"解决什么问题"
+- why：为什么值得收录，40-60 字，要具体，讲清比同类好在哪，不要"很好用"这类空话
+- tags：2-4 个中文标签数组
+- category：上面的 id 之一
+- popularity：0-100 整数，推荐度。通用必备 85+，小众有用 60-75
+
+只输出 JSON，不要 markdown 代码块：
+{"name":"","desc":"","why":"","tags":[],"category":"","popularity":80}`;
+}
+
+async function askAi(ai, prompt) {
+  const res = await fetch(`${ai.baseUrl}/chat/completions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${ai.apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: ai.model,
+      messages: [
+        { role: "system", content: "你是资源导航站编辑，只输出 JSON，不输出其它文字。" },
+        { role: "user", content: prompt },
+      ],
+      max_tokens: 3000,
+    }),
+  });
+  if (!res.ok) throw new Error(`AI ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const j = await res.json();
+  let text = (j.choices?.[0]?.message?.content || "").trim();
+  text = text.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
+  const a = text.indexOf("{"), b = text.lastIndexOf("}");
+  if (a < 0) throw new Error("AI 没返回 JSON");
+  return JSON.parse(text.slice(a, b + 1));
+}
+
+/* ============================================================
+   图标
+   ============================================================ */
+
+const sniff = (b) => {
+  if (!b || b.length < 16) return null;
+  if (b[0] === 0x89 && b[1] === 0x50) return { ext: "png", w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  if (b[0] === 0 && b[1] === 0 && b[2] === 1) return { ext: "ico", w: b[6] || 256, h: b[7] || 256 };
+  if (b.subarray(0, 200).toString("utf8").includes("<svg")) return { ext: "svg", w: 32, h: 32 };
+  return null;
+};
+
+async function grabIcon(candidates, origin) {
+  const queue = [...candidates, origin + "/apple-touch-icon.png", origin + "/favicon.ico"];
+  const seen = new Set();
+  for (const u of queue) {
+    if (seen.has(u)) continue;
+    seen.add(u);
+    try {
+      const r = await fetchTimeout(u);
+      if (!r.ok) continue;
+      const b = Buffer.from(await r.arrayBuffer());
+      if (!b.length || b.length > 200 * 1024) continue;
+      const info = sniff(b);
+      if (!info || Math.max(info.w, info.h) < 16) continue;
+      return { buf: b, ...info, source: u };
+    } catch {}
+  }
+  return null;
+}
+
+/* ============================================================
+   HTTP 服务
+   ============================================================ */
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+  ".jpg": "image/jpeg",
+};
+
+function send(res, code, body, type = "application/json; charset=utf-8") {
+  res.writeHead(code, {
+    "Content-Type": type,
+    "Cache-Control": "no-store",
+    "Access-Control-Allow-Origin": "*",
+  });
+  res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body));
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let data = "";
+    req.on("data", (c) => {
+      data += c;
+      if (data.length > 2e6) reject(new Error("请求体过大"));
+    });
+    req.on("end", () => {
+      try {
+        resolve(data ? JSON.parse(data) : {});
+      } catch {
+        reject(new Error("请求体不是合法 JSON"));
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+async function readJson(p, fallback = {}) {
+  try {
+    return JSON.parse(await readFile(p, "utf8"));
+  } catch {
+    return fallback;
+  }
+}
+
+function slugify(s) {
+  return String(s).toLowerCase()
+    .replace(/^https?:\/\//, "").replace(/^www\./, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+}
+
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url, `http://localhost:${PORT}`);
+  const path = decodeURIComponent(url.pathname);
+
+  /* ---------- API ---------- */
+
+  if (path === "/api/analyze" && req.method === "POST") {
+    try {
+      const { url: target } = await readBody(req);
+      if (!target) return send(res, 400, { error: "缺少 url" });
+
+      const data = await readJson(SITES);
+      const ai = await resolveAi();
+
+      console.log(`\n[分析] ${target}`);
+      const scraped = await scrape(target);
+      console.log(`  抓取: "${(scraped.title || "").slice(0, 50)}" 正文 ${scraped.bodyText.length} 字`);
+
+      const entry = await askAi(ai, buildPrompt(scraped, data.categories));
+      console.log(`  AI: ${entry.name} / ${entry.category} / ${entry.popularity}`);
+
+      send(res, 200, {
+        ok: true,
+        entry: {
+          name: entry.name || scraped.title || scraped.host,
+          url: scraped.origin,
+          desc: entry.desc || scraped.desc || "",
+          why: entry.why || "",
+          tags: Array.isArray(entry.tags) ? entry.tags : [],
+          category: entry.category || data.categories[0]?.id || "",
+          popularity: Number(entry.popularity) || 70,
+        },
+        meta: {
+          title: scraped.title,
+          desc: scraped.desc,
+          host: scraped.host,
+          iconCandidates: scraped.iconCandidates,
+        },
+      });
+    } catch (e) {
+      console.error("  失败:", e.message);
+      send(res, 500, { error: e.message });
+    }
+    return;
+  }
+
+  if (path === "/api/commit" && req.method === "POST") {
+    try {
+      const { entry } = await readBody(req);
+      if (!entry?.url || !entry?.name) return send(res, 400, { error: "缺少 name 或 url" });
+
+      const data = await readJson(SITES);
+      const manifest = await readJson(ICONS_JSON);
+
+      const norm = (u) => String(u).replace(/\/$/, "");
+      const dup = data.categories.flatMap((c) => c.sites)
+        .find((s) => norm(s.url) === norm(entry.url));
+      if (dup) return send(res, 409, { error: `已存在：${dup.name}` });
+
+      let id = slugify(entry.name || new URL(entry.url).hostname);
+      const ids = new Set(data.categories.flatMap((c) => c.sites.map((s) => s.id)));
+      if (ids.has(id)) id = `${id}-${Date.now().toString(36).slice(-4)}`;
+
+      const cat = data.categories.find((c) => c.id === entry.category) || data.categories[0];
+
+      // 抓图标
+      let iconInfo = null;
+      try {
+        const origin = new URL(entry.url).origin;
+        const got = await grabIcon(entry.iconCandidates || [], origin);
+        if (got) {
+          await mkdir(ICON_DIR, { recursive: true });
+          const rel = `assets/icons/${id}.${got.ext}`;
+          await writeFile(join(ROOT, rel), got.buf);
+          manifest[id] = {
+            file: rel, width: got.w, height: got.h,
+            bytes: got.buf.length, source: got.source,
+          };
+          iconInfo = manifest[id];
+          console.log(`  图标: ${rel} (${(got.buf.length / 1024).toFixed(1)}KB)`);
+        }
+      } catch (e) {
+        console.log("  图标失败:", e.message);
+      }
+
+      cat.sites.push({
+        id,
+        name: entry.name,
+        url: entry.url,
+        desc: entry.desc || "",
+        tags: (entry.tags || []).slice(0, 4),
+        why: entry.why || "",
+        addedAt: new Date().toISOString().slice(0, 10),
+        popularity: Math.max(0, Math.min(100, Number(entry.popularity) || 70)),
+      });
+
+      await writeFile(SITES, JSON.stringify(data, null, 2) + "\n");
+      await writeFile(ICONS_JSON, JSON.stringify(manifest, null, 2) + "\n");
+
+      const total = data.categories.reduce((n, c) => n + c.sites.length, 0);
+      console.log(`  已写入，共 ${total} 个资源`);
+      send(res, 200, { ok: true, id, category: cat.name, total, icon: iconInfo });
+    } catch (e) {
+      send(res, 500, { error: e.message });
+    }
+    return;
+  }
+
+  if (path === "/api/sites" && req.method === "GET") {
+    const data = await readJson(SITES);
+    const manifest = await readJson(ICONS_JSON);
+    const list = data.categories.flatMap((c) =>
+      c.sites.map((s) => ({ ...s, catId: c.id, catName: c.name, icon: manifest[s.id]?.file || null }))
+    );
+    send(res, 200, { total: list.length, sites: list, categories: data.categories.map((c) => ({ id: c.id, name: c.name })) });
+    return;
+  }
+
+  if (path.startsWith("/api/sites/") && req.method === "DELETE") {
+    try {
+      const id = path.split("/").pop();
+      const data = await readJson(SITES);
+      const manifest = await readJson(ICONS_JSON);
+
+      let removed = null;
+      for (const c of data.categories) {
+        const i = c.sites.findIndex((s) => s.id === id);
+        if (i >= 0) {
+          removed = c.sites.splice(i, 1)[0];
+          break;
+        }
+      }
+      if (!removed) return send(res, 404, { error: "没找到" });
+
+      await writeFile(SITES, JSON.stringify(data, null, 2) + "\n");
+      if (manifest[id]) {
+        delete manifest[id];
+        await writeFile(ICONS_JSON, JSON.stringify(manifest, null, 2) + "\n");
+      }
+      send(res, 200, { ok: true, removed: removed.name });
+    } catch (e) {
+      send(res, 500, { error: e.message });
+    }
+    return;
+  }
+
+  if (path.startsWith("/api/")) return send(res, 404, { error: "未知接口" });
+
+  /* ---------- 静态文件 ---------- */
+
+  let file = path === "/" ? "/index.html" : path;
+  const abs = join(ROOT, file);
+  if (!abs.startsWith(ROOT)) return send(res, 403, "Forbidden", "text/plain");
+
+  try {
+    const st = await stat(abs);
+    if (st.isDirectory()) return send(res, 404, "Not found", "text/plain");
+    const buf = await readFile(abs);
+    send(res, 200, buf, MIME[extname(abs)] || "application/octet-stream");
+  } catch {
+    // 兜底到 404.html
+    try {
+      send(res, 404, await readFile(join(ROOT, "404.html")), MIME[".html"]);
+    } catch {
+      send(res, 404, "Not found", "text/plain");
+    }
+  }
+});
+
+server.listen(PORT, () => {
+  console.log(`
+  WEbGO 本地管理服务
+  ─────────────────────────────────────
+    管理台   http://localhost:${PORT}/admin.html
+    首页     http://localhost:${PORT}/
+
+  接口：
+    POST   /api/analyze   { url }      抓取 + AI 生成
+    POST   /api/commit    { entry }    写入 sites.json
+    GET    /api/sites                  当前清单
+    DELETE /api/sites/:id              删除条目
+
+  无需 GitHub token —— 直接改本地文件，之后自己 git push。
+`);
+});

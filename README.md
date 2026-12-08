@@ -18,7 +18,7 @@
 | `changelog.html` | **最近更新**：按收录日期/周分组的时间线 |
 | `favorites.html` | 我的收藏（localStorage） |
 | `submit.html` | **提交资源**：AI 辅助填写 + 生成 GitHub Issue |
-| `admin.html` | **管理台**：浏览器内直接增删资源，提交到 GitHub（需 token） |
+| `admin.html` | **管理台**：输网址 → AI 自动生成条目 → 写入本地（需本地服务） |
 | `about.html` | 关于页 |
 | `404.html` | GitHub Pages 兜底 |
 
@@ -171,6 +171,13 @@ python -m http.server 8080
 
 访问 http://localhost:8080 。
 
+如果要使用管理台（输网址自动生成条目），改用内置服务：
+
+```bash
+node scripts/serve.mjs
+# 访问 http://localhost:8787/admin.html
+```
+
 ## 新增资源
 
 ### 一条命令搞定（推荐）
@@ -201,22 +208,46 @@ AI 凭据从 `~/.pi/agent/models.json` 自动读取（找带 deepseek 的 provid
 - **用 AI 自动填写** —— 填网址 → 生成提示词 → 粘给任意 AI → 把返回的 JSON 粘回来 → 自动填表
 - **直接填表** —— 手填后生成预填的 GitHub Issue 链接
 
-### 管理台（`admin.html`）
+### 管理台（`admin.html`）—— 输入网址自动生成条目
 
-仓库维护者用的页面，**直接在浏览器里增删资源，不用开终端**：
+**这是最省事的用法**：启动本地服务后打开管理台，粘一个网址，AI 自动抓取并生成全部字段。
 
-1. **连接 GitHub** —— 粘一个有 `contents: write` 权限的 token，只存本机 localStorage
-2. **输入网址** → 生成 AI 提示词
-3. **粘 AI 结果** → 解析并自动填表
-4. **确认提交** → 浏览器直接调 GitHub Contents API 写 `sites.json` 和 `icons.json`，Actions 自动部署
+```bash
+node scripts/serve.mjs
+# 然后访问 http://localhost:8787/admin.html
+```
 
-页面下方还有现有资源列表，支持过滤和删条目（`×` 按钮）。
+流程：
 
-**为什么 AI 那步要手动粘**：实测 `api.foxcoding.ai` 不返回 CORS 头，
-浏览器里 `fetch` 会失败；而 `api.github.com` 是 `access-control-allow-origin: *`，
-可以直接写。所以只能在浏览器里做「写文件」，AI 生成那步交给用户自己复制粘贴。
+1. 输入网址，点「分析」
+2. 本地服务抓取该页面的 `og:title` / `og:description` / 正文摘录
+3. 调 AI 生成 `name` / `desc` / `why` / `tags` / `category` / `popularity`
+4. 页面展示出来，你可以直接改
+5. 点「写入清单」→ 自动下载图标 → 写进 `data/sites.json`
+6. 自己执行 `git push` 发布
 
-**Token 权限**：Fine-grained PAT 勾选 `Contents: Read and write` 即可，不需要更大的权限。
+**不需要 GitHub token。** 管理台只改本地文件，推送由你决定。
+
+#### 为什么要起本地服务
+
+浏览器做不了这两件事：
+
+| 限制 | 原因 |
+|------|------|
+| 抓取目标网站 | 跨域（CORS），绝大多数站点不返回 `Access-Control-Allow-Origin` |
+| 调 AI 接口 | `api.foxcoding.ai` 不返回 CORS 头，`fetch` 直接失败 |
+
+`scripts/serve.mjs` 把这两个动作放到 Node 里执行，浏览器只跟它同源通信。服务同时托管整个站点，所以管理台和正式页面在同一个地址下。
+
+#### 接口一览
+
+| 方法 | 路径 | 作用 |
+|------|------|------|
+| POST | `/api/analyze` | `{ url }` → 抓取 + AI 生成，返回条目 |
+| POST | `/api/commit` | `{ entry }` → 写入 sites.json + 下载图标 |
+| GET | `/api/sites` | 当前清单 |
+| DELETE | `/api/sites/:id` | 删除条目 |
+
 ### 手动编辑
 
 编辑 `data/sites.json`，在对应分类的 `sites` 数组里加一项：
