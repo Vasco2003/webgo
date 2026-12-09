@@ -18,81 +18,33 @@
       "desc": "写代码、查文档、调试时最常打开的那几个",
       "sites": [
         {
-          "id": "github",
-          "name": "GitHub",
-          "url": "https://github.com",
-          "desc": "代码托管与协作平台",
+          "id": "deepseek",
+          "name": "DeepSeek",
+          "url": "https://www.deepseek.com",
+          "desc": "对话、推理与 API 接入一体的国产大模型平台",
           "tags": [
-            "Git",
-            "协作"
+            "AI 对话",
+            "API",
+            "大模型",
+            "开源模型"
           ],
-          "why": "事实上的代码托管标准，任何项目的起点，Issue/PR/Actions 一条龙。",
-          "addedAt": "2025-11-08",
-          "popularity": 96
+          "why": "提供网页对话、开放 API 与开源模型权重，R1、V4 系列推理能力突出且价格低；同一平台即可完成问答、联网搜索和开发者接入，无需在多站间切换。",
+          "addedAt": "2026-12-08",
+          "popularity": 92
         },
         {
-          "id": "mdn",
-          "name": "MDN",
-          "url": "https://developer.mozilla.org",
-          "desc": "Web 技术权威文档",
+          "id": "foxcode",
+          "name": "FoxCode",
+          "url": "https://foxcoding.ai",
+          "desc": "AI 编程助手登录入口，快速接入代码生成",
           "tags": [
-            "文档",
-            "Web"
+            "AI编程",
+            "代码生成",
+            "开发工具"
           ],
-          "why": "Web 平台文档的第一权威源，HTML/CSS/JS 的边界问题都在这里查。",
-          "addedAt": "2025-11-08",
-          "popularity": 94
-        },
-        {
-          "id": "caniuse",
-          "name": "Can I use",
-          "url": "https://caniuse.com",
-          "desc": "浏览器特性兼容查询",
-          "tags": [
-            "兼容性"
-          ],
-          "why": "判断某个 CSS/JS 特性能不能用的最快方式，附各浏览器支持率。",
-          "addedAt": "2025-11-09",
-          "popularity": 88
-        },
-        {
-          "id": "regex101",
-          "name": "regex101",
-          "url": "https://regex101.com",
-          "desc": "正则表达式在线调试",
-          "tags": [
-            "正则",
-            "工具"
-          ],
-          "why": "正则调试器，实时解释每一段匹配含义，还能生成多语言代码。",
-          "addedAt": "2025-11-09",
-          "popularity": 85
-        },
-        {
-          "id": "npm",
-          "name": "npm",
-          "url": "https://www.npmjs.com",
-          "desc": "JavaScript 包仓库",
-          "tags": [
-            "包管理",
-            "Node"
-          ],
-          "why": "JavaScript 生态的包仓库，找库、看周下载量、读 README。",
-          "addedAt": "2025-11-10",
-          "popularity": 90
-        },
-        {
-          "id": "devtools",
-          "name": "Chrome DevTools",
-          "url": "https://developer.chrome.com/docs/devtools",
-          "desc": "浏览器调试工具官方文档",
-          "tags": [
-            "调试",
-            "浏览器"
-          ],
-          "why": "浏览器调试的官方文档，Performance 面板和网络分析的权威说明。",
-          "addedAt": "2025-11-10",
-          "popularity": 82
+          "why": "支持 Linux.do 账号一键登录，免去注册流程；作为 AI 编程工具的统一入口，登录后即可调用代码补全与生成能力，日常开发随手可用。",
+          "addedAt": "2026-12-08",
+          "popularity": 66
         },
         {
           "id": "stackoverflow",
@@ -119,33 +71,81 @@
           "popularity": 91
         },
         {
-          "id": "foxcode",
-          "name": "FoxCode",
-          "url": "https://foxcoding.ai",
-          "desc": "AI 编程助手登录入口，快速接入代码生成",
+          "id": "devtools",
+          "name": "Chrome DevTools",
+          "url": "https://developer.chrome.com/docs/devtools",
+          "desc": "浏览器调试工具官方文档",
           "tags": [
-            "AI编程",
-            "代码生成",
-            "开发工具"
+            "浏览器",
+            "调试"
           ],
-          "why": "支持 Linux.do 账号一键登录，免去注册流程；作为 AI 编程工具的统一入口，登录后即可调用代码补全与生成能力，日常开发随手可用。",
-          "addedAt": "2026-12-08",
-          "popularity": 66
+          "why": "浏览器调试的官方文档，Performance 面板和网络分析的权威说明。",
+          "addedAt": "2025-11-10",
+          "popularity": 82
         },
         {
-          "id": "deepseek",
-          "name": "DeepSeek",
-          "url": "https://www.deepseek.com",
-          "desc": "对话、推理与 API 接入一体的国产大模型平台",
+          "id": "npm",
+          "name": "npm",
+          "url": "https://www.npmjs.com",
+          "desc": "JavaScript 包仓库",
           "tags": [
-            "大模型",
-            "AI 对话",
-            "API",
-            "开源模型"
+            "Node",
+            "包管理"
           ],
-          "why": "提供网页对话、开放 API 与开源模型权重，R1、V4 系列推理能力突出且价格低；同一平台即可完成问答、联网搜索和开发者接入，无需在多站间切换。",
-          "addedAt": "2026-12-08",
-          "popularity": 92
+          "why": "JavaScript 生态的包仓库，找库、看周下载量、读 README。",
+          "addedAt": "2025-11-10",
+          "popularity": 90
+        },
+        {
+          "id": "caniuse",
+          "name": "Can I use",
+          "url": "https://caniuse.com",
+          "desc": "浏览器特性兼容查询",
+          "tags": [
+            "兼容性"
+          ],
+          "why": "判断某个 CSS/JS 特性能不能用的最快方式，附各浏览器支持率。",
+          "addedAt": "2025-11-09",
+          "popularity": 88
+        },
+        {
+          "id": "regex101",
+          "name": "regex101",
+          "url": "https://regex101.com",
+          "desc": "正则表达式在线调试",
+          "tags": [
+            "工具",
+            "正则"
+          ],
+          "why": "正则调试器，实时解释每一段匹配含义，还能生成多语言代码。",
+          "addedAt": "2025-11-09",
+          "popularity": 85
+        },
+        {
+          "id": "github",
+          "name": "GitHub",
+          "url": "https://github.com",
+          "desc": "代码托管与协作平台",
+          "tags": [
+            "Git",
+            "协作"
+          ],
+          "why": "事实上的代码托管标准，任何项目的起点，Issue/PR/Actions 一条龙。",
+          "addedAt": "2025-11-08",
+          "popularity": 96
+        },
+        {
+          "id": "mdn",
+          "name": "MDN",
+          "url": "https://developer.mozilla.org",
+          "desc": "Web 技术权威文档",
+          "tags": [
+            "Web",
+            "文档"
+          ],
+          "why": "Web 平台文档的第一权威源，HTML/CSS/JS 的边界问题都在这里查。",
+          "addedAt": "2025-11-08",
+          "popularity": 94
         }
       ]
     },
@@ -155,6 +155,67 @@
       "icon": "palette",
       "desc": "配色、字体、图片素材与设计协作",
       "sites": [
+        {
+          "id": "undraw",
+          "name": "unDraw",
+          "url": "https://undraw.co",
+          "desc": "可换色开源插画库",
+          "tags": [
+            "插画"
+          ],
+          "why": "开源插画库，能在线改主色再下载 SVG，风格统一。",
+          "addedAt": "2025-11-15",
+          "popularity": 71
+        },
+        {
+          "id": "dribbble",
+          "name": "Dribbble",
+          "url": "https://dribbble.com",
+          "desc": "设计师作品灵感社区",
+          "tags": [
+            "灵感"
+          ],
+          "why": "设计师作品社区，做视觉方向调研和找灵感很高效。",
+          "addedAt": "2025-11-14",
+          "popularity": 74
+        },
+        {
+          "id": "iconify",
+          "name": "Iconify",
+          "url": "https://icon-sets.iconify.design",
+          "desc": "海量开源图标集合",
+          "tags": [
+            "图标"
+          ],
+          "why": "两万多个开源图标集聚合，能按需只打包用到的那几个。",
+          "addedAt": "2025-11-14",
+          "popularity": 79
+        },
+        {
+          "id": "coolors",
+          "name": "Coolors",
+          "url": "https://coolors.co",
+          "desc": "配色方案生成器",
+          "tags": [
+            "工具",
+            "配色"
+          ],
+          "why": "配色方案生成器，按空格快速换一套，可导出为 CSS 变量。",
+          "addedAt": "2025-11-13",
+          "popularity": 76
+        },
+        {
+          "id": "google-fonts",
+          "name": "Google Fonts",
+          "url": "https://fonts.google.com",
+          "desc": "免费开源字体库",
+          "tags": [
+            "字体"
+          ],
+          "why": "开源字体库，中英文都有，可直接引 CDN 或下载自托管。",
+          "addedAt": "2025-11-13",
+          "popularity": 80
+        },
         {
           "id": "figma",
           "name": "Figma",
@@ -179,67 +240,6 @@
           "why": "高质量免费图库，商用友好，适合做落地页和文章配图。",
           "addedAt": "2025-11-12",
           "popularity": 84
-        },
-        {
-          "id": "google-fonts",
-          "name": "Google Fonts",
-          "url": "https://fonts.google.com",
-          "desc": "免费开源字体库",
-          "tags": [
-            "字体"
-          ],
-          "why": "开源字体库，中英文都有，可直接引 CDN 或下载自托管。",
-          "addedAt": "2025-11-13",
-          "popularity": 80
-        },
-        {
-          "id": "coolors",
-          "name": "Coolors",
-          "url": "https://coolors.co",
-          "desc": "配色方案生成器",
-          "tags": [
-            "配色",
-            "工具"
-          ],
-          "why": "配色方案生成器，按空格快速换一套，可导出为 CSS 变量。",
-          "addedAt": "2025-11-13",
-          "popularity": 76
-        },
-        {
-          "id": "iconify",
-          "name": "Iconify",
-          "url": "https://icon-sets.iconify.design",
-          "desc": "海量开源图标集合",
-          "tags": [
-            "图标"
-          ],
-          "why": "两万多个开源图标集聚合，能按需只打包用到的那几个。",
-          "addedAt": "2025-11-14",
-          "popularity": 79
-        },
-        {
-          "id": "dribbble",
-          "name": "Dribbble",
-          "url": "https://dribbble.com",
-          "desc": "设计师作品灵感社区",
-          "tags": [
-            "灵感"
-          ],
-          "why": "设计师作品社区，做视觉方向调研和找灵感很高效。",
-          "addedAt": "2025-11-14",
-          "popularity": 74
-        },
-        {
-          "id": "undraw",
-          "name": "unDraw",
-          "url": "https://undraw.co",
-          "desc": "可换色开源插画库",
-          "tags": [
-            "插画"
-          ],
-          "why": "开源插画库，能在线改主色再下载 SVG，风格统一。",
-          "addedAt": "2025-11-15",
-          "popularity": 71
         }
       ]
     },
@@ -250,41 +250,17 @@
       "desc": "从入门到进阶的系统学习路径",
       "sites": [
         {
-          "id": "freecodecamp",
-          "name": "freeCodeCamp",
-          "url": "https://freecodecamp.org",
-          "desc": "免费编程课程与实践",
+          "id": "rust-book",
+          "name": "Rust 程序设计语言",
+          "url": "https://kaisery.github.io/trpl-zh-cn",
+          "desc": "Rust 官方书中文版",
           "tags": [
-            "课程",
-            "免费"
+            "Rust",
+            "教程"
           ],
-          "why": "完全免费的编程课程加实战项目，从零到能做出东西。",
-          "addedAt": "2025-11-15",
-          "popularity": 83
-        },
-        {
-          "id": "roadmap-sh",
-          "name": "Roadmap.sh",
-          "url": "https://roadmap.sh",
-          "desc": "开发者学习路线图",
-          "tags": [
-            "路线图"
-          ],
-          "why": "把「该学什么、按什么顺序学」画成路线图，避免东一榔头西一棒。",
-          "addedAt": "2025-11-16",
-          "popularity": 81
-        },
-        {
-          "id": "coursera",
-          "name": "Coursera",
-          "url": "https://coursera.org",
-          "desc": "大学级在线课程",
-          "tags": [
-            "课程"
-          ],
-          "why": "大学和企业开设的系统课程，适合补计算机基础理论。",
-          "addedAt": "2025-11-16",
-          "popularity": 70
+          "why": "Rust 官方书中文版，所有权和借用这些难点讲得最清楚。",
+          "addedAt": "2025-11-18",
+          "popularity": 68
         },
         {
           "id": "leetcode",
@@ -313,17 +289,41 @@
           "popularity": 82
         },
         {
-          "id": "rust-book",
-          "name": "Rust 程序设计语言",
-          "url": "https://kaisery.github.io/trpl-zh-cn",
-          "desc": "Rust 官方书中文版",
+          "id": "coursera",
+          "name": "Coursera",
+          "url": "https://coursera.org",
+          "desc": "大学级在线课程",
           "tags": [
-            "Rust",
-            "教程"
+            "课程"
           ],
-          "why": "Rust 官方书中文版，所有权和借用这些难点讲得最清楚。",
-          "addedAt": "2025-11-18",
-          "popularity": 68
+          "why": "大学和企业开设的系统课程，适合补计算机基础理论。",
+          "addedAt": "2025-11-16",
+          "popularity": 70
+        },
+        {
+          "id": "roadmap-sh",
+          "name": "Roadmap.sh",
+          "url": "https://roadmap.sh",
+          "desc": "开发者学习路线图",
+          "tags": [
+            "路线图"
+          ],
+          "why": "把「该学什么、按什么顺序学」画成路线图，避免东一榔头西一棒。",
+          "addedAt": "2025-11-16",
+          "popularity": 81
+        },
+        {
+          "id": "freecodecamp",
+          "name": "freeCodeCamp",
+          "url": "https://freecodecamp.org",
+          "desc": "免费编程课程与实践",
+          "tags": [
+            "免费",
+            "课程"
+          ],
+          "why": "完全免费的编程课程加实战项目，从零到能做出东西。",
+          "addedAt": "2025-11-15",
+          "popularity": 83
         }
       ]
     },
@@ -333,44 +333,6 @@
       "icon": "rocket",
       "desc": "把静态站和前端项目免费发到线上",
       "sites": [
-        {
-          "id": "github-pages",
-          "name": "GitHub Pages",
-          "url": "https://pages.github.com",
-          "desc": "静态站点免费托管",
-          "tags": [
-            "静态",
-            "免费"
-          ],
-          "why": "直接从仓库发布静态站，免费、带 HTTPS，本站也跑在上面。",
-          "addedAt": "2025-11-18",
-          "popularity": 86
-        },
-        {
-          "id": "vercel",
-          "name": "Vercel",
-          "url": "https://vercel.com",
-          "desc": "前端项目一键部署",
-          "tags": [
-            "前端"
-          ],
-          "why": "前端项目一键部署，预览环境、边缘函数都开箱可用。",
-          "addedAt": "2025-11-19",
-          "popularity": 88
-        },
-        {
-          "id": "cloudflare-pages",
-          "name": "Cloudflare Pages",
-          "url": "https://pages.cloudflare.com",
-          "desc": "边缘加速静态托管",
-          "tags": [
-            "CDN",
-            "静态"
-          ],
-          "why": "静态托管加全球边缘加速，免费额度大方，适合放静态资源。",
-          "addedAt": "2025-11-19",
-          "popularity": 77
-        },
         {
           "id": "netlify",
           "name": "Netlify",
@@ -394,6 +356,44 @@
           "why": "需要数据库或常驻服务时的轻量选择，比传统云简单得多。",
           "addedAt": "2025-11-20",
           "popularity": 69
+        },
+        {
+          "id": "cloudflare-pages",
+          "name": "Cloudflare Pages",
+          "url": "https://pages.cloudflare.com",
+          "desc": "边缘加速静态托管",
+          "tags": [
+            "CDN",
+            "静态"
+          ],
+          "why": "静态托管加全球边缘加速，免费额度大方，适合放静态资源。",
+          "addedAt": "2025-11-19",
+          "popularity": 77
+        },
+        {
+          "id": "vercel",
+          "name": "Vercel",
+          "url": "https://vercel.com",
+          "desc": "前端项目一键部署",
+          "tags": [
+            "前端"
+          ],
+          "why": "前端项目一键部署，预览环境、边缘函数都开箱可用。",
+          "addedAt": "2025-11-19",
+          "popularity": 88
+        },
+        {
+          "id": "github-pages",
+          "name": "GitHub Pages",
+          "url": "https://pages.github.com",
+          "desc": "静态站点免费托管",
+          "tags": [
+            "免费",
+            "静态"
+          ],
+          "why": "直接从仓库发布静态站，免费、带 HTTPS，本站也跑在上面。",
+          "addedAt": "2025-11-18",
+          "popularity": 86
         }
       ]
     },
@@ -404,54 +404,19 @@
       "desc": "格式转换、图片压缩、临时传输这类小事",
       "sites": [
         {
-          "id": "squoosh",
-          "name": "Squoosh",
-          "url": "https://squoosh.app",
-          "desc": "浏览器内图片压缩",
+          "id": "obsidian",
+          "name": "Obsidian",
+          "url": "https://obsidian.md",
+          "desc": "把笔记存成本地 Markdown 文件，用双向链接组织个人知识",
           "tags": [
-            "图片",
-            "工具"
+            "Markdown",
+            "本地优先",
+            "知识管理",
+            "笔记"
           ],
-          "why": "纯前端图片压缩，不上传服务器，能并排对比压缩前后质量。",
-          "addedAt": "2025-11-21",
-          "popularity": 75
-        },
-        {
-          "id": "tinypng",
-          "name": "TinyPNG",
-          "url": "https://tinypng.com",
-          "desc": "PNG/JPG 无损压缩",
-          "tags": [
-            "图片"
-          ],
-          "why": "PNG/JPEG 无损压缩，体积能降一半以上，还支持 WebP。",
-          "addedAt": "2025-11-21",
-          "popularity": 74
-        },
-        {
-          "id": "jsonformatter",
-          "name": "JSON Formatter",
-          "url": "https://jsonformatter.org",
-          "desc": "JSON 格式化与校验",
-          "tags": [
-            "JSON",
-            "工具"
-          ],
-          "why": "JSON 格式化、校验、转义，处理接口返回数据时很省事。",
-          "addedAt": "2025-11-22",
-          "popularity": 66
-        },
-        {
-          "id": "carbon",
-          "name": "Carbon",
-          "url": "https://carbon.now.sh",
-          "desc": "生成漂亮的代码截图",
-          "tags": [
-            "截图"
-          ],
-          "why": "把代码片段生成好看的图片，写文章和发帖时好用。",
-          "addedAt": "2025-11-22",
-          "popularity": 72
+          "why": "笔记以纯文本存本地，不锁定平台，离线可用；双向链接和关系图谱让零散笔记连成知识网络，插件生态可按需扩展，比云端笔记更适合长期积累。",
+          "addedAt": "2026-12-08",
+          "popularity": 90
         },
         {
           "id": "excalidraw",
@@ -478,22 +443,56 @@
           "popularity": 64
         },
         {
-          "id": "obsidian",
-          "name": "Obsidian",
-          "url": "https://obsidian.md",
-          "desc": "把笔记存成本地 Markdown 文件，用双向链接组织个人知识",
+          "id": "carbon",
+          "name": "Carbon",
+          "url": "https://carbon.now.sh",
+          "desc": "生成漂亮的代码截图",
           "tags": [
-            "笔记",
-            "知识管理",
-            "Markdown",
-            "本地优先"
+            "截图"
           ],
-          "why": "笔记以纯文本存本地，不锁定平台，离线可用；双向链接和关系图谱让零散笔记连成知识网络，插件生态可按需扩展，比云端笔记更适合长期积累。",
-          "addedAt": "2026-12-08",
-          "popularity": 90
+          "why": "把代码片段生成好看的图片，写文章和发帖时好用。",
+          "addedAt": "2025-11-22",
+          "popularity": 72
+        },
+        {
+          "id": "jsonformatter",
+          "name": "JSON Formatter",
+          "url": "https://jsonformatter.org",
+          "desc": "JSON 格式化与校验",
+          "tags": [
+            "JSON",
+            "工具"
+          ],
+          "why": "JSON 格式化、校验、转义，处理接口返回数据时很省事。",
+          "addedAt": "2025-11-22",
+          "popularity": 66
+        },
+        {
+          "id": "squoosh",
+          "name": "Squoosh",
+          "url": "https://squoosh.app",
+          "desc": "浏览器内图片压缩",
+          "tags": [
+            "图片",
+            "工具"
+          ],
+          "why": "纯前端图片压缩，不上传服务器，能并排对比压缩前后质量。",
+          "addedAt": "2025-11-21",
+          "popularity": 75
+        },
+        {
+          "id": "tinypng",
+          "name": "TinyPNG",
+          "url": "https://tinypng.com",
+          "desc": "PNG/JPG 无损压缩",
+          "tags": [
+            "图片"
+          ],
+          "why": "PNG/JPEG 无损压缩，体积能降一半以上，还支持 WebP。",
+          "addedAt": "2025-11-21",
+          "popularity": 74
         }
       ]
     }
-  ],
-  "updatedAt": "2025-11-23"
+  ]
 }

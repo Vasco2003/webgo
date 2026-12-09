@@ -19,3 +19,8 @@ __*.js
 
 # 3D 首页原型的存档（效果不达标，已搁置，不部署也不进仓库）
 _attic/
+
+# 本地数据库（编辑时的真源，不参与部署；json 才是发布产物）
+data/webgo.db
+data/webgo.db-shm
+data/webgo.db-wal

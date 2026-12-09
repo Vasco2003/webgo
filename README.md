@@ -240,6 +240,90 @@ node scripts/serve.mjs
 
 图标加载失败（文件被删或路径变了）会显示红色感叹号，不会静默回退。
 
+### 数据库（SQLite）
+
+`scripts/db.mjs` 用 Node 24 内置的 `node:sqlite`，**零依赖**，不需要 `npm install`。
+
+#### 为什么要有数据库
+
+`sites.json` 适合发布——静态站直接读它，不需要后端。
+但不适合编辑：数组存标签、改一条要整体重写、没法做唯一性约束、查不了关联。
+
+所以分工是：
+
+```
+data/webgo.db   ← 编辑时的真源（表结构、外键、唯一索引、FTS5 全文索引）
+      │
+      │  每次写操作后自动导出
+      ▼
+data/sites.json + icons.json + collections.json   ← 发布产物
+      │
+      ▼
+GitHub Pages（纯静态，不需要数据库）
+```
+
+**数据库不进仓库也不部署**（已在 `.gitignore`），新环境首次启动会从 `sites.json` 自动导入。
+
+#### 表结构
+
+| 表 | 作用 |
+|----|------|
+| `categories` | 分类 |
+| `sites` | 资源，`url` 唯一索引防重复 |
+| `tags` / `site_tags` | 标签多对多，可统计、可反查 |
+| `icons` | 图标，`site_id` 外键 |
+| `collections` / `collection_sites` | 专题合集 |
+| `sites_fts` | FTS5 全文索引，触发器自动同步 |
+| `audit_log` | 增删改留痕 |
+
+外键带 `ON DELETE CASCADE`，删资源会连带清掉标签关联和图标记录。
+
+#### 接口
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/sites` | 列表，支持 `?q=` `?cat=` `?tag=` `?sort=popular\|newest\|name` `?limit=` |
+| GET | `/api/sites/:id` | 单条，含分类、标签、图标、所属专题 |
+| POST | `/api/sites` | 新建，`url` 重复会被拒 |
+| PATCH | `/api/sites/:id` | 局部更新（含标签） |
+| DELETE | `/api/sites/:id` | 删除，级联清理 |
+| GET | `/api/categories` | 分类及各自数量 |
+| GET | `/api/tags` | 标签及使用次数 |
+| GET | `/api/meta` | 统计信息 |
+| GET | `/api/check` | 数据完整性检查（缺图标 / 缺 why / 重名 / 孤儿标签） |
+| POST | `/api/export` | 手动导出 json |
+
+所有写接口执行成功后**自动导出** json，不用记得手动同步。
+
+#### 示例
+
+```bash
+# 搜索
+curl 'http://localhost:8787/api/sites?q=Git&sort=popular&limit=5'
+
+# 按标签
+curl 'http://localhost:8787/api/sites?tag=工具'
+
+# 新建
+curl -X POST http://localhost:8787/api/sites \
+  -H 'Content-Type: application/json' \
+  -d '{"site":{"id":"excalidraw","name":"Excalidraw",
+       "url":"https://excalidraw.com","desc":"手绘风白板",
+       "categoryId":"toolbox","tags":["绘图"],"popularity":79}}'
+
+# 改一条
+curl -X PATCH http://localhost:8787/api/sites/excalidraw \
+  -H 'Content-Type: application/json' \
+  -d '{"site":{"popularity":90}}'
+
+# 完整性检查
+curl http://localhost:8787/api/check
+```
+
+#### 中文搜索的取舍
+
+FTS5 的 `unicode61` 分词器对中文不分词（整句当一个词），所以 `LIKE '%关键词%'` 才是中文的主力，
+FTS 只对英文快。接口里两条路都留着，`q` 同时走 LIKE 和标签关联查询。
 #### 为什么要起本地服务
 
 浏览器做不了这两件事：

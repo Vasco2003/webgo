@@ -10,6 +10,7 @@ const $ = (s) => document.querySelector(s);
 const API = ""; // 同源，由 serve.mjs 提供
 
 let CATEGORIES = [];
+let STATS = null;
 let LAST_META = null;
 
 /* ============================================================
@@ -113,6 +114,21 @@ async function analyze() {
 }
 
 /* ============================================================
+   工具
+   ============================================================ */
+
+/** 由名称/域名生成 id */
+function slugify(str) {
+  return String(str)
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40) || ("site-" + Date.now().toString(36));
+}
+
+/* ============================================================
    写入
    ============================================================ */
 
@@ -130,14 +146,25 @@ async function commit() {
   msg.innerHTML = `<span class="spinner"></span> 写入中，正在下载图标…`;
 
   try {
-    const r = await apiFetch("/api/commit", {
+    // 走数据库接口（会校验唯一性、外键、写审计日志，并自动导出 json）
+    const r = await apiFetch("/api/sites", {
       method: "POST",
-      body: JSON.stringify({ entry: f }),
+      body: JSON.stringify({
+        site: {
+          id: slugify(f.name || new URL(f.url).hostname),
+          name: f.name,
+          url: f.url,
+          desc: f.desc,
+          why: f.why,
+          popularity: f.popularity,
+          categoryId: f.category,
+          tags: f.tags,
+        },
+      }),
     });
 
-    msg.innerHTML = `已写入「${escapeHtml(r.id)}」，分类 ${escapeHtml(r.category)}，清单共 ${r.total} 个。${
-      r.icon ? "图标已下载。" : "图标没抓到，前端会用首字母色块。"
-    }`;
+    const total = (await apiFetch("/api/meta")).stats.sites;
+    msg.innerHTML = `已写入「${escapeHtml(r.site.id)}」，分类 ${escapeHtml(r.site.category.name)}，清单共 ${total} 个。`;
     $("#step-preview").hidden = true;
     $("#new-url").value = "";
     $("#analyze-msg").textContent = "";
@@ -201,9 +228,16 @@ function renderList(filter = "") {
 }
 
 async function loadList() {
-  const r = await apiFetch("/api/sites");
-  LIST = r.sites;
-  CATEGORIES = r.categories;
+  const [sites, meta] = await Promise.all([
+    apiFetch("/api/sites?limit=999"),
+    apiFetch("/api/meta"),
+  ]);
+  LIST = sites.sites;
+  STATS = meta.stats;
+  // 分类从 sites 里归纳
+  const seen = new Map();
+  LIST.forEach((s) => seen.set(s.categoryId, s.categoryName));
+  CATEGORIES = [...seen].map(([id, name]) => ({ id, name }));
   renderList($("#list-filter").value);
 }
 

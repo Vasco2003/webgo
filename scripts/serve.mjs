@@ -26,6 +26,7 @@ import { existsSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
+import { initApi, handleApi, getDb } from "./api.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITES = join(ROOT, "data/sites.json");
@@ -301,11 +302,35 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   const path = decodeURIComponent(url.pathname);
 
-  /* ---------- API ---------- */
+  /* ---------- 请求体只读一次，后面共用 ---------- */
+
+  let BODY = null;
+  const getBody = async () => {
+    if (BODY === null) {
+      BODY =
+        req.method === "POST" || req.method === "PATCH" || req.method === "PUT"
+          ? await readBody(req)
+          : {};
+    }
+    return BODY;
+  };
+
+  /* ---------- 数据接口（数据库） ---------- */
+
+  if (path.startsWith("/api/")) {
+    try {
+      const r = await handleApi(path, req.method, await getBody(), url.searchParams);
+      if (r) return send(res, r.status || 200, r);
+    } catch (e) {
+      return send(res, 400, { error: e.message });
+    }
+  }
+
+  /* ---------- 抓取 / AI 接口 ---------- */
 
   if (path === "/api/analyze" && req.method === "POST") {
     try {
-      const { url: target } = await readBody(req);
+      const { url: target } = await getBody();
       if (!target) return send(res, 400, { error: "缺少 url" });
 
       const data = await readJson(SITES);
@@ -369,7 +394,7 @@ const server = createServer(async (req, res) => {
 
   if (path === "/api/commit" && req.method === "POST") {
     try {
-      const { entry } = await readBody(req);
+      const { entry } = await getBody();
       if (!entry?.url || !entry?.name) return send(res, 400, { error: "缺少 name 或 url" });
 
       const data = await readJson(SITES);
@@ -540,4 +565,10 @@ for (const sig of ["SIGINT", "SIGTERM"]) {
   });
 }
 
-listen(PORT);
+// 先初始化数据库，再开始监听
+initApi()
+  .then(() => listen(PORT))
+  .catch((e) => {
+    console.error("数据库初始化失败:", e.message);
+    process.exit(1);
+  });
