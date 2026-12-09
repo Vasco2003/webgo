@@ -1,4 +1,18 @@
 {
+  "apod": {
+    "file": "assets/icons/apod.png",
+    "width": 57,
+    "height": 57,
+    "bytes": 3496,
+    "source": "https://science.nasa.gov/wp-content/plugins/nasa-hds-core-setup/assets/favicons/apple-touch-icon-57x57.png"
+  },
+  "bilibili-doc": {
+    "file": "assets/icons/bilibili-doc.png",
+    "width": 512,
+    "height": 512,
+    "bytes": 40766,
+    "source": "https://i0.hdslb.com/bfs/static/jinkela/long/images/512.png"
+  },
   "caniuse": {
     "file": "assets/icons/caniuse.webp",
     "width": 64,
@@ -40,6 +54,13 @@
     "height": 24,
     "bytes": 550,
     "source": "https://cdn.simpleicons.org/googlechrome/555555"
+  },
+  "douban-movie": {
+    "file": "assets/icons/douban-movie.png",
+    "width": 144,
+    "height": 144,
+    "bytes": 5497,
+    "source": "https://asset.doubanio.com/cuphead/movie-static/pics/apple-touch-icon.png"
   },
   "dribbble": {
     "file": "assets/icons/dribbble.svg",
@@ -104,6 +125,13 @@
     "bytes": 1002,
     "source": "https://icon-sets.iconify.design/apple-touch-icon.png"
   },
+  "imdb": {
+    "file": "assets/icons/imdb.png",
+    "width": 60,
+    "height": 60,
+    "bytes": 1030,
+    "source": "https://www.imdb.com/apple-touch-icon.png"
+  },
   "javascript-info": {
     "file": "assets/icons/javascript-info.webp",
     "width": 64,
@@ -118,12 +146,26 @@
     "bytes": 110,
     "source": "https://jsonformatter.org/img/favicon.png"
   },
+  "justwatch": {
+    "file": "assets/icons/justwatch.ico",
+    "width": 32,
+    "height": 32,
+    "bytes": 5430,
+    "source": "https://www.justwatch.com/appassets/favicon.ico"
+  },
   "leetcode": {
     "file": "assets/icons/leetcode.webp",
     "width": 32,
     "height": 32,
     "bytes": 1102,
     "source": "https://leetcode.cn/favicon-32x32.png"
+  },
+  "letterboxd": {
+    "file": "assets/icons/letterboxd.png",
+    "width": 180,
+    "height": 180,
+    "bytes": 5017,
+    "source": "https://letterboxd.com/apple-touch-icon.png"
   },
   "mdn": {
     "file": "assets/icons/mdn.webp",
@@ -139,6 +181,13 @@
     "bytes": 564,
     "source": "https://www.netlify.com/favicon/v2/apple-touch-icon.png"
   },
+  "notion": {
+    "file": "assets/icons/notion.png",
+    "width": 512,
+    "height": 512,
+    "bytes": 8078,
+    "source": "https://www.notion.com/front-static/logo-ios.png"
+  },
   "npm": {
     "file": "assets/icons/npm.svg",
     "width": 24,
@@ -152,6 +201,13 @@
     "height": 180,
     "bytes": 5856,
     "source": "https://obsidian.md/apple-touch-icon.png"
+  },
+  "papago": {
+    "file": "assets/icons/papago.png",
+    "width": 72,
+    "height": 72,
+    "bytes": 3137,
+    "source": "https://papago.naver.com/images/icon-72x72.png"
   },
   "railway": {
     "file": "assets/icons/railway.webp",
@@ -202,6 +258,13 @@
     "bytes": 456,
     "source": "https://cdn.simpleicons.org/stackoverflow/555555"
   },
+  "the-useless-web": {
+    "file": "assets/icons/the-useless-web.ico",
+    "width": 16,
+    "height": 16,
+    "bytes": 198,
+    "source": "https://theuselessweb.com/favicon.ico"
+  },
   "tinypng": {
     "file": "assets/icons/tinypng.webp",
     "width": 64,
@@ -236,5 +299,33 @@
     "height": 64,
     "bytes": 1878,
     "source": "https://code.visualstudio.com/assets/apple-touch-icon.png"
+  },
+  "windows93": {
+    "file": "assets/icons/windows93.ico",
+    "width": 16,
+    "height": 16,
+    "bytes": 318,
+    "source": "https://www.windows93.net/favicon.ico"
+  },
+  "windy": {
+    "file": "assets/icons/windy.png",
+    "width": 57,
+    "height": 57,
+    "bytes": 2051,
+    "source": "https://img.windy.com/albums/icons/logo-full.png?w=57"
+  },
+  "wolfram-alpha": {
+    "file": "assets/icons/wolfram-alpha.ico",
+    "width": 64,
+    "height": 64,
+    "bytes": 27054,
+    "source": "https://www.wolframalpha.com/_next/static/images/favicon_b48d893b991ff67016124a4d51822e63.ico"
+  },
+  "zhihu": {
+    "file": "assets/icons/zhihu.png",
+    "width": 152,
+    "height": 152,
+    "bytes": 7045,
+    "source": "https://static.zhihu.com/heifetz/assets/apple-touch-icon-152.81060cab.png"
   }
 }

@@ -1,14 +1,14 @@
 {
   "title": "WEbGO",
-  "subtitle": "精选开发与设计资源，一页直达",
-  "description": "WEbGO 是一个零构建、可直接部署的资源导航站：按分类收录常用开发、设计、学习与部署资源，支持搜索、标签与收藏。",
+  "subtitle": "开发、设计，还有影视和各种有意思的站，一页直达",
+  "description": "WEbGO 是一个零构建、可直接部署的资源导航站：按分类收录开发、设计、学习、部署、生活实用、影视娱乐与各种有意思的站点，支持搜索、标签与收藏。",
   "featured": [
     "github",
     "mdn",
-    "figma",
-    "roadmap-sh",
-    "vercel",
-    "unsplash"
+    "douban-movie",
+    "letterboxd",
+    "neal-fun",
+    "radio-garden"
   ],
   "categories": [
     {
@@ -476,6 +476,281 @@
           "why": "PNG/JPEG 无损压缩，体积能降一半以上，还支持 WebP。",
           "addedAt": "2025-11-21",
           "popularity": 74
+        }
+      ]
+    },
+    {
+      "id": "life",
+      "name": "生活实用",
+      "icon": "compass",
+      "desc": "吃饭、出行、记东西、查资料这些日常要用的",
+      "sites": [
+        {
+          "id": "notion",
+          "name": "Notion",
+          "url": "https://www.notion.so",
+          "desc": "文档、表格、数据库一体的笔记工具",
+          "tags": [
+            "笔记",
+            "协作",
+            "数据库"
+          ],
+          "why": "同一套页面能当笔记、任务清单、资料库用，团队协作也不用换工具；适合把零散信息集中到一处，而不是散在多个 App。",
+          "addedAt": "2026-12-09",
+          "popularity": 88
+        },
+        {
+          "id": "wolfram-alpha",
+          "name": "Wolfram Alpha",
+          "url": "https://www.wolframalpha.com",
+          "desc": "直接算题和查事实的计算引擎",
+          "tags": [
+            "计算",
+            "查询",
+            "学习"
+          ],
+          "why": "问它「多久之后是满月」或「这个方程的解」都直接给结果而不是链接列表；做题、换算单位、查数据比搜索引擎快一步。",
+          "addedAt": "2026-12-09",
+          "popularity": 84
+        },
+        {
+          "id": "flightradar24",
+          "name": "Flightradar24",
+          "url": "https://www.flightradar24.com",
+          "desc": "实时航班位置与延误信息",
+          "tags": [
+            "航班",
+            "出行",
+            "实时"
+          ],
+          "why": "接人前看飞机实际到哪了比查航班动态准；也能看机型、高度和航线，飞机延误时少跑一趟机场。",
+          "addedAt": "2026-12-09",
+          "popularity": 78
+        },
+        {
+          "id": "alltrails",
+          "name": "AllTrails",
+          "url": "https://www.alltrails.com",
+          "desc": "徒步路线地图与实走评价",
+          "tags": [
+            "户外",
+            "徒步",
+            "地图"
+          ],
+          "why": "每条路线都有别人实走的照片、耗时和难度，能分辨哪些是真正适合新手的；周末找地方走走时，比在地图上盲选靠谱。",
+          "addedAt": "2026-12-09",
+          "popularity": 75
+        },
+        {
+          "id": "papago",
+          "name": "Papago",
+          "url": "https://papago.naver.com",
+          "desc": "多语种翻译，尤其擅长亚洲语言",
+          "tags": [
+            "翻译",
+            "旅行",
+            "语言"
+          ],
+          "why": "日韩和东南亚语言的翻译质量明显好过通用翻译，支持图片和对话模式；出门旅行点菜、问路时用得上。",
+          "addedAt": "2026-12-09",
+          "popularity": 72
+        },
+        {
+          "id": "zhihu",
+          "name": "知乎",
+          "url": "https://www.zhihu.com",
+          "desc": "中文问答与经验分享",
+          "tags": [
+            "问答",
+            "中文",
+            "经验"
+          ],
+          "why": "租房、装修、看病、选专业这类没人写官方文档的问题，搜到的经验帖往往最实用；看回答时留意排序靠前的长文，质量更稳。",
+          "addedAt": "2026-12-09",
+          "popularity": 80
+        }
+      ]
+    },
+    {
+      "id": "film",
+      "name": "影视娱乐",
+      "icon": "play",
+      "desc": "看片、找片、查评分和冷门好片的地方",
+      "sites": [
+        {
+          "id": "letterboxd",
+          "name": "Letterboxd",
+          "url": "https://letterboxd.com",
+          "desc": "影迷的观影记录与片单社区",
+          "tags": [
+            "影评",
+            "片单",
+            "记录"
+          ],
+          "why": "把看过的片子记成日记，片单由影迷自己编而不是算法推；想找同类型冷门片时，看别人的年度片单比刷推荐效率高得多。",
+          "addedAt": "2026-12-09",
+          "popularity": 84
+        },
+        {
+          "id": "douban-movie",
+          "name": "豆瓣电影",
+          "url": "https://movie.douban.com",
+          "desc": "中文影视评分与影评",
+          "tags": [
+            "评分",
+            "影评",
+            "中文"
+          ],
+          "why": "国内看片前查分的第一站，短评区能快速判断一部片子合不合口味；分类和榜单也全，适合按导演、年代顺藤摸瓜。",
+          "addedAt": "2026-12-09",
+          "popularity": 88
+        },
+        {
+          "id": "imdb",
+          "name": "IMDb",
+          "url": "https://www.imdb.com",
+          "desc": "全球影视资料库与评分",
+          "tags": [
+            "资料库",
+            "评分",
+            "演员"
+          ],
+          "why": "查演员、导演全部作品和上映信息最全，评分样本量大，外语片和冷门老片也能查到；配合榜单找经典片单很省事。",
+          "addedAt": "2026-12-09",
+          "popularity": 86
+        },
+        {
+          "id": "justwatch",
+          "name": "JustWatch",
+          "url": "https://www.justwatch.com",
+          "desc": "查询某部片在哪个平台能看",
+          "tags": [
+            "流媒体",
+            "查询",
+            "比价"
+          ],
+          "why": "输片名就知道在 Netflix、Disney+ 等哪个平台上线、要不要付费，避免为了看一部片开错会员；也支持按平台筛片。",
+          "addedAt": "2026-12-09",
+          "popularity": 80
+        },
+        {
+          "id": "bilibili-doc",
+          "name": "哔哩哔哩纪录片",
+          "url": "https://www.bilibili.com/documentary",
+          "desc": "免费纪录片专区",
+          "tags": [
+            "纪录片",
+            "免费",
+            "中文"
+          ],
+          "why": "纪录片库存大且多数免费，人文自然类都有中配或字幕；想系统看一个题材时，比在综合视频站里翻找省时间。",
+          "addedAt": "2026-12-09",
+          "popularity": 78
+        },
+        {
+          "id": "youtube",
+          "name": "YouTube",
+          "url": "https://www.youtube.com",
+          "desc": "全球视频平台",
+          "tags": [
+            "视频",
+            "教程",
+            "音乐"
+          ],
+          "why": "长视频和教程的主要来源，官方频道、讲座、演奏会资源齐全；找某个领域的完整课程或现场演出时，这里比短视频平台更合适。",
+          "addedAt": "2026-12-09",
+          "popularity": 92
+        }
+      ]
+    },
+    {
+      "id": "fun",
+      "name": "有意思",
+      "icon": "sparkles",
+      "desc": "不解决问题，纯粹好玩、能逛很久的小站",
+      "sites": [
+        {
+          "id": "neal-fun",
+          "name": "Neal.fun",
+          "url": "https://neal.fun",
+          "desc": "各种脑洞小实验与互动玩具",
+          "tags": [
+            "互动",
+            "小游戏",
+            "脑洞"
+          ],
+          "why": "每个页面都是一个小实验，比如「花掉比尔盖茨的钱」「宇宙尺度」；不联网也能玩，适合休息十分钟时随便点开一个。",
+          "addedAt": "2026-12-09",
+          "popularity": 86
+        },
+        {
+          "id": "windows93",
+          "name": "Windows 93",
+          "url": "https://www.windows93.net",
+          "desc": "把 90 年代桌面做成一整个网站",
+          "tags": [
+            "整活",
+            "怀旧",
+            "桌面"
+          ],
+          "why": "伪装成老操作系统的网站，里面藏着一堆小游戏和彩蛋，点开图标慢慢探索才有趣；是那种能逛一下午的类型。",
+          "addedAt": "2026-12-09",
+          "popularity": 80
+        },
+        {
+          "id": "the-useless-web",
+          "name": "The Useless Web",
+          "url": "https://theuselessweb.com",
+          "desc": "一键随机跳到奇怪网站",
+          "tags": [
+            "随机",
+            "整活"
+          ],
+          "why": "点一下就把你送到一个莫名其妙的网站，运气好能捡到很好笑的个人项目；适合不想动脑、只想随便看看的时候。",
+          "addedAt": "2026-12-09",
+          "popularity": 74
+        },
+        {
+          "id": "radio-garden",
+          "name": "Radio Garden",
+          "url": "https://radio.garden",
+          "desc": "转地球听世界各地的电台",
+          "tags": [
+            "电台",
+            "音乐",
+            "地图"
+          ],
+          "why": "在地球仪上点任意城市就能听当地电台，边逛地图边听到完全陌生的语言和音乐；写东西或做家务时当背景音很合适。",
+          "addedAt": "2026-12-09",
+          "popularity": 83
+        },
+        {
+          "id": "windy",
+          "name": "Windy",
+          "url": "https://www.windy.com",
+          "desc": "好看又好用的风与天气地图",
+          "tags": [
+            "天气",
+            "可视化",
+            "地图"
+          ],
+          "why": "把风向、云层、海浪画成动图，拖动时间轴能看未来几天的走势；出行前看它比普通天气 App 直观，视觉上也很治愈。",
+          "addedAt": "2026-12-09",
+          "popularity": 82
+        },
+        {
+          "id": "apod",
+          "name": "NASA 每日一图",
+          "url": "https://apod.nasa.gov",
+          "desc": "每天一张天文照片和讲解",
+          "tags": [
+            "天文",
+            "图片",
+            "科普"
+          ],
+          "why": "每天更新一张宇宙照片，配一段讲解说明拍的是什么；订阅多年也不会腻，适合当浏览器首页。",
+          "addedAt": "2026-12-09",
+          "popularity": 76
         }
       ]
     }
