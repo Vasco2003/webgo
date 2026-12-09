@@ -491,37 +491,6 @@ mark {
   margin: 0 auto;
 }
 
-/* 顶部小徽标 */
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-bottom: 1.35rem;
-  padding: 0.28rem 0.7rem 0.28rem 0.42rem;
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
-  box-shadow: var(--surface-shadow-1);
-  transition: border-color var(--transition), color var(--transition),
-    box-shadow var(--transition);
-}
-.hero-badge:hover {
-  color: var(--text-strong);
-  border-color: var(--accent);
-  box-shadow: var(--surface-shadow-2);
-}
-.hero-badge .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-.hero-badge .icon { width: 13px; height: 13px; }
-
 .hero h1 {
   margin: 0 0 1rem;
   font-size: clamp(2.25rem, 6.5vw, 3.75rem);
