@@ -64,11 +64,12 @@
     </div>
   </section>
 
-  <main class="container">
+  <main class="container layout-shell">
     <section id="search-results" hidden></section>
 
-    <div id="browse">
-      <section class="block" id="featured" hidden>
+    <div class="layout-body">
+      <div id="browse">
+        <section class="block" id="featured" hidden>
         <div class="block-head">
           <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-sparkles"></use></svg>
           <h2>精选推荐</h2>
@@ -96,6 +97,34 @@
       </section>
 
       <div id="sections"></div>
+      </div>
+
+      <aside class="side-rail" aria-label="快捷入口">
+        <section class="rail-block" id="rail-suggest" hidden>
+          <div class="rail-head">
+            <h2>搜索联想</h2>
+            <span class="rail-meta" id="rail-suggest-meta">热门</span>
+          </div>
+          <div class="rail-chips" id="rail-chips"></div>
+          <ul class="rail-list" id="rail-hits" hidden></ul>
+        </section>
+
+        <section class="rail-block" id="rail-recent" hidden>
+          <div class="rail-head">
+            <h2>最近浏览</h2>
+            <a class="rail-more" href="favorites.html">收藏<svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-arrow-right"></use></svg></a>
+          </div>
+          <ul class="rail-list" id="rail-recent-list"></ul>
+        </section>
+
+        <section class="rail-block">
+          <div class="rail-head">
+            <h2>热门速览</h2>
+            <a class="rail-more" href="ranking.html">排行榜<svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-arrow-right"></use></svg></a>
+          </div>
+          <ul class="rail-list" id="rail-hot"></ul>
+        </section>
+      </aside>
     </div>
   </main>
 

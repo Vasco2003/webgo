@@ -177,6 +177,31 @@ export function onFavChange(handler) {
   return () => document.removeEventListener(FAV_EVENT, handler);
 }
 
+/* ---------- 最近浏览（localStorage） ---------- */
+
+const RECENT_KEY = "webgo-recent";
+const RECENT_MAX = 4;
+
+/** 最近打开过的站点键，新的在前 */
+export function getRecents(limit = RECENT_MAX) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    return Array.isArray(raw) ? raw.slice(0, limit) : [];
+  } catch { return []; }
+}
+
+/** 记一次访问；只存键，读取时回数据里查，避免存快照 */
+export function recordRecent(key, limit = RECENT_MAX) {
+  if (!key) return getRecents(limit);
+  const next = [key, ...getRecents(limit).filter((k) => k !== key)].slice(0, limit);
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {
+    /* 隐私模式下写不进去就不记 */
+  }
+  return next;
+}
+
 /* ---------- 卡片渲染 ---------- */
 
 /** 站点卡片 */

@@ -2,10 +2,15 @@
 import {
   loadData, loadIcons, setIconMap, siteGrid, siteCard, matchSite,
   allSites, tagIndex, initChrome, escapeHtml, icon, countUp, skeletonGrid,
+  keyOf, hostOf, getRecents, recordRecent, siteIndex,
 } from "./core.js";
 
 const PREVIEW = 4; // 每个分类预览几个
 const TOP_TAGS = 14; // 标签云显示几个
+const HOT_WORDS = 7; // 右侧搜索联想的热门词
+const RAIL_HITS = 4; // 输入时显示几条匹配
+const RAIL_HOT = 5; // 热门速览显示几条
+const RAIL_RECENT = 4; // 最近浏览保留几条
 
 const $ = (s) => document.querySelector(s);
 
@@ -92,6 +97,89 @@ function renderSearch(data, query) {
     : `<p class="empty">没有找到匹配「${escapeHtml(query)}」的资源</p>`;
 }
 
+/* ---------- 右侧快捷栏 ---------- */
+
+const detailHref = (site) => `site.html?id=${encodeURIComponent(keyOf(site))}`;
+
+function railRow(site, label) {
+  return `<li><a href="${detailHref(site)}"><span class="rail-name">${escapeHtml(site.name)}</span><span class="rail-tag">${escapeHtml(label)}</span></a></li>`;
+}
+
+/** 最近浏览：只记键，读的时候回数据里查，避免存快照 */
+function renderRecent(data) {
+  const pool = siteIndex(data);
+  const sites = getRecents(RAIL_RECENT)
+    .map((key) => pool.get(key))
+    .filter(Boolean);
+  const block = $("#rail-recent");
+  if (!block) return;
+  block.hidden = sites.length === 0;
+  if (!sites.length) return;
+  $("#rail-recent-list").innerHTML = sites
+    .map((s) => railRow(s, s.category ? s.category.name : ""))
+    .join("");
+}
+
+/** 热门速览：按 popularity 取前几个；没有这个字段就按原顺序 */
+function renderHot(data) {
+  const top = [...allSites(data)]
+    .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+    .slice(0, RAIL_HOT);
+  $("#rail-hot").innerHTML = top
+    .map((s) => railRow(s, s.popularity ? String(s.popularity) : hostOf(s.url)))
+    .join("");
+}
+
+/** 搜索联想：没输入时给热门词，输入后就地列出匹配 */
+function initRailSuggest(data) {
+  const block = $("#rail-suggest");
+  const chips = $("#rail-chips");
+  const hits = $("#rail-hits");
+  const meta = $("#rail-suggest-meta");
+  if (!block || !chips || !hits) return;
+
+  const words = tagIndex(data).slice(0, HOT_WORDS).map((t) => t.tag);
+  chips.innerHTML = words
+    .map((w) => `<button type="button" data-word="${escapeHtml(w)}">#${escapeHtml(w)}</button>`)
+    .join("");
+  block.hidden = words.length === 0;
+
+  chips.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-word]");
+    if (!btn) return;
+    location.href = `tags.html?tag=${encodeURIComponent(btn.dataset.word)}`;
+  });
+
+  return function update(query) {
+    if (!block.hidden && !query) {
+      chips.hidden = false;
+      hits.hidden = true;
+      if (meta) meta.textContent = "热门";
+      return;
+    }
+    const found = allSites(data).filter((s) => matchSite(s, query)).slice(0, RAIL_HITS);
+    chips.hidden = true;
+    hits.hidden = false;
+    if (meta) meta.textContent = found.length ? `${found.length} 条` : "无匹配";
+    hits.innerHTML = found.length
+      ? found.map((s) => railRow(s, s.category ? s.category.name : "")).join("")
+      : `<li><a href="search.html?q=${encodeURIComponent(query)}"><span class="rail-name">到搜索页看全部</span><span class="rail-tag">回车</span></a></li>`;
+  };
+}
+
+/** 点站内详情链接时先记一笔；从详情页后退时再刷新一次（bfcache 不会重跑 init） */
+function initRecentTracking(data) {
+  const pool = siteIndex(data);
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest('a[href^="site.html?id="]');
+    if (!link) return;
+    const key = decodeURIComponent(link.getAttribute("href").replace("site.html?id=", ""));
+    if (!pool.has(key)) return;
+    recordRecent(key, RAIL_RECENT);
+  });
+  addEventListener("pageshow", () => renderRecent(data));
+}
+
 async function init() {
   initChrome();
   // 数据到达前先给骨架屏，避免白屏
@@ -118,9 +206,17 @@ async function init() {
   renderCategoryCards(data);
   renderTagCloud(data);
   renderSections(data);
+  renderRecent(data);
+  renderHot(data);
+  const updateRail = initRailSuggest(data);
+  initRecentTracking(data);
 
   const search = $("#search");
-  search.addEventListener("input", (e) => renderSearch(data, e.target.value.trim()));
+  search.addEventListener("input", (e) => {
+    const query = e.target.value.trim();
+    renderSearch(data, query);
+    if (updateRail) updateRail(query);
+  });
 
   // 回车 / 点击结果 → 跳到独立搜索页（可分享链接）
   search.addEventListener("keydown", (e) => {
@@ -138,6 +234,7 @@ async function init() {
     if (e.key === "Escape" && document.activeElement === search) {
       search.value = "";
       renderSearch(data, "");
+      if (updateRail) updateRail("");
     }
   });
 }

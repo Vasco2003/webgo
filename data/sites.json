@@ -18,21 +18,6 @@
       "desc": "写代码、查文档、调试时最常打开的那几个",
       "sites": [
         {
-          "id": "deepseek",
-          "name": "DeepSeek",
-          "url": "https://www.deepseek.com",
-          "desc": "对话、推理与 API 接入一体的国产大模型平台",
-          "tags": [
-            "AI 对话",
-            "API",
-            "大模型",
-            "开源模型"
-          ],
-          "why": "提供网页对话、开放 API 与开源模型权重，R1、V4 系列推理能力突出且价格低；同一平台即可完成问答、联网搜索和开发者接入，无需在多站间切换。",
-          "addedAt": "2026-12-08",
-          "popularity": 92
-        },
-        {
           "id": "foxcode",
           "name": "FoxCode",
           "url": "https://foxcoding.ai",
