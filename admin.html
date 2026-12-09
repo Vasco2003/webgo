@@ -45,6 +45,13 @@
       <p class="page-desc">输入网址，AI 自动抓取并生成条目，确认后写入本地。</p>
     </div>
 
+    <!-- 发布状态条 -->
+    <div class="publish-bar" id="publish-bar" hidden>
+      <span class="publish-dot"></span>
+      <span class="publish-text" id="publish-text"></span>
+      <button class="btn btn-primary btn-sm" type="button" id="btn-publish">发布</button>
+    </div>
+
     <!-- 离线提示 -->
     <div class="admin-offline" id="offline" hidden>
       <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-x"></use></svg>
@@ -124,7 +131,7 @@
       <!-- 提交提示 -->
       <div class="admin-tip">
         <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-github"></use></svg>
-        <p>写入后是本地文件，确认没问题再推送：<code>git add -A && git commit -m "feat: 新增资源" && git push</code></p>
+        <p>改动先写本地。点上面的「发布」按钮推送，或双击项目里的 <code>发布.bat</code>。</p>
       </div>
     </div>
   </main>

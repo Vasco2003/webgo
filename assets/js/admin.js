@@ -169,6 +169,7 @@ async function commit() {
     $("#new-url").value = "";
     $("#analyze-msg").textContent = "";
     await loadList();
+    await refreshPublishState();
   } catch (e) {
     msg.textContent = "写入失败：" + e.message;
   } finally {
@@ -249,8 +250,67 @@ async function del(id) {
   try {
     await apiFetch("/api/sites/" + encodeURIComponent(id), { method: "DELETE" });
     await loadList();
+    await refreshPublishState();
   } catch (e) {
     alert("删除失败：" + e.message);
+  }
+}
+
+/* ============================================================
+   发布
+   ============================================================ */
+
+async function refreshPublishState() {
+  try {
+    const st = await apiFetch("/api/publish-status");
+    const bar = $("#publish-bar");
+    const text = $("#publish-text");
+
+    if (!st.ok) {
+      bar.hidden = false;
+      text.textContent = "读不到 git 状态：" + (st.error || "");
+      return;
+    }
+
+    bar.hidden = false;
+    if (st.dirty) {
+      bar.className = "publish-bar dirty";
+      text.textContent = `有 ${st.files.length} 处改动未发布`;
+      $("#btn-publish").hidden = false;
+    } else {
+      bar.className = "publish-bar clean";
+      text.textContent = "已全部发布，线上是最新的";
+      $("#btn-publish").hidden = true;
+    }
+  } catch {
+    $("#publish-bar").hidden = true;
+  }
+}
+
+async function publish() {
+  const btn = $("#btn-publish");
+  const bar = $("#publish-bar");
+  btn.disabled = true;
+  bar.className = "publish-bar busy";
+  $("#publish-text").textContent = "正在发布（提交 → 推送）…";
+
+  try {
+    const r = await apiFetch("/api/publish", { method: "POST", body: JSON.stringify({}) });
+    if (r.ok) {
+      bar.className = "publish-bar clean";
+      $("#publish-text").textContent = r.pushed
+        ? "已推送，约 1 分钟后线上更新"
+        : "已提交，但推送失败（看终端输出）";
+      btn.hidden = true;
+    } else {
+      bar.className = "publish-bar error";
+      $("#publish-text").textContent = "发布失败：" + (r.error || "");
+    }
+  } catch (e) {
+    bar.className = "publish-bar error";
+    $("#publish-text").textContent = "发布失败：" + e.message;
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -292,6 +352,7 @@ async function init() {
   /* ---- 事件 ---- */
 
   $("#btn-analyze").addEventListener("click", analyze);
+  $("#btn-publish").addEventListener("click", publish);
 
   $("#new-url").addEventListener("keydown", (e) => {
     if (e.key === "Enter") analyze();
@@ -316,6 +377,8 @@ async function init() {
     const btn = e.target.closest("[data-del]");
     if (btn) del(btn.dataset.del);
   });
+
+  await refreshPublishState();
 }
 
 document.addEventListener("DOMContentLoaded", init);
