@@ -2,7 +2,7 @@
 import {
   loadData, loadIcons, setIconMap, loadCollections, initChrome, escapeHtml,
   icon, iconFile, siteIndex, keyOf, relatedSites, collectionsOf,
-  isFav, toggleFav, onFavChange, hostOf, toast, recordRecent,
+  isFav, toggleFav, onFavChange, hostOf, toast, recordRecent, stars,
 } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
@@ -43,6 +43,9 @@ function render(site, data, collections) {
           <a class="meta-chip" href="category.html?id=${encodeURIComponent(site.category.id)}">
             ${icon(site.category.icon || "layers")}${escapeHtml(site.category.name)}
           </a>
+          ${typeof site.popularity === "number"
+            ? `<span class="meta-chip meta-stars">推荐度 ${stars(site.popularity)}</span>`
+            : ""}
           ${site.addedAt ? `<span class="meta-chip">${icon("layers")}收录于 ${escapeHtml(site.addedAt)}</span>` : ""}
           <span class="meta-chip">${icon("external-link")}${escapeHtml(hostOf(site.url))}</span>
         </div>

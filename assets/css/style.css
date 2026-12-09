@@ -1523,3 +1523,35 @@ textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .side-rail { position: static; }
 }
+
+/* ---------- 21. 星级（推荐度展示） ----------
+   popularity 0-100 由 core.js 换算成 1-5 星；亮星实心，空星描边。 */
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  vertical-align: middle;
+}
+.stars .star {
+  display: inline-flex;
+  /* 空星：淡一档但要看得出「空了一颗」 */
+  color: color-mix(in srgb, var(--text-faint) 42%, transparent);
+}
+.stars .star .icon {
+  width: 0.82em;
+  height: 0.82em;
+  stroke-width: 1.8;
+}
+.stars .star.on { color: var(--star); }
+.stars .star.on .icon { fill: currentColor; }
+.stars-n {
+  margin-left: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 详情页推荐度：chips 里塞星级，行高按星级校准 */
+.meta-stars .stars { margin-left: 0.05rem; }
+.meta-stars .stars .star .icon { width: 0.95em; height: 0.95em; }

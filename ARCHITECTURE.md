@@ -45,7 +45,7 @@ type Site = {
   tags?: string[];
   why?: string;        // 详情页"为什么收录"
   addedAt?: string;    // 收录日期 YYYY-MM-DD，供更新日志与"按收录时间"排序
-  popularity?: number; // 收录推荐度 0-100，供排行榜与"按热度"排序
+  popularity?: number; // 收录推荐度 0-100；展示时换算成 1-5 星，供排行榜与"按推荐度"排序
 };
 type Category = {
   id: string;          // 出现在 category.html?id=

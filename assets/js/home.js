@@ -2,7 +2,7 @@
 import {
   loadData, loadIcons, setIconMap, siteGrid, siteCard, matchSite,
   allSites, tagIndex, initChrome, escapeHtml, icon, countUp, skeletonGrid,
-  keyOf, hostOf, getRecents, recordRecent, siteIndex,
+  keyOf, hostOf, getRecents, recordRecent, siteIndex, stars,
 } from "./core.js";
 
 const PREVIEW = 4; // 每个分类预览几个
@@ -103,8 +103,9 @@ function renderSearch(data, query) {
 
 const detailHref = (site) => `site.html?id=${encodeURIComponent(keyOf(site))}`;
 
-function railRow(site, label) {
-  return `<li><a href="${detailHref(site)}"><span class="rail-name">${escapeHtml(site.name)}</span><span class="rail-tag">${escapeHtml(label)}</span></a></li>`;
+function railRow(site, label, isHtml = false) {
+  const tail = isHtml ? label : escapeHtml(label);
+  return `<li><a href="${detailHref(site)}"><span class="rail-name">${escapeHtml(site.name)}</span><span class="rail-tag">${tail}</span></a></li>`;
 }
 
 /** 最近浏览：只记键，读的时候回数据里查，避免存快照 */
@@ -122,13 +123,19 @@ function renderRecent(data) {
     .join("");
 }
 
-/** 热门速览：按 popularity 取前几个；没有这个字段就按原顺序 */
+/** 热门速览：按推荐度取前几个，用星级显示；没有这个字段就用域名 */
 function renderHot(data) {
   const top = [...allSites(data)]
     .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
     .slice(0, railHotCount());
   $("#rail-hot").innerHTML = top
-    .map((s) => railRow(s, s.popularity ? String(s.popularity) : hostOf(s.url)))
+    .map((s) =>
+      railRow(
+        s,
+        typeof s.popularity === "number" ? stars(s.popularity) : hostOf(s.url),
+        typeof s.popularity === "number"
+      )
+    )
     .join("");
 }
 
