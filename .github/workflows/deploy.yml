@@ -32,6 +32,8 @@ jobs:
              favorites.html collections.html changelog.html ranking.html \
              submit.html about.html 404.html _site/
           cp -r data assets _site/
+          # 数据库是编辑时的真源，不进发布产物
+          rm -f _site/data/webgo.db _site/data/webgo.db-shm _site/data/webgo.db-wal
 
           # 素材完整性检查：缺任何一个都别发
           test -f _site/assets/vendor/icons.svg
@@ -39,6 +41,12 @@ jobs:
           test -f _site/data/icons.json
           test -d _site/assets/icons
           test -f _site/assets/css/pages.css
+
+          # 断言：数据库不能在产物里
+          if ls _site/data/webgo.db* >/dev/null 2>&1; then
+            echo "ERROR: 数据库混进了部署产物"
+            exit 1
+          fi
 
           du -sh _site
           ls _site/*.html | wc -l
