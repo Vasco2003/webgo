@@ -116,7 +116,15 @@ node scripts/fetch-icons.mjs --concurrency 12
 
 1. **读站点首页 HTML**，解析 `<link rel="apple-touch-icon|icon">`，按声明的尺寸从大到小试
 2. **常见路径**：`/apple-touch-icon.png` → `/favicon-32x32.png` → `/favicon.png` → `/favicon.ico`
-3. **品牌图标兜底**：被 Cloudflare 挡住的站（npm / Stack Overflow / Dribbble…）走 Simple Icons
+3. **兜底**：先按域名走 Icon Horse 取站点真实图标；拿不到再走 Simple Icons 的单色品牌标记
+
+几处关键判定：
+
+- **择大不择先**：候选逐个下载，收下当前最大的那个，够 64px 就不再往后试。
+  早年拿到 `/favicon.ico`（16px）就收工，导致图标在卡片 22px、详情页 40px 被放大发虚。
+- **SVG 按矢量处理**：单色品牌 SVG 的 viewBox 常只写 32，但矢量放大不糊，不参与像素比较。
+- **已有小图标会自动升级**：清单里宽高不足 64px 的，下次跑脚本会重抓一次；
+  重抓失败或反而更小时保留旧图，不会把可用的图标弄没。
 
 产物：
 - `assets/icons/<id>.<ext>` —— 单个站点图标
@@ -125,6 +133,8 @@ node scripts/fetch-icons.mjs --concurrency 12
 前端只读这份清单，运行时零外部请求；某个站抓不到就回退到首字母色块（色相按站名哈希，稳定不跳）。
 
 校验逻辑内置在脚本里：magic bytes 识别格式（PNG/ICO/SVG/GIF/JPEG/WebP）、单文件 ≤200KB、宽高 ≥16px，不合格的当失败处理。
+
+**抓不到的原因**分三类，都是站点侧拒绝，不是脚本 bug：Cloudflare 挑战（`403` + `cf-mitigated: challenge`，如 Neal.fun、Flightradar24）、连接被重置（`ECONNRESET`，如 YouTube）、端口不可达（`CONNECT_TIMEOUT`，如 Radio Garden、AllTrails）。这类站会走到第三级兜底。
 
 ### 首页插画背景
 
