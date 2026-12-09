@@ -2,7 +2,7 @@
 import {
   loadData, loadIcons, setIconMap, loadCollections, initChrome, escapeHtml,
   icon, iconFile, siteIndex, keyOf, relatedSites, collectionsOf,
-  isFav, toggleFav, onFavChange, hostOf, toast,
+  isFav, toggleFav, onFavChange, hostOf, toast, recordRecent,
 } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
@@ -21,6 +21,7 @@ function render(site, data, collections) {
   $("#crumb-current").textContent = site.name;
 
   const key = keyOf(site);
+  recordRecent(key);
   const fav = isFav(site);
   const tags = (site.tags || [])
     .map(

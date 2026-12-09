@@ -9,8 +9,10 @@ const PREVIEW = 4; // 每个分类预览几个
 const TOP_TAGS = 14; // 标签云显示几个
 const HOT_WORDS = 7; // 右侧搜索联想的热门词
 const RAIL_HITS = 4; // 输入时显示几条匹配
-const RAIL_HOT = 5; // 热门速览显示几条
 const RAIL_RECENT = 4; // 最近浏览保留几条
+
+// 右侧「热门速览」按热度取前几个：桌面最右留白多，多给两条
+const railHotCount = () => (matchMedia("(min-width: 1081px)").matches ? 5 : 3);
 
 const $ = (s) => document.querySelector(s);
 
@@ -124,7 +126,7 @@ function renderRecent(data) {
 function renderHot(data) {
   const top = [...allSites(data)]
     .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
-    .slice(0, RAIL_HOT);
+    .slice(0, railHotCount());
   $("#rail-hot").innerHTML = top
     .map((s) => railRow(s, s.popularity ? String(s.popularity) : hostOf(s.url)))
     .join("");
@@ -210,6 +212,8 @@ async function init() {
   renderHot(data);
   const updateRail = initRailSuggest(data);
   initRecentTracking(data);
+  // 宽度变化改变速览条数，重排一次即可（不需要重建整页）
+  matchMedia("(min-width: 1081px)").addEventListener("change", () => renderHot(data));
 
   const search = $("#search");
   search.addEventListener("input", (e) => {

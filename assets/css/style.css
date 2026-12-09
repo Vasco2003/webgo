@@ -1397,6 +1397,8 @@ textarea:focus-visible {
 .side-rail {
   position: sticky;
   top: calc(64px + clamp(1rem, 3vw, 1.75rem));
+  /* 与正文第一个区块的标题对齐 */
+  margin-top: clamp(2.5rem, 6vw, 3.5rem);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -1506,6 +1508,7 @@ textarea:focus-visible {
   .side-rail {
     position: static;
     order: -1;
+    margin-top: 0;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     align-items: start;
