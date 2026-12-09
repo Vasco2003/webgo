@@ -552,6 +552,18 @@ function listen(port) {
     console.log("  直接改本地文件，之后自己 git push。");
     console.log("  按 Ctrl+C 停止。");
     console.log("");
+
+    // 自动打开浏览器（--no-open 可关闭）
+    if (!process.argv.includes("--no-open")) {
+      const url = "http://localhost:" + port + "/admin.html";
+      const cmd =
+        process.platform === "win32" ? `start "" "${url}"`
+        : process.platform === "darwin" ? `open "${url}"`
+        : `xdg-open "${url}"`;
+      import("node:child_process").then(({ exec }) => {
+        exec(cmd, () => {});
+      }).catch(() => {});
+    }
   });
 }
 
