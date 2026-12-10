@@ -516,6 +516,21 @@
       "desc": "解决日常生活问题：吃饭、出行、健康、查资料、问答社区、知识管理",
       "sites": [
         {
+          "id": "deepseek",
+          "name": "DeepSeek",
+          "url": "https://chat.deepseek.com",
+          "desc": "AI 对话助手，随时提问即可获得解答",
+          "tags": [
+            "AI对话",
+            "免费助手",
+            "智能问答",
+            "查资料"
+          ],
+          "why": "DeepSeek 官方网页版，免费开放且上下文长，推理与代码问答能力强，响应快，比多数同类助手更适合日常查资料和解难题。",
+          "addedAt": "2026-12-10",
+          "popularity": 88
+        },
+        {
           "id": "alltrails",
           "name": "AllTrails",
           "url": "https://www.alltrails.com",
