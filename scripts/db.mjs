@@ -161,8 +161,14 @@ export async function seedFromJson(db) {
     ? JSON.parse(await readFile(join(ROOT, "data/icons.json"), "utf8"))
     : {};
 
+  // 分类描述会作为 AI 提示词的一部分，必须跟 json 保持一致，所以用 UPSERT
   const insertCat = db.prepare(
-    "INSERT OR IGNORE INTO categories (id,name,icon,description,sort) VALUES (?,?,?,?,?)"
+    `INSERT INTO categories (id,name,icon,description,sort) VALUES (?,?,?,?,?)
+     ON CONFLICT(id) DO UPDATE SET
+       name = excluded.name,
+       icon = excluded.icon,
+       description = excluded.description,
+       sort = excluded.sort`
   );
   const insertSite = db.prepare(
     `INSERT OR IGNORE INTO sites
