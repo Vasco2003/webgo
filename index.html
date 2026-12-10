@@ -17,7 +17,7 @@
   <link rel="preload" href="assets/js/core.js" as="script" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css?v=20261210c" />
 </head>
-<body>
+<body class="home-page">
   <header class="topbar">
     <a class="brand" href="index.html">
       <span class="brand-mark">
@@ -25,11 +25,6 @@
       </span>
       <span>WEbGO</span>
     </a>
-    <div class="topbar-search" id="topbar-search" hidden>
-      <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg>
-      <input type="search" id="search-compact" placeholder="搜索资源…" autocomplete="off" />
-    </div>
-
     <nav class="topnav">
       <a href="index.html" class="active">首页</a>
       <a href="collections.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-layers"></use></svg>专题</a>
@@ -47,16 +42,12 @@
     </nav>
   </header>
 
-  <!-- 全屏封面：滚轮往下时平滑收缩，内容从下方涌上来 -->
-  <section class="hero" id="hero">
-    <div class="hero-inner">
+  <!-- 第一屏：封面 -->
+  <section class="hero cover" id="hero">
+    <div class="hero-copy">
       <h1 id="site-title">WEbGO</h1>
       <p id="site-subtitle" class="subtitle">资源导航</p>
-      <div class="search-wrap">
-        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg>
-        <input id="search" type="search" placeholder="搜索资源…（名称、描述或标签）" autocomplete="off" />
-        <kbd class="search-hint">/</kbd>
-      </div>
+      <div class="hero-search-slot" aria-hidden="true"></div>
       <p class="stats">
         <span><strong id="stat-cats">-</strong> categories</span>
         <span class="dot">/</span>
@@ -64,17 +55,25 @@
       </p>
     </div>
 
-    <!-- 滚动提示：滚轮往下会隐藏 -->
     <div class="hero-scroll-hint" aria-hidden="true">
       <span>向下滚动</span>
       <svg class="icon"><use href="assets/vendor/icons.svg#i-chevron-down"></use></svg>
     </div>
   </section>
 
-  <!-- 搜索下方的大图轮播：内容在 data/banners.json -->
-  <section class="banner" id="banner" aria-label="推荐与动态" hidden></section>
+  <!-- 悬浮搜索栏：跨两屏固定，滚动时从居中缩到顶部 -->
+  <div class="floating-search" id="floating-search">
+    <div class="search-wrap">
+      <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg>
+      <input id="search" type="search" placeholder="搜索资源…（名称、描述或标签）" autocomplete="off" />
+      <kbd class="search-hint">/</kbd>
+    </div>
+  </div>
 
-  <main class="container layout-shell">
+  <main class="container layout-shell home-screen-2" id="screen-2">
+    <!-- 推荐轮播：属于第二屏内容 -->
+    <section class="banner" id="banner" aria-label="推荐与动态" hidden></section>
+
     <section id="search-results" hidden></section>
 
     <div class="layout-body">

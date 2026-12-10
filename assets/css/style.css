@@ -455,43 +455,8 @@ mark {
   isolation: isolate;
 }
 
-/* 插画背景：两侧有内容、中间留白，正好托住标题和搜索框 */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: var(--hero-art);
-  background-position: center top;
-  background-size: cover;
-  background-repeat: no-repeat;
-  opacity: var(--hero-art-opacity, 0.9);
-  pointer-events: none;
-  /* 上下边缘淡出，避免和页面底色有硬接缝 */
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 12%,
-    #000 82%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 12%,
-    #000 82%,
-    transparent 100%
-  );
-}
-
-/* 移动端裁得更紧，只保留两侧线稿 */
-@media (max-width: 720px) {
-  .hero::before { background-size: cover; opacity: var(--hero-art-opacity, 0.75); }
-}
-.hero-inner {
-  max-width: 700px;
-  margin: 0 auto;
-}
+/* 封面不再单独铺插画 —— 统一用 body 那套光晕背景，消除割裂 */
+.hero.cover { background: transparent; }
 
 .hero h1 {
   margin: 0 0 1rem;
@@ -1713,121 +1678,97 @@ textarea:focus-visible {
 }
 
 /* ============================================================
-   封面收缩（v4：sticky + 固定高度，搜索栏收缩到顶部而不消失）
+   两屏吸附结构（scroll-snap）
    ============================================================
 
-   三次踩坑总结：
-     v1 sticky + 动画 height  → 文档高度变 → 浏览器补偿滚动 → 死循环
-     v2 内容用 translateY      → 仍改变视觉锚点 → scroll anchoring 介入
-     v3 fixed 悬浮            → 不占文档流，直接盖住内容
+   第一屏：封面（WEbGO 大字 + 搜索框）
+   第二屏：分类 + 站点图标
 
-   最终方案：
-     · 封面用 grid 分层：外层固定 100vh 占位（不动），内层是实际视觉
-     · 内层 sticky 贴顶，滚动时只改自身高度（不影响外层占位）
-     · 这样文档高度恒定，scrollY 线性，浏览器无从补偿
-     · h1 和搜索框全程保留，只是从大字大框缩成顶部小字小框
+   交互：滚一下就吸附到第二屏，向上滚回到封面。可逆、有吸附感。
+
+   关键设计：
+     · 用原生 scroll-snap，浏览器负责动画插值 —— 比 JS 逐帧更顺
+     · 搜索栏独立于两屏之外，固定悬浮，随滚动进度变形（大 → 小）
+     · 两屏共用同一套背景光晕，消除割裂感
    ============================================================ */
 
 :root {
-  --hp: 0;          /* 收缩进度 0 → 1 */
-  --cover-shrunk: 128px;  /* 收缩后保留的封面高度（放得下小标题+搜索框） */
+  --hp: 0;              /* 0 = 封面屏，1 = 图标屏 */
+  --topbar-h: 64px;
 }
 
-/* ---------- 外层：固定占位，高度永不改变 ---------- */
+/* ---------- 滚动容器：整页吸附 ---------- */
+
+html {
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: var(--topbar-h);
+}
+
+body.home-page {
+  scroll-snap-type: y mandatory;
+}
+
+/* ---------- 第一屏：封面 ---------- */
 
 .hero.cover {
   position: relative;
-  z-index: 40;
-  height: 100vh;          /* 固定，绝不参与动画 */
+  z-index: 1;
+  height: calc(100vh - var(--topbar-h));
   min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
-  pointer-events: none;   /* 占位层不拦事件 */
+  margin: 0;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  pointer-events: none;
 }
 
-/* ---------- 内层：真正可见的封面，sticky 贴顶 ---------- */
-
-.hero.cover > .hero-inner {
-  position: sticky;
-  top: 64px;
+/* 封面内容：整层随 --hp 上移淡出（搜索栏是独立的，不在这里） */
+.hero.cover .hero-copy {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: calc(1.4rem * (1 - var(--hp)));
-  width: 100%;
-  height: calc(100vh + (var(--cover-shrunk) - 100vh) * var(--hp));
-  max-width: 100%;
+  text-align: center;
+  gap: 1.1rem;
   padding: 0 clamp(1rem, 4vw, 1.5rem);
-  overflow: hidden;
-  background: var(--bg);
-  border-bottom: 1px solid transparent;
-  border-bottom-color: rgba(10, 10, 10, calc(0.08 * var(--hp)));
+  transform: translateY(calc(var(--hp) * -28vh)) scale(calc(1 - 0.14 * var(--hp)));
+  opacity: calc(1 - 1.5 * var(--hp));
+  will-change: transform, opacity;
   pointer-events: auto;
-  will-change: height;
-  /* 只在自身内部变化，外层占位不动 → 文档高度恒定 */
-  transform: translateZ(0);
 }
-
-/* 收缩时内容整体上移，贴住顶栏 */
-.hero.cover > .hero-inner {
-  justify-content: flex-start;
-  padding-top: calc(50vh - 120px - (50vh - 120px - 18px) * var(--hp));
-}
-
-/* 背景插画（挂在内层） */
-.hero.cover > .hero-inner::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: var(--hero-art);
-  background-position: center top;
-  background-size: cover;
-  background-repeat: no-repeat;
-  opacity: calc(var(--hero-art-opacity, 0.9) * (1 - 2.4 * var(--hp)));
-  pointer-events: none;
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 82%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 82%, transparent 100%);
-}
-
-/* ---------- 标题：从大字缩成小字，始终可见 ---------- */
 
 .hero.cover h1 {
   margin: 0;
-  font-size: calc(clamp(2.1rem, 6.5vw, 3.6rem) * (1 - 0.58 * var(--hp)));
-  line-height: 1.06;
-  letter-spacing: calc(-0.045em + 0.025em * var(--hp));
-  white-space: nowrap;
-  will-change: font-size;
+  font-size: clamp(2.4rem, 7vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
 }
 
-/* ---------- 副标题 / 统计：收缩后让位 ---------- */
+.hero.cover .subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: clamp(0.92rem, 2.2vw, 1.05rem);
+}
 
-.hero.cover .subtitle,
 .hero.cover .stats {
-  opacity: calc(1 - 4 * var(--hp));
-  max-height: calc(5rem * (1 - var(--hp)));
   margin: 0;
-  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-faint);
 }
 
-/* ---------- 搜索框：全程保留，略微缩小 ---------- */
-
-.hero.cover .search-wrap {
-  position: relative;
+/* 封面里的搜索位占位（真正的搜索栏是悬浮的那一个） */
+.hero.cover .hero-search-slot {
   width: min(520px, 100%);
-  margin: 0;
-  transform-origin: center top;
-  transform: scale(calc(1 - 0.1 * var(--hp)));
-  will-change: transform;
-}
-.hero.cover .search-wrap #search {
-  height: calc(48px - 8px * var(--hp));
-  font-size: calc(0.95rem - 0.05rem * var(--hp));
+  height: 52px;
 }
 
-/* ---------- 滚动提示 ---------- */
-
+/* 滚动提示 */
 .hero-scroll-hint {
   position: absolute;
   left: 50%;
@@ -1837,7 +1778,7 @@ textarea:focus-visible {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   letter-spacing: 0.16em;
   color: var(--text-faint);
   opacity: calc(1 - 8 * var(--hp));
@@ -1849,52 +1790,102 @@ textarea:focus-visible {
   animation: hintBob 2.2s ease-in-out infinite;
 }
 @keyframes hintBob {
-  0%, 100% { transform: translateY(0); opacity: 0.7; }
-  50% { transform: translateY(4px); opacity: 1; }
+  0%, 100% { transform: translateY(0); opacity: 0.65; }
+  50% { transform: translateY(5px); opacity: 1; }
 }
 
-/* ---------- 内容区：从封面下方开始 ---------- */
+/* ---------- 第二屏：图标区 ---------- */
 
-body.home-page main.container,
-body.home-page .banner {
+.home-screen-2 {
   position: relative;
-  z-index: 10;
+  z-index: 1;
+  min-height: calc(100vh - var(--topbar-h));
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding-top: 74px;   /* 给悬浮搜索栏留位置 */
+  margin-top: 0;
+  will-change: transform, opacity;
 }
 
-/* ---------- 顶栏镜像搜索框 ---------- */
+/* ---------- 悬浮搜索栏：跨两屏固定，随进度变形 ---------- */
 
-.topbar-search {
-  flex: 1;
-  max-width: 320px;
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin: 0 auto 0 1rem;
-  padding: 0.32rem 0.7rem;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  opacity: 0;
-  transform: translateY(-6px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+.floating-search {
+  position: fixed;
+  z-index: 45;
+  left: 50%;
+  /* 从第一屏的正中，滑到第二屏的顶部 */
+  top: calc(
+    var(--topbar-h) + (50vh - var(--topbar-h) - 26px) * (1 - var(--hp)) +
+    12px * var(--hp)
+  );
+  transform: translateX(-50%);
+  width: calc(min(520px, calc(100vw - 2rem)) - 60px * var(--hp));
+  will-change: top, width;
+  pointer-events: auto;
+  /* 这一步让"收缩"有质感：宽度变化带一点缓动 */
+  transition: width 0.12s linear;
 }
-.topbar-search.visible { opacity: 1; transform: none; }
-.topbar-search .icon { flex: none; width: 14px; height: 14px; color: var(--text-faint); }
-.topbar-search input {
-  flex: 1; min-width: 0;
-  font-family: inherit; font-size: 0.84rem;
-  color: var(--text); background: transparent; border: none; outline: none;
+
+/* 搜索框本体 */
+.floating-search .search-wrap {
+  position: relative;
+  width: 100%;
+  margin: 0;
 }
-.topbar-search input::placeholder { color: var(--text-faint); }
+.floating-search #search {
+  width: 100%;
+  height: calc(52px - 10px * var(--hp));
+  padding: 0 3rem 0 calc(2.4rem - 0.3rem * var(--hp));
+  font-family: inherit;
+  font-size: calc(0.96rem - 0.06rem * var(--hp));
+  color: var(--text);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: calc(var(--radius) + 8px * (1 - var(--hp)));
+  outline: none;
+  box-shadow: 0 calc(2px + 8px * (1 - var(--hp))) calc(4px + 20px * (1 - var(--hp)))
+    rgba(10, 10, 20, calc(0.03 + 0.06 * (1 - var(--hp))));
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.floating-search #search:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.floating-search .search-wrap > .icon {
+  position: absolute;
+  top: 50%;
+  left: calc(0.95rem - 0.1rem * var(--hp));
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  color: var(--text-faint);
+  pointer-events: none;
+}
+.floating-search .search-hint {
+  position: absolute;
+  top: 50%;
+  right: 0.85rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: calc(1 - 3 * var(--hp));
+}
+
+/* ---------- 未使用的顶栏搜索框（保留结构兼容） ---------- */
+
+.topbar-search { display: none !important; }
+
+/* ---------- 移动端 ---------- */
 
 @media (max-width: 720px) {
-  :root { --cover-shrunk: 112px; }
-  .hero.cover > .hero-inner { top: 56px; }
-  .topbar-search { display: none !important; }
+  :root { --topbar-h: 56px; }
+  .hero.cover { height: calc(100svh - var(--topbar-h)); }
+  .home-screen-2 { min-height: calc(100svh - var(--topbar-h)); }
+  .floating-search { top: auto; }
+  .floating-search { position: sticky; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero.cover > .hero-inner { transition: none; }
+  html { scroll-snap-type: none; }
 }
 
 /* ---------- 图标涌上来的入场动画 ---------- */
