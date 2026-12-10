@@ -486,32 +486,18 @@
       "desc": "解决日常生活问题：吃饭、出行、健康、查资料、问答社区、知识管理",
       "sites": [
         {
-          "id": "notion",
-          "name": "Notion",
-          "url": "https://www.notion.so",
-          "desc": "文档、表格、数据库一体的笔记工具",
+          "id": "alltrails",
+          "name": "AllTrails",
+          "url": "https://www.alltrails.com",
+          "desc": "徒步路线地图与实走评价",
           "tags": [
-            "笔记",
-            "协作",
-            "数据库"
+            "地图",
+            "徒步",
+            "户外"
           ],
-          "why": "同一套页面能当笔记、任务清单、资料库用，团队协作也不用换工具；适合把零散信息集中到一处，而不是散在多个 App。",
+          "why": "每条路线都有别人实走的照片、耗时和难度，能分辨哪些是真正适合新手的；周末找地方走走时，比在地图上盲选靠谱。",
           "addedAt": "2026-12-09",
-          "popularity": 88
-        },
-        {
-          "id": "wolfram-alpha",
-          "name": "Wolfram Alpha",
-          "url": "https://www.wolframalpha.com",
-          "desc": "直接算题和查事实的计算引擎",
-          "tags": [
-            "计算",
-            "查询",
-            "学习"
-          ],
-          "why": "问它「多久之后是满月」或「这个方程的解」都直接给结果而不是链接列表；做题、换算单位、查数据比搜索引擎快一步。",
-          "addedAt": "2026-12-09",
-          "popularity": 84
+          "popularity": 75
         },
         {
           "id": "flightradar24",
@@ -519,27 +505,27 @@
           "url": "https://www.flightradar24.com",
           "desc": "实时航班位置与延误信息",
           "tags": [
-            "航班",
             "出行",
-            "实时"
+            "实时",
+            "航班"
           ],
           "why": "接人前看飞机实际到哪了比查航班动态准；也能看机型、高度和航线，飞机延误时少跑一趟机场。",
           "addedAt": "2026-12-09",
           "popularity": 78
         },
         {
-          "id": "alltrails",
-          "name": "AllTrails",
-          "url": "https://www.alltrails.com",
-          "desc": "徒步路线地图与实走评价",
+          "id": "notion",
+          "name": "Notion",
+          "url": "https://www.notion.so",
+          "desc": "文档、表格、数据库一体的笔记工具",
           "tags": [
-            "户外",
-            "徒步",
-            "地图"
+            "协作",
+            "数据库",
+            "笔记"
           ],
-          "why": "每条路线都有别人实走的照片、耗时和难度，能分辨哪些是真正适合新手的；周末找地方走走时，比在地图上盲选靠谱。",
+          "why": "同一套页面能当笔记、任务清单、资料库用，团队协作也不用换工具；适合把零散信息集中到一处，而不是散在多个 App。",
           "addedAt": "2026-12-09",
-          "popularity": 75
+          "popularity": 88
         },
         {
           "id": "papago",
@@ -547,8 +533,8 @@
           "url": "https://papago.naver.com",
           "desc": "多语种翻译，尤其擅长亚洲语言",
           "tags": [
-            "翻译",
             "旅行",
+            "翻译",
             "语言"
           ],
           "why": "日韩和东南亚语言的翻译质量明显好过通用翻译，支持图片和对话模式；出门旅行点菜、问路时用得上。",
@@ -556,14 +542,28 @@
           "popularity": 72
         },
         {
+          "id": "wolfram-alpha",
+          "name": "Wolfram Alpha",
+          "url": "https://www.wolframalpha.com",
+          "desc": "直接算题和查事实的计算引擎",
+          "tags": [
+            "学习",
+            "查询",
+            "计算"
+          ],
+          "why": "问它「多久之后是满月」或「这个方程的解」都直接给结果而不是链接列表；做题、换算单位、查数据比搜索引擎快一步。",
+          "addedAt": "2026-12-09",
+          "popularity": 84
+        },
+        {
           "id": "zhihu",
           "name": "知乎",
           "url": "https://www.zhihu.com",
           "desc": "中文问答与经验分享",
           "tags": [
-            "问答",
             "中文",
-            "经验"
+            "经验",
+            "问答"
           ],
           "why": "租房、装修、看病、选专业这类没人写官方文档的问题，搜到的经验帖往往最实用；看回答时留意排序靠前的长文，质量更稳。",
           "addedAt": "2026-12-09",
@@ -577,6 +577,49 @@
       "icon": "play",
       "desc": "所有以视频/影视/音频内容为主的网站：视频平台、影视评分与片单、动漫、音乐、播客、直播",
       "sites": [
+        {
+          "id": "site-mxh17yet",
+          "name": "哔哩哔哩",
+          "url": "https://www.bilibili.com",
+          "desc": "国内知名弹幕视频平台，聚合动画、影视、直播与原创投稿",
+          "tags": [
+            "动漫",
+            "弹幕",
+            "直播",
+            "视频平台"
+          ],
+          "why": "ACG氛围浓厚、弹幕互动独特，番剧与Up主原创内容生态丰富，覆盖动画、知识、游戏、生活等众多分区，是国内综合视频社区的代表。",
+          "addedAt": "2026-12-10",
+          "popularity": 95
+        },
+        {
+          "id": "imdb",
+          "name": "IMDb",
+          "url": "https://www.imdb.com",
+          "desc": "全球影视资料库与评分",
+          "tags": [
+            "演员",
+            "评分",
+            "资料库"
+          ],
+          "why": "查演员、导演全部作品和上映信息最全，评分样本量大，外语片和冷门老片也能查到；配合榜单找经典片单很省事。",
+          "addedAt": "2026-12-09",
+          "popularity": 86
+        },
+        {
+          "id": "justwatch",
+          "name": "JustWatch",
+          "url": "https://www.justwatch.com",
+          "desc": "查询某部片在哪个平台能看",
+          "tags": [
+            "查询",
+            "比价",
+            "流媒体"
+          ],
+          "why": "输片名就知道在 Netflix、Disney+ 等哪个平台上线、要不要付费，避免为了看一部片开错会员；也支持按平台筛片。",
+          "addedAt": "2026-12-09",
+          "popularity": 80
+        },
         {
           "id": "letterboxd",
           "name": "Letterboxd",
@@ -592,46 +635,18 @@
           "popularity": 84
         },
         {
-          "id": "douban-movie",
-          "name": "豆瓣电影",
-          "url": "https://movie.douban.com",
-          "desc": "中文影视评分与影评",
+          "id": "youtube",
+          "name": "YouTube",
+          "url": "https://www.youtube.com",
+          "desc": "全球视频平台",
           "tags": [
-            "评分",
-            "影评",
-            "中文"
+            "教程",
+            "视频",
+            "音乐"
           ],
-          "why": "国内看片前查分的第一站，短评区能快速判断一部片子合不合口味；分类和榜单也全，适合按导演、年代顺藤摸瓜。",
+          "why": "长视频和教程的主要来源，官方频道、讲座、演奏会资源齐全；找某个领域的完整课程或现场演出时，这里比短视频平台更合适。",
           "addedAt": "2026-12-09",
-          "popularity": 88
-        },
-        {
-          "id": "imdb",
-          "name": "IMDb",
-          "url": "https://www.imdb.com",
-          "desc": "全球影视资料库与评分",
-          "tags": [
-            "资料库",
-            "评分",
-            "演员"
-          ],
-          "why": "查演员、导演全部作品和上映信息最全，评分样本量大，外语片和冷门老片也能查到；配合榜单找经典片单很省事。",
-          "addedAt": "2026-12-09",
-          "popularity": 86
-        },
-        {
-          "id": "justwatch",
-          "name": "JustWatch",
-          "url": "https://www.justwatch.com",
-          "desc": "查询某部片在哪个平台能看",
-          "tags": [
-            "流媒体",
-            "查询",
-            "比价"
-          ],
-          "why": "输片名就知道在 Netflix、Disney+ 等哪个平台上线、要不要付费，避免为了看一部片开错会员；也支持按平台筛片。",
-          "addedAt": "2026-12-09",
-          "popularity": 80
+          "popularity": 92
         },
         {
           "id": "bilibili-doc",
@@ -639,27 +654,27 @@
           "url": "https://www.bilibili.com/documentary",
           "desc": "免费纪录片专区",
           "tags": [
-            "纪录片",
+            "中文",
             "免费",
-            "中文"
+            "纪录片"
           ],
           "why": "纪录片库存大且多数免费，人文自然类都有中配或字幕；想系统看一个题材时，比在综合视频站里翻找省时间。",
           "addedAt": "2026-12-09",
           "popularity": 78
         },
         {
-          "id": "youtube",
-          "name": "YouTube",
-          "url": "https://www.youtube.com",
-          "desc": "全球视频平台",
+          "id": "douban-movie",
+          "name": "豆瓣电影",
+          "url": "https://movie.douban.com",
+          "desc": "中文影视评分与影评",
           "tags": [
-            "视频",
-            "教程",
-            "音乐"
+            "中文",
+            "影评",
+            "评分"
           ],
-          "why": "长视频和教程的主要来源，官方频道、讲座、演奏会资源齐全；找某个领域的完整课程或现场演出时，这里比短视频平台更合适。",
+          "why": "国内看片前查分的第一站，短评区能快速判断一部片子合不合口味；分类和榜单也全，适合按导演、年代顺藤摸瓜。",
           "addedAt": "2026-12-09",
-          "popularity": 92
+          "popularity": 88
         }
       ]
     },
@@ -669,6 +684,20 @@
       "icon": "sparkles",
       "desc": "没有实用目的、纯粹消磨时间的小站：恶搞、猎奇、互动玩具、治愈系",
       "sites": [
+        {
+          "id": "apod",
+          "name": "NASA 每日一图",
+          "url": "https://apod.nasa.gov",
+          "desc": "每天一张天文照片和讲解",
+          "tags": [
+            "图片",
+            "天文",
+            "科普"
+          ],
+          "why": "每天更新一张宇宙照片，配一段讲解说明拍的是什么；订阅多年也不会腻，适合当浏览器首页。",
+          "addedAt": "2026-12-09",
+          "popularity": 76
+        },
         {
           "id": "neal-fun",
           "name": "Neal.fun",
@@ -684,18 +713,18 @@
           "popularity": 86
         },
         {
-          "id": "windows93",
-          "name": "Windows 93",
-          "url": "https://www.windows93.net",
-          "desc": "把 90 年代桌面做成一整个网站",
+          "id": "radio-garden",
+          "name": "Radio Garden",
+          "url": "https://radio.garden",
+          "desc": "转地球听世界各地的电台",
           "tags": [
-            "整活",
-            "怀旧",
-            "桌面"
+            "地图",
+            "电台",
+            "音乐"
           ],
-          "why": "伪装成老操作系统的网站，里面藏着一堆小游戏和彩蛋，点开图标慢慢探索才有趣；是那种能逛一下午的类型。",
+          "why": "在地球仪上点任意城市就能听当地电台，边逛地图边听到完全陌生的语言和音乐；写东西或做家务时当背景音很合适。",
           "addedAt": "2026-12-09",
-          "popularity": 80
+          "popularity": 83
         },
         {
           "id": "the-useless-web",
@@ -703,26 +732,26 @@
           "url": "https://theuselessweb.com",
           "desc": "一键随机跳到奇怪网站",
           "tags": [
-            "随机",
-            "整活"
+            "整活",
+            "随机"
           ],
           "why": "点一下就把你送到一个莫名其妙的网站，运气好能捡到很好笑的个人项目；适合不想动脑、只想随便看看的时候。",
           "addedAt": "2026-12-09",
           "popularity": 74
         },
         {
-          "id": "radio-garden",
-          "name": "Radio Garden",
-          "url": "https://radio.garden",
-          "desc": "转地球听世界各地的电台",
+          "id": "windows93",
+          "name": "Windows 93",
+          "url": "https://www.windows93.net",
+          "desc": "把 90 年代桌面做成一整个网站",
           "tags": [
-            "电台",
-            "音乐",
-            "地图"
+            "怀旧",
+            "整活",
+            "桌面"
           ],
-          "why": "在地球仪上点任意城市就能听当地电台，边逛地图边听到完全陌生的语言和音乐；写东西或做家务时当背景音很合适。",
+          "why": "伪装成老操作系统的网站，里面藏着一堆小游戏和彩蛋，点开图标慢慢探索才有趣；是那种能逛一下午的类型。",
           "addedAt": "2026-12-09",
-          "popularity": 83
+          "popularity": 80
         },
         {
           "id": "windy",
@@ -730,27 +759,13 @@
           "url": "https://www.windy.com",
           "desc": "好看又好用的风与天气地图",
           "tags": [
-            "天气",
             "可视化",
-            "地图"
+            "地图",
+            "天气"
           ],
           "why": "把风向、云层、海浪画成动图，拖动时间轴能看未来几天的走势；出行前看它比普通天气 App 直观，视觉上也很治愈。",
           "addedAt": "2026-12-09",
           "popularity": 82
-        },
-        {
-          "id": "apod",
-          "name": "NASA 每日一图",
-          "url": "https://apod.nasa.gov",
-          "desc": "每天一张天文照片和讲解",
-          "tags": [
-            "天文",
-            "图片",
-            "科普"
-          ],
-          "why": "每天更新一张宇宙照片，配一段讲解说明拍的是什么；订阅多年也不会腻，适合当浏览器首页。",
-          "addedAt": "2026-12-09",
-          "popularity": 76
         }
       ]
     }

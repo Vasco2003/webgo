@@ -143,7 +143,7 @@ async function commit() {
 
   const btn = $("#btn-commit");
   btn.disabled = true;
-  msg.innerHTML = `<span class="spinner"></span> 写入中，正在下载图标…`;
+  msg.innerHTML = `<span class="spinner"></span> 写入中…（同时抓取图标）`;
 
   try {
     // 走数据库接口（会校验唯一性、外键、写审计日志，并自动导出 json）
@@ -164,7 +164,10 @@ async function commit() {
     });
 
     const total = (await apiFetch("/api/meta")).stats.sites;
-    msg.innerHTML = `已写入「${escapeHtml(r.site.id)}」，分类 ${escapeHtml(r.site.category.name)}，清单共 ${total} 个。`;
+    const iconNote = r.icon
+      ? `<br>图标已保存（${r.icon.width}×${r.icon.height}）`
+      : `<br><span style="color:#b45309">没抓到图标，前端会显示首字母色块</span>`;
+    msg.innerHTML = `已写入「${escapeHtml(r.site.id)}」，分类 ${escapeHtml(r.site.category.name)}，清单共 ${total} 个。${iconNote}`;
     $("#step-preview").hidden = true;
     $("#new-url").value = "";
     $("#analyze-msg").textContent = "";

@@ -43,24 +43,24 @@
   },
   "coolors": {
     "file": "assets/icons/coolors.png",
-    "width": 256,
-    "height": 256,
+    "width": 32,
+    "height": 32,
     "bytes": 13214,
-    "source": "https://icon.horse/icon/coolors.co"
+    "source": "generated (site blocks automated fetching)"
   },
   "coursera": {
     "file": "assets/icons/coursera.png",
-    "width": 256,
-    "height": 256,
+    "width": 57,
+    "height": 57,
     "bytes": 25203,
-    "source": "https://icon.horse/icon/coursera.org"
+    "source": "https://d3njjcbhbojbot.cloudfront.net/web/images/favicons/apple-touch-icon-v2-57x57.png"
   },
   "devtools": {
     "file": "assets/icons/devtools.png",
-    "width": 256,
-    "height": 256,
+    "width": 24,
+    "height": 24,
     "bytes": 48004,
-    "source": "https://icon.horse/icon/developer.chrome.com"
+    "source": "https://cdn.simpleicons.org/googlechrome/555555"
   },
   "douban-movie": {
     "file": "assets/icons/douban-movie.png",
@@ -71,10 +71,10 @@
   },
   "dribbble": {
     "file": "assets/icons/dribbble.png",
-    "width": 256,
-    "height": 256,
+    "width": 24,
+    "height": 24,
     "bytes": 28548,
-    "source": "https://icon.horse/icon/dribbble.com"
+    "source": "https://cdn.simpleicons.org/dribbble/555555"
   },
   "excalidraw": {
     "file": "assets/icons/excalidraw.webp",
@@ -99,10 +99,10 @@
   },
   "foxcode": {
     "file": "assets/icons/foxcode.png",
-    "width": 256,
-    "height": 256,
+    "width": 32,
+    "height": 32,
     "bytes": 823,
-    "source": "https://icon.horse/icon/foxcoding.ai"
+    "source": "https://foxcoding.ai/_nuxt/favicon.CAp0phsj.ico"
   },
   "freecodecamp": {
     "file": "assets/icons/freecodecamp.webp",
@@ -113,24 +113,24 @@
   },
   "github": {
     "file": "assets/icons/github.png",
-    "width": 256,
-    "height": 256,
+    "width": 36,
+    "height": 36,
     "bytes": 9885,
-    "source": "https://icon.horse/icon/github.com"
+    "source": "https://github.githubassets.com/assets/pinned-octocat-093da3e6fa40.svg"
   },
   "github-pages": {
     "file": "assets/icons/github-pages.png",
-    "width": 256,
-    "height": 256,
+    "width": 32,
+    "height": 32,
     "bytes": 34543,
-    "source": "https://icon.horse/icon/pages.github.com"
+    "source": "https://pages.github.com/favicon.ico"
   },
   "google-fonts": {
     "file": "assets/icons/google-fonts.png",
-    "width": 256,
-    "height": 256,
+    "width": 24,
+    "height": 24,
     "bytes": 6579,
-    "source": "https://icon.horse/icon/fonts.google.com"
+    "source": "https://cdn.simpleicons.org/googlefonts/555555"
   },
   "iconify": {
     "file": "assets/icons/iconify.webp",
@@ -155,10 +155,10 @@
   },
   "jsonformatter": {
     "file": "assets/icons/jsonformatter.png",
-    "width": 256,
-    "height": 256,
-    "bytes": 8457,
-    "source": "https://icon.horse/icon/jsonformatter.org"
+    "width": 16,
+    "height": 16,
+    "bytes": 14391,
+    "source": "https://jsonformatter.org/img/favicon.png"
   },
   "justwatch": {
     "file": "assets/icons/justwatch.png",
@@ -169,10 +169,10 @@
   },
   "leetcode": {
     "file": "assets/icons/leetcode.png",
-    "width": 256,
-    "height": 256,
+    "width": 32,
+    "height": 32,
     "bytes": 34867,
-    "source": "https://icon.horse/icon/leetcode.cn"
+    "source": "https://leetcode.cn/favicon-32x32.png"
   },
   "letterboxd": {
     "file": "assets/icons/letterboxd.png",
@@ -211,10 +211,10 @@
   },
   "npm": {
     "file": "assets/icons/npm.png",
-    "width": 256,
-    "height": 256,
-    "bytes": 1805,
-    "source": "https://icon.horse/icon/npmjs.com"
+    "width": 24,
+    "height": 24,
+    "bytes": 3115,
+    "source": "https://cdn.simpleicons.org/npm/555555"
   },
   "obsidian": {
     "file": "assets/icons/obsidian.png",
@@ -253,10 +253,10 @@
   },
   "regexper": {
     "file": "assets/icons/regexper.png",
-    "width": 256,
-    "height": 256,
+    "width": 32,
+    "height": 32,
     "bytes": 21332,
-    "source": "https://icon.horse/icon/regexper.com"
+    "source": "https://regexper.com/favicon.ico"
   },
   "roadmap-sh": {
     "file": "assets/icons/roadmap-sh.webp",
@@ -267,10 +267,17 @@
   },
   "rust-book": {
     "file": "assets/icons/rust-book.png",
-    "width": 256,
-    "height": 256,
+    "width": 24,
+    "height": 24,
     "bytes": 2411,
-    "source": "https://icon.horse/icon/kaisery.github.io"
+    "source": "https://cdn.simpleicons.org/rust/555555"
+  },
+  "site-mxh17yet": {
+    "file": "assets/icons/site-mxh17yet.png",
+    "width": 512,
+    "height": 512,
+    "bytes": 40766,
+    "source": "https://i0.hdslb.com/bfs/static/jinkela/long/images/512.png"
   },
   "squoosh": {
     "file": "assets/icons/squoosh.webp",
@@ -281,10 +288,10 @@
   },
   "stackoverflow": {
     "file": "assets/icons/stackoverflow.png",
-    "width": 256,
-    "height": 256,
+    "width": 24,
+    "height": 24,
     "bytes": 10196,
-    "source": "https://icon.horse/icon/stackoverflow.com"
+    "source": "https://cdn.simpleicons.org/stackoverflow/555555"
   },
   "the-useless-web": {
     "file": "assets/icons/the-useless-web.png",
@@ -316,10 +323,10 @@
   },
   "vercel": {
     "file": "assets/icons/vercel.png",
-    "width": 256,
-    "height": 256,
-    "bytes": 2591,
-    "source": "https://icon.horse/icon/vercel.com"
+    "width": 57,
+    "height": 57,
+    "bytes": 265,
+    "source": "https://assets.vercel.com/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-57x57.png"
   },
   "vscode": {
     "file": "assets/icons/vscode.webp",
