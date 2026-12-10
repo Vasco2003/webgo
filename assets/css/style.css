@@ -224,13 +224,15 @@
 *::after { box-sizing: border-box; }
 
 html {
-  scroll-behavior: smooth;
+  overflow-anchor: none;
+  /* 不要加 scroll-behavior: smooth —— 滚动驱动动画会叠加成抖动 */
   -webkit-text-size-adjust: 100%;
   /* 底色放到 html 上，让 body 的 ::before / ::after 负 z-index 层能透出来 */
   background-color: var(--bg);
 }
 
 body {
+  overflow-anchor: none;
   position: relative;
   z-index: 0;
   margin: 0;
@@ -1711,64 +1713,121 @@ textarea:focus-visible {
 }
 
 /* ============================================================
-   全屏封面 + 滚动收缩（v2：无反馈环版）
+   封面收缩（v4：sticky + 固定高度，搜索栏收缩到顶部而不消失）
    ============================================================
 
-   旧实现在 sticky 元素上动画 height —— 高度一变文档高度就变，
-   浏览器补偿滚动位置 → 再次触发 scroll → 又改高度 → 死循环抖动。
+   三次踩坑总结：
+     v1 sticky + 动画 height  → 文档高度变 → 浏览器补偿滚动 → 死循环
+     v2 内容用 translateY      → 仍改变视觉锚点 → scroll anchoring 介入
+     v3 fixed 悬浮            → 不占文档流，直接盖住内容
 
-   新做法：高度永远不动。
-     · 封面固定 100vh，正常占据文档流
-     · 滚动时只给内容做 transform / opacity（不进布局）
-     · 文档高度恒定，scrollY 不会被浏览器反向修正
+   最终方案：
+     · 封面用 grid 分层：外层固定 100vh 占位（不动），内层是实际视觉
+     · 内层 sticky 贴顶，滚动时只改自身高度（不影响外层占位）
+     · 这样文档高度恒定，scrollY 线性，浏览器无从补偿
+     · h1 和搜索框全程保留，只是从大字大框缩成顶部小字小框
    ============================================================ */
 
 :root {
-  --hp: 0;      /* 收缩进度 0 → 1 */
+  --hp: 0;          /* 收缩进度 0 → 1 */
+  --cover-shrunk: 128px;  /* 收缩后保留的封面高度（放得下小标题+搜索框） */
 }
 
-/* ---------- 封面本体：高度固定，不参与动画 ---------- */
+/* ---------- 外层：固定占位，高度永不改变 ---------- */
 
 .hero.cover {
   position: relative;
-  z-index: 1;
-  min-height: 100vh;
+  z-index: 40;
+  height: 100vh;          /* 固定，绝不参与动画 */
+  min-height: 0;
+  padding: 0;
+  pointer-events: none;   /* 占位层不拦事件 */
+}
+
+/* ---------- 内层：真正可见的封面，sticky 贴顶 ---------- */
+
+.hero.cover > .hero-inner {
+  position: sticky;
+  top: 64px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 0;
-  overflow: hidden;
-  /* 只动这些不影响布局的属性 */
-  will-change: transform;
-}
-
-/* ---------- 内容随进度上移 + 缩小 + 淡出 ---------- */
-
-.hero.cover .hero-inner {
-  position: relative;
+  gap: calc(1.4rem * (1 - var(--hp)));
   width: 100%;
-  max-width: 700px;
-  transform:
-    translateY(calc(var(--hp) * -18vh))
-    scale(calc(1 - 0.18 * var(--hp)));
-  opacity: calc(1 - 1.35 * var(--hp));
-  will-change: transform, opacity;
+  height: calc(100vh + (var(--cover-shrunk) - 100vh) * var(--hp));
+  max-width: 100%;
+  padding: 0 clamp(1rem, 4vw, 1.5rem);
+  overflow: hidden;
+  background: var(--bg);
+  border-bottom: 1px solid transparent;
+  border-bottom-color: rgba(10, 10, 10, calc(0.08 * var(--hp)));
+  pointer-events: auto;
+  will-change: height;
+  /* 只在自身内部变化，外层占位不动 → 文档高度恒定 */
+  transform: translateZ(0);
 }
 
-/* 副标题 / 统计更早淡出，避免挤在一起 */
+/* 收缩时内容整体上移，贴住顶栏 */
+.hero.cover > .hero-inner {
+  justify-content: flex-start;
+  padding-top: calc(50vh - 120px - (50vh - 120px - 18px) * var(--hp));
+}
+
+/* 背景插画（挂在内层） */
+.hero.cover > .hero-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--hero-art);
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: calc(var(--hero-art-opacity, 0.9) * (1 - 2.4 * var(--hp)));
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 82%, transparent 100%);
+}
+
+/* ---------- 标题：从大字缩成小字，始终可见 ---------- */
+
+.hero.cover h1 {
+  margin: 0;
+  font-size: calc(clamp(2.1rem, 6.5vw, 3.6rem) * (1 - 0.58 * var(--hp)));
+  line-height: 1.06;
+  letter-spacing: calc(-0.045em + 0.025em * var(--hp));
+  white-space: nowrap;
+  will-change: font-size;
+}
+
+/* ---------- 副标题 / 统计：收缩后让位 ---------- */
+
 .hero.cover .subtitle,
 .hero.cover .stats {
-  opacity: calc(1 - 2.6 * var(--hp));
+  opacity: calc(1 - 4 * var(--hp));
+  max-height: calc(5rem * (1 - var(--hp)));
+  margin: 0;
+  overflow: hidden;
 }
 
-/* 背景插画随滚动淡出 */
-.hero.cover::before {
-  opacity: calc(var(--hero-art-opacity, 0.9) * (1 - 1.15 * var(--hp)));
-  transform: scale(calc(1 + 0.06 * var(--hp)));
-  will-change: opacity, transform;
+/* ---------- 搜索框：全程保留，略微缩小 ---------- */
+
+.hero.cover .search-wrap {
+  position: relative;
+  width: min(520px, 100%);
+  margin: 0;
+  transform-origin: center top;
+  transform: scale(calc(1 - 0.1 * var(--hp)));
+  will-change: transform;
+}
+.hero.cover .search-wrap #search {
+  height: calc(48px - 8px * var(--hp));
+  font-size: calc(0.95rem - 0.05rem * var(--hp));
 }
 
-/* 滚动提示：一滚就消失 */
+/* ---------- 滚动提示 ---------- */
+
 .hero-scroll-hint {
   position: absolute;
   left: 50%;
@@ -1781,7 +1840,7 @@ textarea:focus-visible {
   font-size: 0.72rem;
   letter-spacing: 0.16em;
   color: var(--text-faint);
-  opacity: calc(1 - 5 * var(--hp));
+  opacity: calc(1 - 8 * var(--hp));
   pointer-events: none;
 }
 .hero-scroll-hint .icon {
@@ -1794,27 +1853,19 @@ textarea:focus-visible {
   50% { transform: translateY(4px); opacity: 1; }
 }
 
-/* ---------- 内容区：滚动时轻微上浮，形成"涌上来"的错觉 ---------- */
+/* ---------- 内容区：从封面下方开始 ---------- */
 
-.layout-shell-wrapper,
-.hero.cover ~ .banner,
-.hero.cover ~ .container {
+body.home-page main.container,
+body.home-page .banner {
   position: relative;
-  z-index: 2;
-}
-
-/* 内容区用 transform 上移，绝不改 margin —— margin 会触发重排和滚动回弹 */
-.hero.cover + .banner,
-.hero.cover + .container {
-  transform: translateY(calc(-12vh * (1 - var(--hp))));
-  will-change: transform;
+  z-index: 10;
 }
 
 /* ---------- 顶栏镜像搜索框 ---------- */
 
 .topbar-search {
   flex: 1;
-  max-width: 340px;
+  max-width: 320px;
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -1825,29 +1876,26 @@ textarea:focus-visible {
   border-radius: var(--radius);
   opacity: 0;
   transform: translateY(-6px);
-  transition: opacity 0.22s ease, transform 0.22s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
-.topbar-search.visible {
-  opacity: 1;
-  transform: none;
-}
-.topbar-search .icon {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  color: var(--text-faint);
-}
+.topbar-search.visible { opacity: 1; transform: none; }
+.topbar-search .icon { flex: none; width: 14px; height: 14px; color: var(--text-faint); }
 .topbar-search input {
-  flex: 1;
-  min-width: 0;
-  font-family: inherit;
-  font-size: 0.84rem;
-  color: var(--text);
-  background: transparent;
-  border: none;
-  outline: none;
+  flex: 1; min-width: 0;
+  font-family: inherit; font-size: 0.84rem;
+  color: var(--text); background: transparent; border: none; outline: none;
 }
 .topbar-search input::placeholder { color: var(--text-faint); }
+
+@media (max-width: 720px) {
+  :root { --cover-shrunk: 112px; }
+  .hero.cover > .hero-inner { top: 56px; }
+  .topbar-search { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero.cover > .hero-inner { transition: none; }
+}
 
 /* ---------- 图标涌上来的入场动画 ---------- */
 
