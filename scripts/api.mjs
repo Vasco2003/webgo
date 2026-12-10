@@ -6,6 +6,7 @@
  */
 
 import { execSync } from "node:child_process";
+import { fetchIconForSite } from "./icons.mjs";
 import {
   openDb, seedFromJson, getSiteData, getSite, searchSites,
   listTags, stats, createSite, updateSite, deleteSite,
@@ -80,8 +81,30 @@ export async function handleApi(path, method, body, query) {
       return { error: "缺少 id / name / url / categoryId", status: 400 };
     }
     const created = createSite(db, s);
+
+    // 抓图标：写库 + 落盘（之前漏了这步，导致"分析显示抓到、提交后缺图标"）
+    let iconInfo = null;
+    try {
+      const got = await fetchIconForSite(s.url, s.iconCandidates || [], s.id);
+      if (got) {
+        iconInfo = {
+          file: got.file,
+          width: got.width,
+          height: got.height,
+          bytes: got.bytes,
+          source: got.source,
+        };
+        setIcon(db, s.id, iconInfo);
+        console.log("  图标已写入:", got.file);
+      } else {
+        console.log("  图标未抓到:", s.url);
+      }
+    } catch (e) {
+      console.log("  图标抓取失败:", e.message);
+    }
+
     await exportToJson(db);
-    return { ok: true, site: created };
+    return { ok: true, site: getSite(db, s.id), icon: iconInfo };
   }
 
   // /api/sites/:id

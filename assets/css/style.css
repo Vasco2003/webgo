@@ -1618,49 +1618,72 @@ textarea:focus-visible {
   height: auto;
 }
 
-/* 底部控制条 */
+/* 底部控制条：低调的圆点 + 轻量箭头，当前项用加宽的高亮条标示 */
 .banner-rail {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  padding: 0.55rem 0.75rem;
+  gap: 0.35rem;
+  padding: 0.45rem 0.75rem;
   border-top: 1px solid var(--border);
 }
 .banner-btn {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
   color: var(--text-muted);
   background: transparent;
   border: 1px solid var(--border);
   border-radius: var(--radius-full);
   cursor: pointer;
   transition: color var(--transition), border-color var(--transition),
-    background var(--transition);
+    background var(--transition), transform var(--transition);
 }
 .banner-btn:hover {
   color: var(--text-strong);
-  border-color: var(--text-faint);
+  border-color: var(--border-strong);
   background: var(--bg-inset);
 }
-.banner-btn .icon { width: 13px; height: 13px; }
-.banner-dots { display: flex; align-items: center; gap: 0.35rem; }
-.banner-dot {
-  width: 7px;
-  height: 7px;
-  padding: 0;
-  background: var(--border-strong);
-  border: none;
-  border-radius: var(--radius-full);
-  cursor: pointer;
-  transition: background var(--transition), width var(--transition);
+.banner-btn:active { transform: scale(0.94); }
+.banner-btn .icon { width: 15px; height: 15px; }
+.banner-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.05rem;
+  margin: 0 0.2rem;
 }
-.banner-dot:hover { background: var(--text-faint); }
-.banner-dot.on {
+/* 圆点按钮本身放大命中区，可见的点用伪元素绘制，保持视觉紧凑 */
+.banner-dot {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 26px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.banner-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+  transition: width 0.28s ease, background 0.2s ease;
+}
+.banner-dot:hover::before { background: var(--text-muted); }
+.banner-dot.on::before {
   width: 18px;
   background: var(--accent);
+}
+/* 键盘焦点在圆点或箭头上都要看得见（覆盖 overflow 裁剪） */
+.banner-btn:focus-visible,
+.banner-dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 @media (max-width: 720px) {
@@ -1676,6 +1699,11 @@ textarea:focus-visible {
   .banner-figure { order: -1; }
   .banner-art { max-width: 220px; }
   .banner-desc { margin-bottom: 0.85rem; }
+  /* 触屏放大命中区，好点按 */
+  .banner-rail { gap: 0.25rem; padding: 0.5rem 0.75rem; }
+  .banner-btn { width: 40px; height: 40px; }
+  .banner-btn .icon { width: 16px; height: 16px; }
+  .banner-dot { width: 24px; height: 34px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
