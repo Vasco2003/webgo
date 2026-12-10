@@ -1770,10 +1770,9 @@ textarea:focus-visible {
    统一交给 body.home-page。 */
 
 body.home-page {
-  /* 唯一滚动吸附容器。proximity 太软（几乎不吸），
-     mandatory 才是「滚一下就整屏切」的确定行为。 */
-  scroll-snap-type: y mandatory;
-  scroll-behavior: auto;
+  /* 不用原生 scroll-snap：它和 JS 的翻页动画会互相抢滚动条。
+     翻页逻辑完全由 initPageFlip() 控制。 */
+  scroll-snap-type: none;
 }
 
 /* ---------- 第一屏：封面 ---------- */
@@ -1881,13 +1880,15 @@ body.home-page {
   position: fixed;
   z-index: 45;
   left: 50%;
-  /* top / transform / width 全部由 JS 每帧写入（纯 scrollY 函数，无过渡）。
-     这里只给个兜底值；千万不要加 transition —— 任何缓动都会和滚动错位。 */
+  /* 位置由 JS 在两个状态间切换（封面居中 / 停靠顶栏下）。
+     --search-start 在 JS 里按 .hero-search-slot 实测后写入。 */
   top: 0;
-  transform: translateX(-50%) translateY(50vh);
+  transform: translateX(-50%) translateY(var(--search-start, 50vh));
   width: min(520px, calc(100vw - 2rem));
-  will-change: transform, width;
   pointer-events: auto;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+              width 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, width;
 }
 
 /* 搜索框本体 */
@@ -2002,11 +2003,9 @@ body.home-page {
    顶栏 logo 显隐
    ============================================================ */
 
-/* 封面屏有大标题，顶栏 logo 暂时让位；滚动后淡入接替 */
+/* 顶栏 logo 常驻，任何滚动位置都完整可见 */
 .topbar .brand {
-  opacity: 0.28;
-  transform: translateX(-4px);
-  transition: opacity 0.28s ease, transform 0.28s ease;
+  opacity: 1;
 }
 
 
