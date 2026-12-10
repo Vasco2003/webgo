@@ -32,6 +32,21 @@
           "popularity": 66
         },
         {
+          "id": "v-api",
+          "name": "V-API",
+          "url": "https://gpt.ge",
+          "desc": "聚合650+大模型，一个API接口统一调用",
+          "tags": [
+            "大模型API",
+            "开发工具",
+            "按量计费",
+            "接口聚合"
+          ],
+          "why": "只需替换 base_url 和 API Key 即可切换 GPT、Claude、Gemini 等 650+ 模型，按量计费、明细透明，适合低成本做多模型对比与快速接入的开发者。",
+          "addedAt": "2026-12-10",
+          "popularity": 68
+        },
+        {
           "id": "stackoverflow",
           "name": "Stack Overflow",
           "url": "https://stackoverflow.com",
