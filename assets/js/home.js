@@ -223,61 +223,84 @@ function initRecentTracking(data) {
 function initCoverScroll() {
   const hero = document.getElementById("hero");
   const screen2 = document.getElementById("screen-2");
+  const search = document.getElementById("floating-search");
+  const brand = document.querySelector(".topbar .brand");
   if (!hero) return;
 
-  const root = document.documentElement;
+  /* ============================================================
+     为什么这么写
+     ------------------------------------------------------------
+     之前的做法：每帧算一个 0→1 的进度 --hp，再让 CSS 用 --hp 插值。
+     问题：--hp 的分母是「hero 高度」，但搜索栏实际要走的距离
+     比 hero 高度短得多，导致搜索栏只按滚动速度的 44% 移动 ——
+     这就是「跟不上下滑」的数学原因。
 
-  // 两屏间距 = 封面高度，用来算进度
-  const getRange = () => {
-    const r = hero.getBoundingClientRect();
-    return Math.max(1, r.height);
+     现在：搜索栏的 top 直接 = 一个关于 scrollY 的一次函数。
+     斜率严格 -1，滚多少它就上移多少，1:1 同步。
+     ============================================================ */
+
+  const TOPBAR = 64;        // 顶栏高度
+  const GAP = 12;           // 收缩后距顶栏
+  const H_START = 52;       // 初始搜索框高度
+  const H_END = 46;         // 收缩后高度
+  const W_START = 520;
+  const W_END = 440;
+
+  // 初始位置：视口中线；终点：顶栏下方
+  const startTop = () => window.innerHeight / 2 - H_START / 2;
+  const endTop = TOPBAR + GAP;  // 64 + 12 = 76
+
+  // 搜索栏要走的总距离 = 这段距离内页面要滚动的距离
+  // 关键：travel 就是它自己的位移量，所以斜率 = -1
+  const travel = () => Math.max(1, startTop() - endTop);
+
+  // 覆盖搜索栏所需的顶部留白（含间距）
+  const reserve = () => endTop + H_END + 16;
+
+  let lastY = -1;
+
+  const apply = () => {
+    const y = window.scrollY || window.pageYOffset;
+    if (y === lastY) return;
+    lastY = y;
+
+    // 两个进度，各司其职：
+    //   t      = 搜索栏位移进度（分母 = 它自己的位移量，所以 1:1 同步）
+    //   coverP = 封面淡出进度（分母 = 整屏高，让封面随整个滚动过程渐隐）
+    const t = Math.min(1, Math.max(0, y / travel()));
+    const coverP = Math.min(1, Math.max(0, y / Math.max(1, hero.offsetHeight)));
+
+    if (search) {
+      // 一次函数：top = start + (end - start) * t，斜率天然 -1
+      const top = startTop() + (endTop - startTop()) * t;
+      const w = W_START + (W_END - W_START) * t;
+      // CSS 的 top 基准是 50vh（盒子顶）。位移量 = 目标top - 基准，再补上居中偏移。
+      const base = window.innerHeight / 2;
+      search.style.transform = `translateX(-50%) translateY(${top - base}px)`;
+      search.style.width = w + "px";
+    }
+
+    // --hp 驱动封面淡出 / 滚动提示消失，用 coverP
+    // --sq 驱动搜索栏，独立（目前 CSS 里搜索栏尺寸已固定，预留）
+    document.documentElement.style.setProperty("--hp", String(Math.round(coverP * 300) / 300));
+
+    if (brand) brand.style.opacity = t > 0.5 ? "1" : "0.28";
+
+    // 第二屏顶部留白随搜索栏位置实时对齐（避免遮挡）
+    if (screen2) screen2.style.paddingTop = reserve() + "px";
   };
 
   let ticking = false;
-  let lastP = -1;
-
-  const apply = () => {
-    ticking = false;
-    const range = getRange();
-    const y = window.scrollY || window.pageYOffset;
-
-    // 进度：0 = 停在封面，1 = 停在第二屏
-    const p = Math.min(1, Math.max(0, y / range));
-    const rounded = Math.round(p * 300) / 300;
-    if (rounded === lastP) return;
-    lastP = rounded;
-
-    root.style.setProperty("--hp", String(rounded));
-
-    // 顶栏 logo：收缩过半后完全显示（直接设内联，避免优先级问题）
-    const brand = document.querySelector(".topbar .brand");
-    if (brand) {
-      const on = rounded > 0.5;
-      brand.style.opacity = on ? "1" : "0.28";
-      brand.style.transform = on ? "none" : "translateX(-4px)";
-    }
-
-    // 第二屏的卡片随进度微微上浮，和封面衔接
-    if (screen2) {
-      screen2.style.transform = `translateY(${(1 - rounded) * 18}px)`;
-      screen2.style.opacity = String(0.55 + 0.45 * rounded);
-    }
-  };
-
   const onScroll = () => {
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(apply);
+    requestAnimationFrame(() => { ticking = false; apply(); });
   };
 
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll, { passive: true });
+  window.addEventListener("resize", () => { lastY = -1; apply(); }, { passive: true });
   apply();
 
-  // 键盘：空格 / PageDown 直接切屏（scroll-snap 会处理，这里只保证进度同步）
-  // 方向键上下也交给原生
-
-  // 卡片首次进入视口时浮现
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
