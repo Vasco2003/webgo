@@ -220,109 +220,228 @@ function initRecentTracking(data) {
    由 GPU 合成，滚动条怎么甩都跟得上。
    ============================================================ */
 
+/* ============================================================
+   封面 ↔ 内容 整屏翻页
+   ------------------------------------------------------------
+   交互模型：不是「滚动跟手」，是「翻页」。
+
+   滚轮 / 触控 / 方向键 一次操作 = 触发一次翻页，
+   用 620ms 缓动动画直接把视图送到目标屏，中间不停留。
+   动画期间锁住输入，避免连击导致中途卡在过渡态。
+
+   两屏：
+     page 0 = 封面（固定铺满，见 CSS .hero.cover）
+     page 1 = 内容屏（从封面下方开始）
+   ============================================================ */
+
 function initCoverScroll() {
   const hero = document.getElementById("hero");
   const screen2 = document.getElementById("screen-2");
   const search = document.getElementById("floating-search");
   const brand = document.querySelector(".topbar .brand");
   const shroud = document.getElementById("search-shroud");
-  if (!hero) return;
+  const root = document.documentElement;
+  if (!hero || !screen2) return;
 
-  /* ============================================================
-     为什么这么写
-     ------------------------------------------------------------
-     之前的做法：每帧算一个 0→1 的进度 --hp，再让 CSS 用 --hp 插值。
-     问题：--hp 的分母是「hero 高度」，但搜索栏实际要走的距离
-     比 hero 高度短得多，导致搜索栏只按滚动速度的 44% 移动 ——
-     这就是「跟不上下滑」的数学原因。
+  if (brand) brand.style.opacity = "1";
 
-     现在：搜索栏的 top 直接 = 一个关于 scrollY 的一次函数。
-     斜率严格 -1，滚多少它就上移多少，1:1 同步。
-     ============================================================ */
+  /* ---------------- 翻页 ---------------- */
 
-  const TOPBAR = 64;        // 顶栏高度
-  const GAP = 12;           // 收缩后距顶栏
-  const H_START = 52;       // 初始搜索框高度
-  const H_END = 46;         // 收缩后高度
-  const W_START = 520;
-  const W_END = 440;
+  let page = 0;          // 0 = 封面，1 = 内容
+  let animating = false;
 
-  // 初始位置：对准封面里 .hero-search-slot 这个占位槽的中心
-  // （之前写成「视口中线」，但标题是内容居中排的，槽位并不在正中，
-  //   结果搜索栏一开始就压在 h1 上）
-  /* 槽位的文档流位置。
-     不能用 getBoundingClientRect() + scrollY —— 因为 .hero-copy 上有
-     transform: translateY(--hp * -28vh)，封面淡出时它会跟着上移，
-     测出来的起点每帧都在漂，斜率就不是 -1 了（实测会变成 1.3 倍）。
-     改用 offsetTop 链：那是布局位置，完全不受 transform 影响。 */
+  const pageY = (i) => (i === 0 ? 0 : hero.offsetHeight);
+
+  const easeInOutCubic = (t) =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  const DURATION = 620;
+
+  const goTo = (target) => {
+    if (animating) return;
+    if (target === page) return;
+    animating = true;
+    page = target;
+
+    const from = window.scrollY;
+    const to = pageY(target);
+    const dist = to - from;
+    if (Math.abs(dist) < 1) {
+      animating = false;
+      syncChrome(target);
+      return;
+    }
+
+    const t0 = performance.now();
+
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / DURATION);
+      // 用 scrollTo 直接落位：不做任何 CSS 过渡，避免和滚动抢帧
+      window.scrollTo(0, from + dist * easeInOutCubic(p));
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        window.scrollTo(0, to);
+        animating = false;
+        syncChrome(target);
+      }
+    };
+    requestAnimationFrame(step);
+  };
+
+  /* 翻页落定后同步界面：搜索栏位置 / 衬条 / 封面淡出 */
+  const syncChrome = (target) => {
+    const onContent = target === 1;
+    root.style.setProperty("--hp", onContent ? "1" : "0");
+    if (search) {
+      const startPx = root.style.getPropertyValue("--search-start").trim() || "50vh";
+      search.style.transform = onContent
+        ? "translateX(-50%) translateY(76px)"
+        : `translateX(-50%) translateY(${startPx})`;
+      search.style.width = onContent ? "440px" : "min(520px, calc(100vw - 2rem))";
+    }
+    if (shroud) shroud.classList.toggle("on", onContent);
+    if (screen2) screen2.style.paddingTop = onContent ? "140px" : "";
+  };
+
+  /* 用户手动滚动（拖滚动条 / 键盘 / 惯性）后，把状态对齐到实际位置 */
+  let idleTimer = 0;
+  const realign = () => {
+    if (animating) return;
+    const h = hero.offsetHeight;
+    const y = window.scrollY;
+    // 过半就认为应该归到第二屏
+    const want = y > h / 2 ? 1 : 0;
+    if (want !== page) {
+      page = want;
+      syncChrome(page);
+    }
+  };
+
+  /* ---------------- 输入拦截 ---------------- */
+
+  /* 滚轮累积量。
+     鼠标一格通常是 100 左右，触控板一次只有 1~4px 且连续触发很多次。
+     所以不能只看单次 deltaY 就做阈值判断 —— 那样触控板永远触发不了。
+     这里做累积：同一方向的位移攒够 24px 就翻页，反向立刻清零。 */
+  const WHEEL_TRIGGER = 24;
+  let wheelAcc = 0;
+  let wheelResetTimer = 0;
+
+  const onWheel = (e) => {
+    if (animating) {
+      // 动画中吃掉所有滚轮，防止连击把目标搞乱
+      e.preventDefault();
+      return;
+    }
+
+    /* 用真实滚动位置判断，不要用 page 变量。
+       page 只是个状态标记，用户拖滚动条时它可能和实际位置不同步。
+       位置判断才永远准确：
+         y < 屏高一半        → 还在封面
+         y ≈ 屏高            → 内容屏顶部
+         y > 屏高            → 内容屏内部 */
+    const y = window.scrollY;
+    const H = hero.offsetHeight;
+
+    const inCover = y < H * 0.5;              // 封面（含过渡区上半）
+    const atContentTop = y <= H + 2;          // 内容屏顶部或以上
+    const canFlipDown = inCover;
+    const canFlipUp = !inCover && atContentTop;
+
+    if (!canFlipDown && !canFlipUp) {
+      wheelAcc = 0;
+      return;   // 不拦截，交给浏览器正常滚动
+    }
+
+    // 方向反转就重置累积
+    if ((e.deltaY > 0 && wheelAcc < 0) || (e.deltaY < 0 && wheelAcc > 0)) wheelAcc = 0;
+    wheelAcc += e.deltaY;
+
+    clearTimeout(wheelResetTimer);
+    wheelResetTimer = setTimeout(() => { wheelAcc = 0; }, 140);
+
+    /* 先判断「这个方向到底会不会翻页」，再决定要不要拦。
+       之前的顺序反了：先 preventDefault 再判断方向，
+       导致内容屏顶部向下滚（本该正常浏览）也被吃掉，页面卡死。 */
+    const willFlipDown = e.deltaY > 0 && canFlipDown;
+    const willFlipUp = e.deltaY < 0 && canFlipUp;
+
+    if (!willFlipDown && !willFlipUp) {
+      wheelAcc = 0;
+      return;             // 放行，正常滚动
+    }
+
+    if (Math.abs(wheelAcc) >= WHEEL_TRIGGER) {
+      e.preventDefault();
+      wheelAcc = 0;
+      goTo(willFlipDown ? 1 : 0);
+      return;
+    }
+
+    // 还没攒够：压住原生滚动，避免「先滚一点再翻」的中间态
+    e.preventDefault();
+  };
+
+  const KEYS_DOWN = ["ArrowDown", "PageDown", " "];
+  const KEYS_UP = ["ArrowUp", "PageUp"];
+
+  const onKey = (e) => {
+    // 输入框里不劫持
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea") return;
+
+    if (KEYS_DOWN.includes(e.key)) {
+      if (page === 0) { e.preventDefault(); goTo(1); }
+    } else if (KEYS_UP.includes(e.key)) {
+      if (page === 1 && window.scrollY <= hero.offsetHeight + 2) {
+        e.preventDefault(); goTo(0);
+      }
+    }
+  };
+
+  /* 触摸：轻扫即翻屏 */
+  let touchStartY = 0;
+  const onTouchStart = (e) => { touchStartY = e.touches[0].clientY; };
+  const onTouchEnd = (e) => {
+    if (animating) return;
+    const dy = touchStartY - e.changedTouches[0].clientY;
+    if (Math.abs(dy) < 30) return;
+    if (dy > 0 && page === 0) goTo(1);
+    else if (dy < 0 && page === 1 && window.scrollY <= hero.offsetHeight + 2) goTo(0);
+  };
+
+  window.addEventListener("wheel", onWheel, { passive: false });
+  window.addEventListener("keydown", onKey);
+  window.addEventListener("touchstart", onTouchStart, { passive: true });
+  window.addEventListener("touchend", onTouchEnd, { passive: true });
+
+  window.addEventListener("scroll", () => {
+    if (animating) return;
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(realign, 90);
+  }, { passive: true });
+
+  /* 初始：算好搜索栏在封面里的静止位置（对准占位槽） */
   const slot = document.querySelector(".hero-search-slot");
   const layoutTop = (el) => {
     let y = 0, node = el;
-    while (node) {
-      y += node.offsetTop || 0;
-      node = node.offsetParent;
-    }
+    while (node) { y += node.offsetTop || 0; node = node.offsetParent; }
     return y;
   };
-  const startTop = () => {
-    if (!slot) return window.innerHeight / 2 - H_START / 2;
-    const sh = parseInt(getComputedStyle(slot).height, 10) || H_START;
-    return layoutTop(slot) + sh / 2 - H_START / 2;
+  const setStartVar = () => {
+    if (!slot) return;
+    const sh = parseInt(getComputedStyle(slot).height, 10) || 52;
+    const h = parseInt(getComputedStyle(search).height, 10) || 52;
+    const top = layoutTop(slot) + sh / 2 - h / 2;
+    root.style.setProperty("--search-start", top + "px");
   };
-  const endTop = TOPBAR + GAP;  // 64 + 12 = 76
+  setStartVar();
+  window.addEventListener("resize", () => { setStartVar(); syncChrome(page); }, { passive: true });
 
-  // 搜索栏要走的总距离 = 这段距离内页面要滚动的距离
-  // 关键：travel 就是它自己的位移量，所以斜率 = -1
-  const travel = () => Math.max(1, startTop() - endTop);
+  syncChrome(0);
 
-  // 覆盖搜索栏所需的顶部留白（含间距）
-  const reserve = () => endTop + H_END + 16;
-
-  let lastY = -1;
-
-  const apply = () => {
-    const y = window.scrollY || window.pageYOffset;
-    if (y === lastY) return;
-    lastY = y;
-
-    // 两个进度，各司其职：
-    //   t      = 搜索栏位移进度（分母 = 它自己的位移量，所以 1:1 同步）
-    //   coverP = 封面淡出进度（分母 = 整屏高，让封面随整个滚动过程渐隐）
-    const t = Math.min(1, Math.max(0, y / travel()));
-    const coverP = Math.min(1, Math.max(0, y / Math.max(1, hero.offsetHeight)));
-
-    if (search) {
-      // 一次函数：top = start + (end - start) * t，斜率天然 -1
-      const top = startTop() + (endTop - startTop()) * t;
-      const w = W_START + (W_END - W_START) * t;
-      // CSS 基准是 top:0，所以 translateY 直接等于目标 top
-      search.style.transform = `translateX(-50%) translateY(${top}px)`;
-      search.style.width = w + "px";
-    }
-
-    // --hp 驱动封面淡出 / 滚动提示消失，用 coverP
-    // --sq 驱动搜索栏，独立（目前 CSS 里搜索栏尺寸已固定，预留）
-    document.documentElement.style.setProperty("--hp", String(Math.round(coverP * 300) / 300));
-
-    if (brand) brand.style.opacity = t > 0.5 ? "1" : "0.28";
-
-    // 搜索栏停靠后铺满宽衬条，避免长页面内容从浮框四周穿过
-    if (shroud) shroud.classList.toggle("on", t >= 0.999);
-
-    // 第二屏顶部留白随搜索栏位置实时对齐（避免遮挡）
-    if (screen2) screen2.style.paddingTop = reserve() + "px";
-  };
-
-  let ticking = false;
-  const onScroll = () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => { ticking = false; apply(); });
-  };
-
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", () => { lastY = -1; apply(); }, { passive: true });
-  apply();
+  /* ---------------- 卡片浮现 ---------------- */
 
   const io = new IntersectionObserver(
     (entries) => {
