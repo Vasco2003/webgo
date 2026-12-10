@@ -5,6 +5,7 @@
 export const DATA_URL = "data/sites.json";
 export const COLLECTIONS_URL = "data/collections.json";
 export const ICON_MANIFEST_URL = "data/icons.json";
+export const BANNERS_URL = "data/banners.json";
 
 /* ---------- 数据 ---------- */
 
@@ -22,6 +23,17 @@ export async function loadIcons() {
     return await res.json();
   } catch {
     return {};
+  }
+}
+
+/** 首页轮播内容；拿不到就返回空 */
+export async function loadBanners() {
+  try {
+    const res = await fetch(BANNERS_URL, { cache: "no-cache" });
+    if (!res.ok) return { items: [] };
+    return await res.json();
+  } catch {
+    return { items: [] };
   }
 }
 

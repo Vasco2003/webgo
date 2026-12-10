@@ -1,0 +1,49 @@
+{
+  "items": [
+    {
+      "id": "start-here",
+      "art": "compass",
+      "accent": "#0070f3",
+      "kicker": "第一次来",
+      "title": "{cats} 个分类，{sites} 个资源",
+      "desc": "开发、设计、影视、生活实用和各种有意思的站，按分类整理好，搜一下就能找到。",
+      "cta": { "label": "按分类浏览", "href": "#browse" }
+    },
+    {
+      "id": "frontend-starter",
+      "art": "blocks",
+      "accent": "#7928ca",
+      "kicker": "专题 · 7 个资源",
+      "title": "前端入门七件套",
+      "desc": "刚接触前端时，这七个地方能覆盖你 80% 的「不知道去哪查」。",
+      "cta": { "label": "打开专题", "href": "collections.html?id=frontend-starter" }
+    },
+    {
+      "id": "weekend-watch",
+      "art": "waves",
+      "accent": "#e11d48",
+      "kicker": "专题 · 5 个资源",
+      "title": "周末看片清单",
+      "desc": "先看评价，再确认哪里能放 —— 从查分到找片源的一条龙路线。",
+      "cta": { "label": "打开专题", "href": "collections.html?id=weekend-watch" }
+    },
+    {
+      "id": "kill-time",
+      "art": "orbit",
+      "accent": "#f59e0b",
+      "kicker": "专题 · 5 个资源",
+      "title": "摸鱼十分钟",
+      "desc": "不想动脑的时候，这几个站随便点开一个都能逛很久。",
+      "cta": { "label": "打开专题", "href": "collections.html?id=kill-time" }
+    },
+    {
+      "id": "changelog",
+      "art": "grid",
+      "accent": "#10b981",
+      "kicker": "站内动态",
+      "title": "最近收录了什么",
+      "desc": "按周和日分组的更新记录，能看出每个资源是什么时候加进来的。",
+      "cta": { "label": "看更新记录", "href": "changelog.html" }
+    }
+  ]
+}

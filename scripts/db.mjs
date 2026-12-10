@@ -145,9 +145,16 @@ export function openDb(path = DB_PATH) {
    从 sites.json 导入（首次建库 / 重置）
    ============================================================ */
 
+/**
+ * 从 sites.json 导入/补齐数据。
+ *
+ *  · 数据库为空 → 全量导入
+ *  · 数据库已有数据 → 增量补齐（json 有但库里没有的分类和站点）
+ *    这样手动改了 json 再启动服务，数据不会丢。
+ */
 export async function seedFromJson(db) {
   const exists = db.prepare("SELECT COUNT(*) AS n FROM sites").get().n;
-  if (exists > 0) return { seeded: false, count: exists };
+  const isFirstRun = exists === 0;
 
   const data = JSON.parse(await readFile(SITES_JSON, "utf8"));
   const icons = existsSync(join(ROOT, "data/icons.json"))
@@ -155,10 +162,10 @@ export async function seedFromJson(db) {
     : {};
 
   const insertCat = db.prepare(
-    "INSERT OR REPLACE INTO categories (id,name,icon,description,sort) VALUES (?,?,?,?,?)"
+    "INSERT OR IGNORE INTO categories (id,name,icon,description,sort) VALUES (?,?,?,?,?)"
   );
   const insertSite = db.prepare(
-    `INSERT OR REPLACE INTO sites
+    `INSERT OR IGNORE INTO sites
      (id,name,url,description,why,popularity,added_at,category_id) VALUES (?,?,?,?,?,?,?,?)`
   );
   const insertTag = db.prepare("INSERT OR IGNORE INTO tags (name) VALUES (?)");
@@ -167,7 +174,7 @@ export async function seedFromJson(db) {
     "INSERT OR IGNORE INTO site_tags (site_id,tag_id) VALUES (?,?)"
   );
   const insertIcon = db.prepare(
-    "INSERT OR REPLACE INTO icons (site_id,file,width,height,bytes,source,fetched_at) VALUES (?,?,?,?,?,?,?)"
+    "INSERT OR IGNORE INTO icons (site_id,file,width,height,bytes,source,fetched_at) VALUES (?,?,?,?,?,?,?)"
   );
 
   let siteCount = 0;
@@ -222,7 +229,8 @@ export async function seedFromJson(db) {
     throw e;
   }
 
-  return { seeded: true, count: siteCount };
+  const total = db.prepare("SELECT COUNT(*) AS n FROM sites").get().n;
+  return { seeded: isFirstRun, imported: siteCount, count: total };
 }
 
 /* ============================================================
