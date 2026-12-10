@@ -1765,19 +1765,15 @@ textarea:focus-visible {
 
 /* ---------- 滚动容器：整页吸附 ---------- */
 
-html {
-  /* proximity 而不是 mandatory：
-     mandatory 是"滚一点就整屏跳"，太硬太快；
-     proximity 只在接近屏边界时轻轻吸附，中间可以自由停留，
-     手感更柔和，也更可控。 */
-  scroll-snap-type: y proximity;
-  scroll-padding-top: var(--topbar-h);
-  /* 吸附动画的缓动由浏览器控制，这里不做 scroll-behavior: smooth
-     （会和 scroll-snap 冲突，导致抖动） */
-}
+/* 注意：scroll-snap-type 只能挂在一个滚动容器上。
+   html 和 body 同时挂会互相打架，滚动被锁死（实测 scrollY 恒为 0）。
+   统一交给 body.home-page。 */
 
 body.home-page {
-  scroll-snap-type: y proximity;
+  /* 唯一滚动吸附容器。proximity 太软（几乎不吸），
+     mandatory 才是「滚一下就整屏切」的确定行为。 */
+  scroll-snap-type: y mandatory;
+  scroll-behavior: auto;
 }
 
 /* ---------- 第一屏：封面 ---------- */
@@ -1885,17 +1881,13 @@ body.home-page {
   position: fixed;
   z-index: 45;
   left: 50%;
-  /* 从第一屏正中滑到顶栏下方：用 --hp 在两个绝对位置间插值 */
-  --pos-start: 50vh;
-  --pos-end: calc(var(--topbar-h) + 14px);
-  top: calc(var(--pos-start) + (var(--pos-end) - var(--pos-start)) * var(--hp));
+  /* top / width 全部由 JS 每帧写入（纯 scrollY 函数，无过渡）。
+     千万不要在这里加 transition —— 有任何缓动都会和滚动错位。 */
+  top: 50vh;
   transform: translateX(-50%);
-  --w-start: min(520px, calc(100vw - 2rem));
-  --w-end: min(440px, calc(100vw - 2rem));
-  width: calc(var(--w-start) + (var(--w-end) - var(--w-start)) * var(--hp));
+  width: min(520px, calc(100vw - 2rem));
   will-change: top, width;
   pointer-events: auto;
-  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 /* 搜索框本体 */
@@ -1926,7 +1918,7 @@ body.home-page {
 .floating-search .search-wrap > .icon {
   position: absolute;
   top: 50%;
-  left: calc(0.95rem - 0.1rem * var(--hp));
+  left: 0.95rem;
   transform: translateY(-50%);
   width: 15px;
   height: 15px;
