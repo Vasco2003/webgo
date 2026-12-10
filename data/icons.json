@@ -98,10 +98,10 @@
     "source": "https://icon.horse/icon/flightradar24.com"
   },
   "foxcode": {
-    "file": "assets/icons/foxcode.png",
+    "file": "assets/icons/foxcode.ico",
     "width": 32,
     "height": 32,
-    "bytes": 823,
+    "bytes": 4286,
     "source": "https://foxcoding.ai/_nuxt/favicon.CAp0phsj.ico"
   },
   "freecodecamp": {
