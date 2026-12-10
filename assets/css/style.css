@@ -1800,7 +1800,8 @@ body.home-page {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 1.1rem;
+  gap: 1.35rem;
+  width: min(660px, 100%);
   padding: 0 clamp(1rem, 4vw, 1.5rem);
   transform: translateY(calc(var(--hp) * -28vh)) scale(calc(1 - 0.14 * var(--hp)));
   opacity: calc(1 - 1.5 * var(--hp));
@@ -1962,20 +1963,23 @@ body.home-page {
 
 .topbar-search #search {
   width: 100%;
-  height: 36px;
-  padding: 0 2.2rem 0 2.1rem;
+  height: 38px;
+  padding: 0 2.3rem 0 2.3rem;
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.87rem;
   color: var(--text);
-  background: var(--bg-inset);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
   outline: none;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  box-shadow: var(--surface-shadow-1);
+  transition: border-color var(--transition), box-shadow var(--transition),
+    background var(--transition);
 }
 .topbar-search #search::placeholder { color: var(--text-faint); }
+.topbar-search #search:hover { border-color: var(--card-border-hover); }
 .topbar-search #search:focus {
-  background: var(--surface-1);
+  background: var(--card-bg-hover);
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
@@ -1983,7 +1987,7 @@ body.home-page {
 .topbar-search .search-wrap > .icon {
   position: absolute;
   top: 50%;
-  left: 0.75rem;
+  left: 0.8rem;
   transform: translateY(-50%);
   width: 14px;
   height: 14px;
@@ -2023,63 +2027,58 @@ body.home-page {
    切换只在翻页落定时发生，所以过程中搜索框是静止的。
    ============================================================ */
 
-/* 封面搜索框：位于 WEbGO 标题下方 */
+/* 封面搜索框：位于 WEbGO 标题下方
+   完全沿用站内 #search 的设计语言（--radius / --surface-shadow-1 /
+   --border-strong / 聚焦蓝边），只把尺寸放大一档，保证是"同一个东西"。 */
 .hero-search {
-  width: min(480px, 100%);
-  margin: 0.5rem auto 0.55rem;
+  width: 100%;
+  margin: 0.2rem auto 0;
   transition: opacity 0.28s ease, transform 0.28s ease;
 }
 
+/* 覆盖 .search-wrap 的 460px 上限，靠父容器控制宽度 */
 .hero-search .search-wrap {
-  position: relative;
-  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
 .hero-search #search-cover-input {
   width: 100%;
-  height: 48px;
-  padding: 0 3rem 0 2.6rem;
+  height: 56px;
+  padding: 0 3.2rem 0 3rem;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: var(--text);
   background: var(--surface-1);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius);
   outline: none;
-  box-shadow: 0 6px 24px rgba(10, 10, 20, 0.07);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: var(--surface-shadow-1);
+  transition: border-color var(--transition), box-shadow var(--transition),
+    background var(--transition);
+  -webkit-appearance: none;
+  appearance: none;
 }
+.hero-search #search-cover-input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .hero-search #search-cover-input::placeholder { color: var(--text-faint); }
+.hero-search #search-cover-input:hover { border-color: var(--card-border-hover); }
 .hero-search #search-cover-input:focus {
+  background: var(--card-bg-hover);
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-soft), 0 6px 24px rgba(10, 10, 20, 0.07);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .hero-search .search-wrap > .icon {
-  position: absolute;
-  top: 50%;
-  left: 1rem;
-  transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
+  left: 1.1rem;
+  width: 18px;
+  height: 18px;
   color: var(--text-faint);
-  pointer-events: none;
 }
+.hero-search .search-wrap:focus-within > .icon { color: var(--accent); }
 
 .hero-search .search-hint {
-  position: absolute;
-  top: 50%;
-  right: 1rem;
-  transform: translateY(-50%);
-  padding: 0.06rem 0.38rem;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  line-height: 1.6;
-  color: var(--text-faint);
-  background: var(--bg-inset);
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  pointer-events: none;
+  right: 1.1rem;
+  font-size: 0.72rem;
 }
 
 /* ---------- 两态切换 ---------- */
