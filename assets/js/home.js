@@ -249,6 +249,14 @@ function initCoverScroll() {
 
     root.style.setProperty("--hp", String(rounded));
 
+    // 顶栏 logo：收缩过半后完全显示（直接设内联，避免优先级问题）
+    const brand = document.querySelector(".topbar .brand");
+    if (brand) {
+      const on = rounded > 0.5;
+      brand.style.opacity = on ? "1" : "0.28";
+      brand.style.transform = on ? "none" : "translateX(-4px)";
+    }
+
     // 第二屏的卡片随进度微微上浮，和封面衔接
     if (screen2) {
       screen2.style.transform = `translateY(${(1 - rounded) * 18}px)`;
