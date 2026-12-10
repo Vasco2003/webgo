@@ -72,7 +72,7 @@ export function collectionsOf(collections, site) {
 
 /** 排序方式 */
 export const SORTS = {
-  popular: { label: "按热度", fn: (a, b) => (b.popularity || 0) - (a.popularity || 0) },
+  popular: { label: "按推荐度", fn: (a, b) => (b.popularity || 0) - (a.popularity || 0) },
   newest: { label: "按收录时间", fn: (a, b) => String(b.addedAt || "").localeCompare(String(a.addedAt || "")) },
   name: { label: "按名称", fn: (a, b) => a.name.localeCompare(b.name, "zh-Hans-CN") },
 };
@@ -129,6 +129,41 @@ export function highlight(text, query) {
   if (!query) return safe;
   const q = escapeHtml(query).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return safe.replace(new RegExp(q, "gi"), (m) => `<mark>${m}</mark>`);
+}
+
+/* ---------- 推荐度 → 星级 ---------- */
+
+const STARS_MAX = 5;
+
+/**
+ * popularity（0-100）换算成 1-5 颗星。
+ * 分档固定，方便解释；录入仍填 0-100，星级不写回数据。
+ *   90+ 五星 · 75-89 四星 · 60-74 三星 · 45-59 二星 · 45 以下一星
+ */
+const STAR_BANDS = [90, 75, 60, 45];
+
+export function starCount(popularity) {
+  const score = Number(popularity);
+  if (!Number.isFinite(score)) return 0;
+  const index = STAR_BANDS.findIndex((floor) => score >= floor);
+  return index === -1 ? 1 : STARS_MAX - index;
+}
+
+/**
+ * 星级组件：亮星 + 空星，空出的那颗用描边表示。
+ * @param {number} popularity 0-100 的推荐度
+ * @param {{ label?: boolean, cls?: string }} opts label 为 true 时附带“4/5”文字
+ */
+export function stars(popularity, { label = false, cls = "" } = {}) {
+  const filled = starCount(popularity);
+  if (!filled) return "";
+  const cells = Array.from({ length: STARS_MAX }, (_, i) =>
+    `<span class="star${i < filled ? " on" : ""}">${icon("star")}</span>`
+  ).join("");
+  const text = label ? `<span class="stars-n">${filled}/${STARS_MAX}</span>` : "";
+  const title = `推荐度 ${escapeHtml(String(popularity ?? ""))}/100，${filled} 星`;
+  return `<span class="stars${cls ? " " + cls : ""}" title="${title}"
+               role="img" aria-label="${title}">${cells}${text}</span>`;
 }
 
 /* ---------- 标签 ---------- */
@@ -481,6 +516,38 @@ export function initChrome() {
   initScrollEffects();
   initShortcuts();
   initPrefetch();
+  initAdminEntry();
+}
+
+/* ---------- 管理台入口（仅本地） ----------
+ * 管理台依赖 scripts/serve.mjs 抓取页面和调 AI，是本地服务，
+ * 线上站（GitHub Pages）里没有 admin.html，所以入口只在本地服务下出现，
+ * 免得线上访客点进一个 404。
+ */
+export function initAdminEntry() {
+  const { protocol, hostname } = location;
+  const isLocal =
+    protocol.startsWith("http") &&
+    (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]");
+  if (!isLocal) return;
+  if (document.querySelector("[data-admin-entry]")) return;
+
+  const nav = document.querySelector(".topnav");
+  if (!nav) return;
+
+  const link = document.createElement("a");
+  link.href = "admin.html";
+  link.dataset.adminEntry = "";
+  link.title = "管理台（仅本地可用）";
+  link.innerHTML = `${icon("wrench")}管理台`;
+
+  // 放在主题切换按钮前，保持最右侧是主题按钮
+  const toggle = nav.querySelector("[data-theme-toggle]");
+  if (toggle) nav.insertBefore(link, toggle);
+  else nav.appendChild(link);
+
+  // 已在管理台时标记为当前页
+  if (/(^|\/)admin\.html$/.test(location.pathname)) link.classList.add("active");
 }
 
 export function markYear() {

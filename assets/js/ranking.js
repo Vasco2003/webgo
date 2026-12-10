@@ -1,9 +1,10 @@
 /* WEbGO — 排行榜：ranking.html，按 popularity 排序
- * 说明：这是「收录时的人工热度」，不是真实点击量（纯静态没有后端统计）。
+ * 说明：popularity 是「收录时人工评定的推荐度」，不是真实点击量（纯静态没有后端统计）。
+ * 展示时换算成 1-5 星，录入仍然填 0-100。
  */
 import {
   loadData, loadIcons, setIconMap, initChrome, escapeHtml,
-  icon, iconFile, keyOf, allSites,
+  icon, iconFile, keyOf, allSites, stars, starCount,
 } from "./core.js";
 
 const $ = (s) => document.querySelector(s);
@@ -39,7 +40,7 @@ function render(data) {
           </span>
         </a>
         <span class="rank-cat">${icon(s.category.icon || "layers")}${escapeHtml(s.category.name)}</span>
-        <span class="rank-score">${s.popularity}</span>
+        <span class="rank-score">${stars(s.popularity, { label: true })}</span>
         ${bar(s.popularity, max)}
       </div>`
     )
@@ -64,7 +65,7 @@ function render(data) {
                 <a href="site.html?id=${encodeURIComponent(keyOf(s))}">
                   <span class="rank-list-no">${i + 1}</span>
                   <span class="rank-list-name">${escapeHtml(s.name)}</span>
-                  <span class="rank-list-score">${s.popularity}</span>
+                  <span class="rank-list-score">${stars(s.popularity)}</span>
                 </a>
               </li>`
               )
@@ -74,7 +75,8 @@ function render(data) {
     })
     .join("");
 
-  $("#stat").textContent = `${sites.length} 个资源参与排序`;
+  const perfect = sites.filter((s) => starCount(s.popularity) === 5).length;
+  $("#stat").textContent = `${sites.length} 个资源参与排序 · ${perfect} 个五星`;
 }
 
 async function init() {

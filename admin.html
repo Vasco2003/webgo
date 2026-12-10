@@ -57,9 +57,11 @@
       <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-x"></use></svg>
       <div>
         <strong>没连上本地服务</strong>
-        <p>管理台需要本地服务来抓取网页和调用 AI。在项目目录运行：</p>
-        <code>node scripts/serve.mjs</code>
-        <p>然后访问 <code>http://localhost:8787/admin.html</code></p>
+        <p>管理台是<strong>本地专用</strong>的：它要抓网页、调 AI、写本地文件，所以只在你自己的电脑上跑，
+           线上站点没有这一页。在项目目录双击：</p>
+        <code>start-admin.bat</code>
+        <p>它会起服务并自动打开管理台（<code>http://localhost:8787/admin.html</code>）。
+           改完内容后点页面顶部的「发布」，或双击 <code>publish.bat</code>。</p>
       </div>
     </div>
 
@@ -92,7 +94,7 @@
           <div class="field"><label>名称</label><input id="f-name" type="text" /></div>
           <div class="field"><label>网址</label><input id="f-url" type="url" /></div>
           <div class="field"><label>分类</label><select id="f-category"></select></div>
-          <div class="field"><label>推荐度 0-100</label><input id="f-pop" type="number" min="0" max="100" /></div>
+          <div class="field"><label>推荐度 0-100（自动换算星级）</label><input id="f-pop" type="number" min="0" max="100" /></div>
           <div class="field"><label>描述</label><input id="f-desc" type="text" /></div>
           <div class="field"><label>标签（逗号分隔）</label><input id="f-tags" type="text" /></div>
           <div class="field"><label>为什么收录</label><textarea id="f-why" rows="3"></textarea></div>

@@ -101,6 +101,22 @@ WEbGO/
 
 界面图标 sprite 在 `assets/vendor/icons.svg`，用 `<svg class="icon"><use href="assets/vendor/icons.svg#i-图标名"></use></svg>` 引用。字号、颜色自动跟随 `currentColor`。
 
+### 管理台（本地专用）
+
+管理台用来加资源：输入网址 → AI 抓取并生成文案 → 确认 → 写入 `data/sites.json`。
+
+**它只在本机跑，线上站点没有这一页**（`assets` 外的 `admin.html` 不进部署产物，
+线上访问会 404）。原因是它需要抓取网页、调用 AI、写本地文件，纯静态站做不到。
+
+打开方式：
+
+1. 双击项目根目录的 `start-admin.bat`
+2. 服务起来后自动打开 <http://localhost:8787/admin.html>
+3. 改完内容点页面顶部「发布」，或双击 `publish.bat`
+
+本地访问时，顶栏会自动多出一个「管理台」入口（在 GitHub 链接和主题按钮之间）；
+线上访问时这个入口不出现，避免访客点进 404。
+
 ### 站点图标自动抓取
 
 站点图标**不再依赖 Google favicon 服务**，由 `scripts/fetch-icons.mjs` 在构建期抓下来存本地：
@@ -116,7 +132,15 @@ node scripts/fetch-icons.mjs --concurrency 12
 
 1. **读站点首页 HTML**，解析 `<link rel="apple-touch-icon|icon">`，按声明的尺寸从大到小试
 2. **常见路径**：`/apple-touch-icon.png` → `/favicon-32x32.png` → `/favicon.png` → `/favicon.ico`
-3. **品牌图标兜底**：被 Cloudflare 挡住的站（npm / Stack Overflow / Dribbble…）走 Simple Icons
+3. **兜底**：先按域名走 Icon Horse 取站点真实图标；拿不到再走 Simple Icons 的单色品牌标记
+
+几处关键判定：
+
+- **择大不择先**：候选逐个下载，收下当前最大的那个，够 64px 就不再往后试。
+  早年拿到 `/favicon.ico`（16px）就收工，导致图标在卡片 22px、详情页 40px 被放大发虚。
+- **SVG 按矢量处理**：单色品牌 SVG 的 viewBox 常只写 32，但矢量放大不糊，不参与像素比较。
+- **已有小图标会自动升级**：清单里宽高不足 64px 的，下次跑脚本会重抓一次；
+  重抓失败或反而更小时保留旧图，不会把可用的图标弄没。
 
 产物：
 - `assets/icons/<id>.<ext>` —— 单个站点图标
@@ -125,6 +149,8 @@ node scripts/fetch-icons.mjs --concurrency 12
 前端只读这份清单，运行时零外部请求；某个站抓不到就回退到首字母色块（色相按站名哈希，稳定不跳）。
 
 校验逻辑内置在脚本里：magic bytes 识别格式（PNG/ICO/SVG/GIF/JPEG/WebP）、单文件 ≤200KB、宽高 ≥16px，不合格的当失败处理。
+
+**抓不到的原因**分三类，都是站点侧拒绝，不是脚本 bug：Cloudflare 挑战（`403` + `cf-mitigated: challenge`，如 Neal.fun、Flightradar24）、连接被重置（`ECONNRESET`，如 YouTube）、端口不可达（`CONNECT_TIMEOUT`，如 Radio Garden、AllTrails）。这类站会走到第三级兜底。
 
 ### 首页插画背景
 
@@ -402,6 +428,10 @@ FTS 只对英文快。接口里两条路都留着，`q` 同时走 LIKE 和标签
 
 排行榜用的是 `popularity` —— **收录时人工评定的推荐度**，不是真实点击量。
 纯静态站没有后端统计，所以这是"编辑推荐"而非"用户热度"。若将来要真实数据，需接分析服务。
+
+展示时 `popularity`（0-100）由 `core.js` 的 `starCount()` 换算成 1-5 星，分档固定：
+90+ 五星、75-89 四星、60-74 三星、45-59 二星、45 以下一星。
+录入仍然填 0-100，星级不存进数据，改了分档全站自动跟着变。
 
 ## 部署到 GitHub Pages
 

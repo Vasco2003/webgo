@@ -28,7 +28,8 @@ const UA =
   "(KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 
 const MAX_BYTES = 200 * 1024; // 单文件上限 200KB，别把仓库撑爆
-const MIN_SIZE = 16; // 小于 16px 的图标视为无效
+const MIN_SIZE = 16; // 低于这个尺寸直接判为无效（退化为失败）
+const GOOD_SIZE = 64; // 达到这个尺寸才算合格；不足则继续试更优候选
 const HTML_MAX = 400 * 1024; // 只读 HTML 前 400KB 找 <link rel=icon>
 const TIMEOUT_MS = 15000;
 
@@ -221,15 +222,52 @@ const BRAND_FALLBACK = {
   mdn: "mdnwebdocs",
   vscode: "visualstudiocode",
   "rust-book": "rust",
+  // 被 Cloudflare 挑战或网络层拒绝、首页 HTML 拿不到的站
+  youtube: "youtube",
+  alltrails: "alltrails",
+  // Simple Icons 没有这两个品牌，由 ICON_HORSE 兜底
 };
 
-/** 用品牌图标兜底；失败返回 null */
-async function tryBrandIcon(site) {
-  const key = site.id || "";
-  const slug = BRAND_FALLBACK[key];
-  if (!slug) return null;
+/**
+ * 通用图标服务兜底：按域名取图标，覆盖 Simple Icons 没有的品牌。
+ * 只在前面几级都失败时才用，避免给能直连的站多绕一圈。
+ */
+const ICON_HORSE = (host, size = 256) =>
+  `https://icon.horse/icon/${host}?size=${size}`;
 
-  for (const url of [SIMPLE_ICONS(slug, "555555"), SIMPLE_ICONS(slug)]) {
+const hostOf = (url) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+};
+
+/** 用品牌图标兜底；失败返回 null
+ *  顺序：先试站点的真实图标（彩色、带背景），拿不到才退到单色矢量品牌标志
+ */
+async function tryBrandIcon(site) {
+  const host = hostOf(site.url);
+
+  // 1) 通用图标服务：站点自己的图标，视觉上和直连抓到的最一致
+  if (host) {
+    const url = ICON_HORSE(host);
+    const got = await tryDownload(url, { minSize: GOOD_SIZE });
+    if (got) return { ...got, source: url };
+  }
+
+  // 2) Simple Icons 单色品牌标记（矢量，任何尺寸都清晰）
+  const slug = BRAND_FALLBACK[site.id || ""];
+  if (slug) {
+    for (const url of [SIMPLE_ICONS(slug, "555555"), SIMPLE_ICONS(slug)]) {
+      const got = await tryDownload(url, { minSize: 8 });
+      if (got) return { ...got, source: url };
+    }
+  }
+
+  // 3) 通用服务不再限尺寸，能拿到总比首字母强
+  if (host) {
+    const url = ICON_HORSE(host);
     const got = await tryDownload(url, { minSize: 8 });
     if (got) return { ...got, source: url };
   }
@@ -264,6 +302,10 @@ async function tryDownload(url, { minSize = MIN_SIZE } = {}) {
   return { buf, ...info };
 }
 
+/** SVG 是矢量，viewBox 再小也清晰，按合格处理 */
+const maxSide = (info) =>
+  info.ext === "svg" ? Number.POSITIVE_INFINITY : Math.max(info.width || 0, info.height || 0);
+
 async function fetchIcon(site) {
   const origin = new URL(site.url).origin;
 
@@ -289,13 +331,23 @@ async function fetchIcon(site) {
   const seen = new Set();
   const queue = candidates.filter((u) => !seen.has(u) && seen.add(u));
 
+  // 逐个试，先收下第一个能用的，后面还有更大的就替换掉
+  // （很多站的 /favicon.ico 是 16px，而 apple-touch-icon 是 180px，不能拿到小的就收工）
+  let best = null;
+  const better = (got) => !best || maxSide(got) > maxSide(best);
+
   for (const url of queue) {
     const got = await tryDownload(url);
-    if (got) return { ...got, source: url };
+    if (!got) continue;
+    if (better(got)) best = { ...got, source: url };
+    if (maxSide(best) >= GOOD_SIZE) break; // 够用了就不再往后试
   }
+  if (best && maxSide(best) >= GOOD_SIZE) return best;
 
-  // 3) 品牌图标兜底
-  return tryBrandIcon(site);
+  // 3) 品牌 / 通用图标兜底，比手上的更大就用兜底的
+  const fallback = await tryBrandIcon(site);
+  if (fallback && better(fallback)) return fallback;
+  return best;
 }
 
 /* ---------------- 主流程 ---------------- */
@@ -324,6 +376,7 @@ async function main() {
 
   let ok = 0;
   let skipped = 0;
+  let kept = 0;
   const failed = [];
 
   let cursor = 0;
@@ -333,12 +386,18 @@ async function main() {
       const key = site.id || site.url;
       const prev = manifest[key];
 
-      // 已有文件且不是 --force 就跳过
+      // 已有文件且不是 --force 就跳过；但尺寸不够的会重抓一次争取升级
       if (!FORCE && prev?.file) {
         if (await exists(join(ROOT, prev.file))) {
-          skipped++;
-          process.stdout.write(`  跳过  ${site.name}  (${prev.file})\n`);
-          continue;
+          const side = maxSide(prev);
+          if (side >= GOOD_SIZE) {
+            skipped++;
+            process.stdout.write(`  跳过  ${site.name}  (${prev.file})\n`);
+            continue;
+          }
+          process.stdout.write(
+            `  升级  ${site.name}  现有 ${prev.width}x${prev.height}，重新找更大的\n`
+          );
         }
       }
 
@@ -354,8 +413,23 @@ async function main() {
       }
 
       if (!got) {
+        // 重抓失败但手上有旧图，就留着旧图，不算彻底失败
+        if (prev?.file && (await exists(join(ROOT, prev.file)))) {
+          kept++;
+          process.stdout.write(`  保留  ${site.name}  (旧图仍可用)\n`);
+          continue;
+        }
         failed.push({ id: key, name: site.name, url: site.url });
         process.stdout.write(`  失败  ${site.name}  (${site.url})\n`);
+        continue;
+      }
+
+      // 重抓反而更小，就别覆盖
+      if (prev?.file && maxSide(got) < maxSide(prev)) {
+        kept++;
+        process.stdout.write(
+          `  保留  ${site.name}  (新图 ${maxSide(got)}px 不如现有 ${prev.width}x${prev.height})\n`
+        );
         continue;
       }
 
@@ -390,7 +464,7 @@ async function main() {
   await writeFile(MANIFEST, JSON.stringify(sorted, null, 2) + "\n");
 
   console.log(
-    `\n完成：下载 ${ok}，跳过 ${skipped}，失败 ${failed.length}，清单共 ${Object.keys(sorted).length} 条`
+    `\n完成：下载 ${ok}，跳过 ${skipped}，保留旧图 ${kept}，失败 ${failed.length}，清单共 ${Object.keys(sorted).length} 条`
   );
   if (failed.length) {
     console.log("\n失败的站点（前端会回退到首字母色块）：");

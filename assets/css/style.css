@@ -491,37 +491,6 @@ mark {
   margin: 0 auto;
 }
 
-/* 顶部小徽标 */
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-bottom: 1.35rem;
-  padding: 0.28rem 0.7rem 0.28rem 0.42rem;
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
-  box-shadow: var(--surface-shadow-1);
-  transition: border-color var(--transition), color var(--transition),
-    box-shadow var(--transition);
-}
-.hero-badge:hover {
-  color: var(--text-strong);
-  border-color: var(--accent);
-  box-shadow: var(--surface-shadow-2);
-}
-.hero-badge .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-.hero-badge .icon { width: 13px; height: 13px; }
-
 .hero h1 {
   margin: 0 0 1rem;
   font-size: clamp(2.25rem, 6.5vw, 3.75rem);
@@ -1397,6 +1366,8 @@ textarea:focus-visible {
 .side-rail {
   position: sticky;
   top: calc(64px + clamp(1rem, 3vw, 1.75rem));
+  /* 与正文第一个区块的标题对齐 */
+  margin-top: clamp(2.5rem, 6vw, 3.5rem);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -1506,6 +1477,7 @@ textarea:focus-visible {
   .side-rail {
     position: static;
     order: -1;
+    margin-top: 0;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     align-items: start;
@@ -1520,3 +1492,35 @@ textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .side-rail { position: static; }
 }
+
+/* ---------- 21. 星级（推荐度展示） ----------
+   popularity 0-100 由 core.js 换算成 1-5 星；亮星实心，空星描边。 */
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  vertical-align: middle;
+}
+.stars .star {
+  display: inline-flex;
+  /* 空星：淡一档但要看得出「空了一颗」 */
+  color: color-mix(in srgb, var(--text-faint) 42%, transparent);
+}
+.stars .star .icon {
+  width: 0.82em;
+  height: 0.82em;
+  stroke-width: 1.8;
+}
+.stars .star.on { color: var(--star); }
+.stars .star.on .icon { fill: currentColor; }
+.stars-n {
+  margin-left: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 详情页推荐度：chips 里塞星级，行高按星级校准 */
+.meta-stars .stars { margin-left: 0.05rem; }
+.meta-stars .stars .star .icon { width: 0.95em; height: 0.95em; }

@@ -78,6 +78,51 @@
         "rust-book",
         "coursera"
       ]
+    },
+    {
+      "id": "weekend-watch",
+      "name": "周末看片清单",
+      "icon": "play",
+      "accent": "#e11d48",
+      "summary": "从查分到找片源，一条龙看片路线：先看评价，再确认哪里能放。",
+      "note": "豆瓣和 IMDb 交叉看评分，避免只看一个平台的偏好；JustWatch 确认平台后再决定要不要开会员。",
+      "sites": [
+        "douban-movie",
+        "imdb",
+        "letterboxd",
+        "justwatch",
+        "bilibili-doc"
+      ]
+    },
+    {
+      "id": "kill-time",
+      "name": "摸鱼十分钟",
+      "icon": "sparkles",
+      "accent": "#f59e0b",
+      "summary": "不想动脑的时候，这几个站随便点开一个都能逛很久。",
+      "note": "从 The Useless Web 随机跳，遇到喜欢的再记下来；Radio Garden 和 Windy 适合当背景，不用一直盯着。",
+      "sites": [
+        "neal-fun",
+        "windows93",
+        "the-useless-web",
+        "radio-garden",
+        "apod"
+      ]
+    },
+    {
+      "id": "daily-life",
+      "name": "日常生活这几件小事",
+      "icon": "compass",
+      "accent": "#10b981",
+      "summary": "记东西、算题、接人、周末出门，覆盖最容易临时抓瞎的几件事。",
+      "note": "Notion 用来集中存放，其余几个是按场景临时查；出行前一次看 Flightradar24 和 Windy 基本就够了。",
+      "sites": [
+        "notion",
+        "wolfram-alpha",
+        "flightradar24",
+        "alltrails",
+        "papago"
+      ]
     }
   ]
 }
