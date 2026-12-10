@@ -210,7 +210,105 @@ function initRecentTracking(data) {
   addEventListener("pageshow", () => renderRecent(data));
 }
 
+/* ============================================================
+   全屏封面滚动控制
+   ============================================================
+
+   为什么不直接给 height 加 transition：
+     height 动画会触发重排，滚动时逐帧改会掉帧。
+   所以每帧只改 CSS 变量 --hp（0→1），视觉变化全走 transform/opacity，
+   由 GPU 合成，滚动条怎么甩都跟得上。
+   ============================================================ */
+
+function initCoverScroll() {
+  const hero = document.getElementById("hero");
+  if (!hero) return;
+
+  // 启用封面模式（CSS 里 .hero.cover 才有收缩行为）
+  hero.classList.add("cover");
+
+  const root = document.documentElement;
+  const topbarSearch = document.getElementById("topbar-search");
+  const compactInput = document.getElementById("search-compact");
+
+  // 封面可滚动的距离 = 视口高度 * 0.62，滚到这里就完全收缩
+  const range = () => Math.max(240, window.innerHeight * 0.62);
+
+  let ticking = false;
+  let lastP = -1;
+
+  const apply = () => {
+    ticking = false;
+    const y = window.scrollY || window.pageYOffset;
+    const r = range();
+    // 0 → 1，超出后固定为 1
+    const p = Math.min(1, Math.max(0, y / r));
+
+    // 只在小数点后三位变化时才写，减少无谓的样式失效
+    const rounded = Math.round(p * 1000) / 1000;
+    if (rounded === lastP) return;
+    lastP = rounded;
+
+    root.style.setProperty("--hp", String(rounded));
+
+    // 顶栏搜索框：进度过半才出现
+    if (topbarSearch) {
+      const show = rounded > 0.55;
+      if (show && topbarSearch.hidden) {
+        topbarSearch.hidden = false;
+        requestAnimationFrame(() => topbarSearch.classList.add("visible"));
+      } else if (!show && !topbarSearch.hidden) {
+        topbarSearch.classList.remove("visible");
+        setTimeout(() => {
+          if (!topbarSearch.classList.contains("visible")) topbarSearch.hidden = true;
+        }, 220);
+      }
+    }
+  };
+
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(apply);
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+  apply();
+
+  // 顶栏搜索 → 同步到主搜索
+  if (compactInput) {
+    compactInput.addEventListener("input", (e) => {
+      const main = document.getElementById("search");
+      if (main) {
+        main.value = e.target.value;
+        main.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+  }
+
+  // 内容区元素进入视口时"涌上来"
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add("rise-target");
+        io.unobserve(e.target);
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px", threshold: 0.01 }
+  );
+
+  // 观察分类卡和区块标题
+  requestAnimationFrame(() => {
+    document
+      .querySelectorAll(".cat-grid > .cat-card, .block-head, #sections > .category")
+      .forEach((el) => io.observe(el));
+  });
+}
+
 async function init() {
+  initCoverScroll();
   initChrome();
   // 数据到达前先给骨架屏，避免白屏
   const catWrap = $("#cat-grid");

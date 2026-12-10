@@ -25,6 +25,11 @@
       </span>
       <span>WEbGO</span>
     </a>
+    <div class="topbar-search" id="topbar-search" hidden>
+      <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg>
+      <input type="search" id="search-compact" placeholder="搜索资源…" autocomplete="off" />
+    </div>
+
     <nav class="topnav">
       <a href="index.html" class="active">首页</a>
       <a href="collections.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-layers"></use></svg>专题</a>
@@ -42,7 +47,8 @@
     </nav>
   </header>
 
-  <section class="hero">
+  <!-- 全屏封面：滚轮往下时平滑收缩，内容从下方涌上来 -->
+  <section class="hero" id="hero">
     <div class="hero-inner">
       <h1 id="site-title">WEbGO</h1>
       <p id="site-subtitle" class="subtitle">资源导航</p>
@@ -56,6 +62,12 @@
         <span class="dot">/</span>
         <span><strong id="stat-sites">-</strong> resources</span>
       </p>
+    </div>
+
+    <!-- 滚动提示：滚轮往下会隐藏 -->
+    <div class="hero-scroll-hint" aria-hidden="true">
+      <span>向下滚动</span>
+      <svg class="icon"><use href="assets/vendor/icons.svg#i-chevron-down"></use></svg>
     </div>
   </section>
 
