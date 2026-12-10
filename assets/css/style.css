@@ -376,6 +376,7 @@ mark {
   font-size: 0.95rem;
   letter-spacing: -0.02em;
   color: var(--text-strong);
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
 .brand-mark {
   display: grid;
@@ -1494,37 +1495,51 @@ textarea:focus-visible {
 
 /* ---------- 22. 首页大图轮播 ----------
    放在搜索框下方、正文上方；左右切换，自动轮播会因悬停/聚焦/切后台而暂停。 */
+/* ============================================================
+   长图海报式轮播
+   ============================================================
+
+   之前是「左文右图」的卡片，像普通信息块。
+   改成通栏长图海报：整块是一张画，文字压在上面，视觉冲击更强。
+   ============================================================ */
+
 .banner {
   width: 100%;
   max-width: var(--maxw);
-  margin: 0 auto clamp(1.75rem, 4vw, 2.75rem);
+  margin: 0 auto clamp(1.5rem, 3.5vw, 2.25rem);
   padding: 0 clamp(1rem, 4vw, 1.5rem);
 }
+
 .banner-inner {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--surface-1);
-  border: 1px solid transparent;
-  box-shadow: var(--surface-shadow-1);
+  border-radius: 18px;
+  isolation: isolate;
 }
+
+/* 海报视口：宽幅长图比例 */
 .banner-viewport {
   position: relative;
-  min-height: 258px;
+  /* 21:9 超宽，更像海报横幅 */
+  aspect-ratio: 21 / 9;
+  min-height: 260px;
+  max-height: 420px;
 }
+
 .banner-slide {
   position: absolute;
   inset: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(1rem, 3vw, 2rem);
-  padding: clamp(1.35rem, 3vw, 2.1rem) clamp(1.35rem, 3vw, 2.25rem);
+  display: flex;
+  align-items: flex-end;
   opacity: 0;
   visibility: hidden;
-  transform: translateX(14px);
-  transition: opacity 0.42s ease, transform 0.42s ease, visibility 0.42s;
+  transform: scale(1.02);
+  transition: opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+              visibility 0.55s;
   pointer-events: none;
+  overflow: hidden;
+  border-radius: 18px;
 }
 .banner-slide.on {
   opacity: 1;
@@ -1532,60 +1547,111 @@ textarea:focus-visible {
   transform: none;
   pointer-events: auto;
 }
-.banner-copy { min-width: 0; }
+
+/* 整张海报的底：主色渐变 + 图形 */
+.banner-slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 120% at 12% 0%, var(--banner-accent, #0070f3) 0%, transparent 55%),
+    radial-gradient(100% 100% at 92% 100%, var(--banner-accent, #0070f3) 0%, transparent 60%),
+    linear-gradient(135deg, #10131a 0%, #1b2130 55%, #0e1117 100%);
+  opacity: 0.92;
+}
+.banner-slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(80% 90% at 70% 50%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(80% 90% at 70% 50%, #000 20%, transparent 75%);
+  pointer-events: none;
+}
+
+/* 文字压在图上，底部加渐变压暗保证可读 */
+.banner-copy {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 640px;
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  background: linear-gradient(
+    to top,
+    rgba(8, 10, 14, 0.88) 0%,
+    rgba(8, 10, 14, 0.55) 45%,
+    transparent 100%
+  );
+  color: #fff;
+}
+
 .banner-kicker {
   display: inline-block;
-  margin-bottom: 0.6rem;
-  padding: 0.16rem 0.5rem;
+  margin-bottom: 0.7rem;
+  padding: 0.2rem 0.6rem;
   font-family: var(--font-mono);
   font-size: 0.7rem;
-  color: var(--accent);
-  background: var(--accent-soft);
+  font-weight: 500;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: var(--radius-full);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
+
 .banner-title {
-  margin: 0 0 0.5rem;
-  font-size: clamp(1.15rem, 2.6vw, 1.6rem);
-  font-weight: 650;
-  letter-spacing: -0.028em;
-  line-height: 1.25;
-  color: var(--text-strong);
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.35rem, 3.4vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.5);
 }
+
 .banner-desc {
-  margin: 0 0 1rem;
-  max-width: 42ch;
-  font-size: clamp(0.84rem, 1.6vw, 0.92rem);
-  line-height: 1.65;
-  color: var(--text-muted);
+  margin: 0 0 1.15rem;
+  max-width: 46ch;
+  font-size: clamp(0.82rem, 1.6vw, 0.93rem);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.82);
 }
+
 .banner-cta {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.42rem 0.85rem;
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--accent-contrast);
-  background: var(--accent);
-  border-radius: var(--radius-sm);
-  transition: background var(--transition), transform var(--transition);
+  gap: 0.35rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.84rem;
+  font-weight: 550;
+  color: #0b0d12;
+  background: #fff;
+  border-radius: var(--radius-full);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
-.banner-cta:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.banner-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
 
+/* 右侧装饰图形：从角落探出 */
 .banner-figure {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-width: 0;
+  position: absolute;
+  right: -4%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46%;
+  max-width: 420px;
+  opacity: 0.5;
+  z-index: 1;
+  pointer-events: none;
 }
-.banner-art {
-  display: block;
-  width: 100%;
-  max-width: 400px;
-  height: auto;
-}
+.banner-figure svg { width: 100%; height: auto; display: block; }
 
-/* 底部控制条：低调的圆点 + 轻量箭头，当前项用加宽的高亮条标示 */
 .banner-rail {
   display: flex;
   align-items: center;
@@ -1700,12 +1766,18 @@ textarea:focus-visible {
 /* ---------- 滚动容器：整页吸附 ---------- */
 
 html {
-  scroll-snap-type: y mandatory;
+  /* proximity 而不是 mandatory：
+     mandatory 是"滚一点就整屏跳"，太硬太快；
+     proximity 只在接近屏边界时轻轻吸附，中间可以自由停留，
+     手感更柔和，也更可控。 */
+  scroll-snap-type: y proximity;
   scroll-padding-top: var(--topbar-h);
+  /* 吸附动画的缓动由浏览器控制，这里不做 scroll-behavior: smooth
+     （会和 scroll-snap 冲突，导致抖动） */
 }
 
 body.home-page {
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: y proximity;
 }
 
 /* ---------- 第一屏：封面 ---------- */
@@ -1722,7 +1794,6 @@ body.home-page {
   margin: 0;
   overflow: hidden;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
   pointer-events: none;
 }
 
@@ -1801,8 +1872,9 @@ body.home-page {
   z-index: 1;
   min-height: calc(100vh - var(--topbar-h));
   scroll-snap-align: start;
-  scroll-snap-stop: always;
-  padding-top: 74px;   /* 给悬浮搜索栏留位置 */
+  /* 悬浮搜索栏收缩后高度约 42px，位于 topbar 下方 12px，
+     所以内容至少要让出 64+12+42+16 = 134px */
+  padding-top: 140px;
   margin-top: 0;
   will-change: transform, opacity;
 }
@@ -1813,17 +1885,17 @@ body.home-page {
   position: fixed;
   z-index: 45;
   left: 50%;
-  /* 从第一屏的正中，滑到第二屏的顶部 */
-  top: calc(
-    var(--topbar-h) + (50vh - var(--topbar-h) - 26px) * (1 - var(--hp)) +
-    12px * var(--hp)
-  );
+  /* 从第一屏正中滑到顶栏下方：用 --hp 在两个绝对位置间插值 */
+  --pos-start: 50vh;
+  --pos-end: calc(var(--topbar-h) + 14px);
+  top: calc(var(--pos-start) + (var(--pos-end) - var(--pos-start)) * var(--hp));
   transform: translateX(-50%);
-  width: calc(min(520px, calc(100vw - 2rem)) - 60px * var(--hp));
+  --w-start: min(520px, calc(100vw - 2rem));
+  --w-end: min(440px, calc(100vw - 2rem));
+  width: calc(var(--w-start) + (var(--w-end) - var(--w-start)) * var(--hp));
   will-change: top, width;
   pointer-events: auto;
-  /* 这一步让"收缩"有质感：宽度变化带一点缓动 */
-  transition: width 0.12s linear;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 /* 搜索框本体 */
@@ -1931,4 +2003,16 @@ body.home-page {
   }
   .hero.cover { top: 56px; }
   .topbar-search { display: none !important; }
+}
+
+
+/* ============================================================
+   顶栏 logo 显隐
+   ============================================================ */
+
+/* 封面屏有大标题，顶栏 logo 暂时让位；滚动后淡入接替 */
+.topbar .brand {
+  opacity: 0.28;
+  transform: translateX(-4px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
 }
