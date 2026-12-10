@@ -21,15 +21,15 @@
           "id": "foxcode",
           "name": "FoxCode",
           "url": "https://foxcoding.ai",
-          "desc": "一个密钥统一接入主流大模型，兼容多家协议",
+          "desc": "AI 编程助手，为开发者提供代码生成与补全服务",
           "tags": [
             "AI编程",
-            "API网关",
-            "大模型"
+            "代码生成",
+            "开发辅助"
           ],
-          "why": "把 Claude、GPT、Gemini 等模型集中到一个网关，兼容 OpenAI、Anthropic 等主流协议，现有工具只需替换 Base URL 即可使用，额度与用量统一查看，省去多平台重复对接。",
+          "why": "面向开发者提供 AI 编码能力，可接入主流模型并查看用量额度，登录即可统一管理账户，适合日常写码提效。",
           "addedAt": "2026-12-10",
-          "popularity": 72
+          "popularity": 66
         },
         {
           "id": "stackoverflow",
