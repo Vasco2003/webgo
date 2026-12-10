@@ -237,9 +237,7 @@ function initRecentTracking(data) {
 function initCoverScroll() {
   const hero = document.getElementById("hero");
   const screen2 = document.getElementById("screen-2");
-  const search = document.getElementById("floating-search");
   const brand = document.querySelector(".topbar .brand");
-  const shroud = document.getElementById("search-shroud");
   const root = document.documentElement;
   if (!hero || !screen2) return;
 
@@ -255,7 +253,7 @@ function initCoverScroll() {
   const easeInOutCubic = (t) =>
     t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-  const DURATION = 620;
+  const DURATION = 820;
 
   const goTo = (target) => {
     if (animating) return;
@@ -289,19 +287,11 @@ function initCoverScroll() {
     requestAnimationFrame(step);
   };
 
-  /* 翻页落定后同步界面：搜索栏位置 / 衬条 / 封面淡出 */
+  /* 翻页落定后同步界面：封面淡出 / 内容留白 */
   const syncChrome = (target) => {
     const onContent = target === 1;
     root.style.setProperty("--hp", onContent ? "1" : "0");
-    if (search) {
-      const startPx = root.style.getPropertyValue("--search-start").trim() || "50vh";
-      search.style.transform = onContent
-        ? "translateX(-50%) translateY(76px)"
-        : `translateX(-50%) translateY(${startPx})`;
-      search.style.width = onContent ? "440px" : "min(520px, calc(100vw - 2rem))";
-    }
-    if (shroud) shroud.classList.toggle("on", onContent);
-    if (screen2) screen2.style.paddingTop = onContent ? "140px" : "";
+    if (screen2) screen2.style.paddingTop = "";
   };
 
   /* 用户手动滚动（拖滚动条 / 键盘 / 惯性）后，把状态对齐到实际位置 */
@@ -421,23 +411,6 @@ function initCoverScroll() {
     clearTimeout(idleTimer);
     idleTimer = setTimeout(realign, 90);
   }, { passive: true });
-
-  /* 初始：算好搜索栏在封面里的静止位置（对准占位槽） */
-  const slot = document.querySelector(".hero-search-slot");
-  const layoutTop = (el) => {
-    let y = 0, node = el;
-    while (node) { y += node.offsetTop || 0; node = node.offsetParent; }
-    return y;
-  };
-  const setStartVar = () => {
-    if (!slot) return;
-    const sh = parseInt(getComputedStyle(slot).height, 10) || 52;
-    const h = parseInt(getComputedStyle(search).height, 10) || 52;
-    const top = layoutTop(slot) + sh / 2 - h / 2;
-    root.style.setProperty("--search-start", top + "px");
-  };
-  setStartVar();
-  window.addEventListener("resize", () => { setStartVar(); syncChrome(page); }, { passive: true });
 
   syncChrome(0);
 

@@ -25,6 +25,14 @@
       </span>
       <span>WEbGO</span>
     </a>
+    <div class="topbar-search">
+      <div class="search-wrap">
+        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg>
+        <input id="search" type="search" placeholder="搜索资源…（名称、描述或标签）" autocomplete="off" />
+        <kbd class="search-hint">/</kbd>
+      </div>
+    </div>
+
     <nav class="topnav">
       <a href="index.html" class="active">首页</a>
       <a href="collections.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-layers"></use></svg>专题</a>
@@ -47,7 +55,6 @@
     <div class="hero-copy">
       <h1 id="site-title">WEbGO</h1>
       <p id="site-subtitle" class="subtitle">资源导航</p>
-      <div class="hero-search-slot" aria-hidden="true"></div>
       <p class="stats">
         <span><strong id="stat-cats">-</strong> categories</span>
         <span class="dot">/</span>
@@ -60,18 +67,6 @@
       <svg class="icon"><use href="assets/vendor/icons.svg#i-chevron-down"></use></svg>
     </div>
   </section>
-
-  <!-- 停靠后的实底衬条：让内容从整条下滑，而不是在浮框四周露出 -->
-  <div class="search-shroud" id="search-shroud" aria-hidden="true"></div>
-
-  <!-- 悬浮搜索栏：跨两屏固定，滚动时从居中缩到顶部 -->
-  <div class="floating-search" id="floating-search">
-    <div class="search-wrap">
-      <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg>
-      <input id="search" type="search" placeholder="搜索资源…（名称、描述或标签）" autocomplete="off" />
-      <kbd class="search-hint">/</kbd>
-    </div>
-  </div>
 
   <main class="container layout-shell home-screen-2" id="screen-2">
     <!-- 推荐轮播：属于第二屏内容 -->

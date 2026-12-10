@@ -1829,10 +1829,6 @@ body.home-page {
 }
 
 /* 封面里的搜索位占位（真正的搜索栏是悬浮的那一个） */
-.hero.cover .hero-search-slot {
-  width: min(520px, 100%);
-  height: 52px;
-}
 
 /* 滚动提示 */
 .hero-scroll-hint {
@@ -1867,77 +1863,11 @@ body.home-page {
   z-index: 1;
   min-height: calc(100vh - var(--topbar-h));
   scroll-snap-align: start;
-  /* 悬浮搜索栏收缩后高度约 42px，位于 topbar 下方 12px，
-     所以内容至少要让出 64+12+42+16 = 134px */
-  padding-top: 140px;
+  /* 搜索框已经在顶栏里，第二屏不需要再为它留白 */
+  padding-top: clamp(1rem, 2.5vw, 1.75rem);
   margin-top: 0;
   will-change: transform, opacity;
 }
-
-/* ---------- 悬浮搜索栏：跨两屏固定，随进度变形 ---------- */
-
-.floating-search {
-  position: fixed;
-  z-index: 45;
-  left: 50%;
-  /* 位置由 JS 在两个状态间切换（封面居中 / 停靠顶栏下）。
-     --search-start 在 JS 里按 .hero-search-slot 实测后写入。 */
-  top: 0;
-  transform: translateX(-50%) translateY(var(--search-start, 50vh));
-  width: min(520px, calc(100vw - 2rem));
-  pointer-events: auto;
-  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-              width 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, width;
-}
-
-/* 搜索框本体 */
-.floating-search .search-wrap {
-  position: relative;
-  width: 100%;
-  margin: 0;
-}
-.floating-search #search {
-  width: 100%;
-  height: calc(52px - 10px * var(--hp));
-  padding: 0 3rem 0 calc(2.4rem - 0.3rem * var(--hp));
-  font-family: inherit;
-  font-size: calc(0.96rem - 0.06rem * var(--hp));
-  color: var(--text);
-  background: var(--surface-1);
-  border: 1px solid var(--border-strong);
-  border-radius: calc(var(--radius) + 8px * (1 - var(--hp)));
-  outline: none;
-  box-shadow: 0 calc(2px + 8px * (1 - var(--hp))) calc(4px + 20px * (1 - var(--hp)))
-    rgba(10, 10, 20, calc(0.03 + 0.06 * (1 - var(--hp))));
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-.floating-search #search:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-soft);
-}
-.floating-search .search-wrap > .icon {
-  position: absolute;
-  top: 50%;
-  left: 0.95rem;
-  transform: translateY(-50%);
-  width: 15px;
-  height: 15px;
-  color: var(--text-faint);
-  pointer-events: none;
-}
-.floating-search .search-hint {
-  position: absolute;
-  top: 50%;
-  right: 0.85rem;
-  transform: translateY(-50%);
-  pointer-events: none;
-  opacity: calc(1 - 3 * var(--hp));
-}
-
-/* ---------- 未使用的顶栏搜索框（保留结构兼容） ---------- */
-
-.topbar-search { display: none !important; }
 
 /* ---------- 移动端 ---------- */
 
@@ -1945,8 +1875,6 @@ body.home-page {
   :root { --topbar-h: 56px; }
   .hero.cover { height: calc(100svh - var(--topbar-h)); }
   .home-screen-2 { min-height: calc(100svh - var(--topbar-h)); }
-  .floating-search { top: auto; }
-  .floating-search { position: sticky; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1995,7 +1923,6 @@ body.home-page {
     --hero-min: 76px;
   }
   .hero.cover { top: 56px; }
-  .topbar-search { display: none !important; }
 }
 
 
@@ -2009,36 +1936,79 @@ body.home-page {
 }
 
 
+
+
 /* ============================================================
-   搜索栏停靠衬条
+   顶栏搜索框
    ------------------------------------------------------------
-   搜索栏 fixed 停在 topbar 下方后，长页面内容会从它背后滑过，
-   浮框四周露出文字，很乱。
-   这里铺一条满宽实底条，把穿过区域整条盖住 ——
-   视觉上等同一条二级 header，内容干净地在它下面滚。
+   直接住进顶栏的空白区，不做任何位移/缩放动画。
+   好处：它在两屏都处于同一位置，不存在"什么时候飞过去"的问题。
    ============================================================ */
 
-.search-shroud {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  /* 顶栏 + 停靠区高度 */
-  /* 顶栏 64 + 搜索栏停靠区(76..122) + 底部 22px 缓冲，
-     避免内容文字紧贴衬条底边露出半截 */
-  height: calc(var(--topbar-h) + 88px);
-  z-index: 44;                 /* 在搜索栏(45)之下、内容之上 */
-  background: var(--surface-1);
-  border-bottom: 1px solid var(--border);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.18s ease, visibility 0.18s;
-}
-.search-shroud.on {
-  opacity: 1;
-  visibility: visible;
+.topbar-search {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 0 clamp(0.5rem, 2vw, 1.5rem);
 }
 
-/* 顶栏本身已经是实底，衬条只补它下面那段，接缝去掉 */
-.search-shroud.on + .floating-search { --docked: 1; }
+.topbar-search .search-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.topbar-search #search {
+  width: 100%;
+  height: 36px;
+  padding: 0 2.2rem 0 2.1rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.topbar-search #search::placeholder { color: var(--text-faint); }
+.topbar-search #search:focus {
+  background: var(--surface-1);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.topbar-search .search-wrap > .icon {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+.topbar-search .search-hint {
+  position: absolute;
+  top: 50%;
+  right: 0.65rem;
+  transform: translateY(-50%);
+  padding: 0.04rem 0.32rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  line-height: 1.5;
+  color: var(--text-faint);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  pointer-events: none;
+}
+.topbar-search #search:focus ~ .search-hint { opacity: 0; }
+
+/* 窄屏：顶栏放不下，搜索框隐藏（仍可用 / 快捷键与搜索页） */
+@media (max-width: 1080px) {
+  .topbar-search { display: none; }
+}
