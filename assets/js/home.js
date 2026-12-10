@@ -2,8 +2,9 @@
 import {
   loadData, loadIcons, setIconMap, siteGrid, siteCard, matchSite,
   allSites, tagIndex, initChrome, escapeHtml, icon, countUp, skeletonGrid,
-  keyOf, hostOf, getRecents, recordRecent, siteIndex, stars,
+  keyOf, hostOf, getRecents, recordRecent, siteIndex, stars, loadBanners,
 } from "./core.js";
+import { createBanner, renderBanner } from "./banner.js";
 
 const PREVIEW = 4; // 每个分类预览几个
 const TOP_TAGS = 14; // 标签云显示几个
@@ -97,6 +98,26 @@ function renderSearch(data, query) {
     ? `<p class="result-count">找到 <strong>${hits.length}</strong> 个结果</p>
        ${siteGrid(hits, { query })}`
     : `<p class="empty">没有找到匹配「${escapeHtml(query)}」的资源</p>`;
+}
+
+/* ---------- 大图轮播 ---------- */
+
+async function renderBannerBlock(data) {
+  const el = $("#banner");
+  if (!el) return;
+  let banners;
+  try {
+    banners = await loadBanners();
+  } catch {
+    return; // 拿不到就不显示，不阻塞首页
+  }
+  const cfg = createBanner(banners, { data });
+  if (!cfg || !cfg.items.length) return;
+
+  el.hidden = false;
+  renderBanner(el, cfg.items, {
+    reduceMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+  });
 }
 
 /* ---------- 右侧快捷栏 ---------- */
@@ -211,6 +232,7 @@ async function init() {
   countUp($("#stat-cats"), data.categories.length);
   countUp($("#stat-sites"), total);
 
+  renderBannerBlock(data);
   renderFeatured(data);
   renderCategoryCards(data);
   renderTagCloud(data);
