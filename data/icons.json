@@ -55,6 +55,13 @@
     "bytes": 25203,
     "source": "https://d3njjcbhbojbot.cloudfront.net/web/images/favicons/apple-touch-icon-v2-57x57.png"
   },
+  "deepseek": {
+    "file": "assets/icons/deepseek.png",
+    "width": 180,
+    "height": 180,
+    "bytes": 7384,
+    "source": "https://fe-static.deepseek.com/chat/icon-180.png"
+  },
   "devtools": {
     "file": "assets/icons/devtools.png",
     "width": 24,
