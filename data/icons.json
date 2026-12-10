@@ -349,6 +349,13 @@
     "bytes": 165,
     "source": "https://unsplash.com/apple-touch-icon.png"
   },
+  "v-api": {
+    "file": "assets/icons/v-api.svg",
+    "width": 32,
+    "height": 32,
+    "bytes": 524,
+    "source": "https://gpt.ge/favicon.svg"
+  },
   "vercel": {
     "file": "assets/icons/vercel.png",
     "width": 57,
