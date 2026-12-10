@@ -101,6 +101,22 @@ WEbGO/
 
 界面图标 sprite 在 `assets/vendor/icons.svg`，用 `<svg class="icon"><use href="assets/vendor/icons.svg#i-图标名"></use></svg>` 引用。字号、颜色自动跟随 `currentColor`。
 
+### 管理台（本地专用）
+
+管理台用来加资源：输入网址 → AI 抓取并生成文案 → 确认 → 写入 `data/sites.json`。
+
+**它只在本机跑，线上站点没有这一页**（`assets` 外的 `admin.html` 不进部署产物，
+线上访问会 404）。原因是它需要抓取网页、调用 AI、写本地文件，纯静态站做不到。
+
+打开方式：
+
+1. 双击项目根目录的 `start-admin.bat`
+2. 服务起来后自动打开 <http://localhost:8787/admin.html>
+3. 改完内容点页面顶部「发布」，或双击 `publish.bat`
+
+本地访问时，顶栏会自动多出一个「管理台」入口（在 GitHub 链接和主题按钮之间）；
+线上访问时这个入口不出现，避免访客点进 404。
+
 ### 站点图标自动抓取
 
 站点图标**不再依赖 Google favicon 服务**，由 `scripts/fetch-icons.mjs` 在构建期抓下来存本地：

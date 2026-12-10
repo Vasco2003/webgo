@@ -516,6 +516,38 @@ export function initChrome() {
   initScrollEffects();
   initShortcuts();
   initPrefetch();
+  initAdminEntry();
+}
+
+/* ---------- 管理台入口（仅本地） ----------
+ * 管理台依赖 scripts/serve.mjs 抓取页面和调 AI，是本地服务，
+ * 线上站（GitHub Pages）里没有 admin.html，所以入口只在本地服务下出现，
+ * 免得线上访客点进一个 404。
+ */
+export function initAdminEntry() {
+  const { protocol, hostname } = location;
+  const isLocal =
+    protocol.startsWith("http") &&
+    (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]");
+  if (!isLocal) return;
+  if (document.querySelector("[data-admin-entry]")) return;
+
+  const nav = document.querySelector(".topnav");
+  if (!nav) return;
+
+  const link = document.createElement("a");
+  link.href = "admin.html";
+  link.dataset.adminEntry = "";
+  link.title = "管理台（仅本地可用）";
+  link.innerHTML = `${icon("wrench")}管理台`;
+
+  // 放在主题切换按钮前，保持最右侧是主题按钮
+  const toggle = nav.querySelector("[data-theme-toggle]");
+  if (toggle) nav.insertBefore(link, toggle);
+  else nav.appendChild(link);
+
+  // 已在管理台时标记为当前页
+  if (/(^|\/)admin\.html$/.test(location.pathname)) link.classList.add("active");
 }
 
 export function markYear() {
