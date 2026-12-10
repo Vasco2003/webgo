@@ -1347,3 +1347,60 @@ a.meta-chip:hover { color: var(--accent); }
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
 }
+
+
+/* ---------- 模型选择行 ---------- */
+
+.model-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--border);
+}
+
+.model-row > label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.model-row select {
+  min-width: 13rem;
+  padding: 0.35rem 0.55rem;
+  font-family: inherit;
+  font-size: 0.82rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+  cursor: pointer;
+}
+.model-row select:focus { border-color: var(--accent); }
+
+.model-state {
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.model-state.ok { color: var(--accent); }
+.model-state.bad { color: #d33; }
+.model-state.busy { color: var(--text-faint); }
+
+/* 抓取被反爬拦截时的提示条 */
+.blocked-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0.6rem 0 0;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.79rem;
+  line-height: 1.55;
+  color: var(--text);
+  background: rgba(245, 166, 35, 0.11);
+  border: 1px solid rgba(245, 166, 35, 0.35);
+  border-radius: var(--radius);
+}
+.blocked-note svg { flex: 0 0 auto; width: 15px; height: 15px; color: #b8791a; margin-top: 1px; }

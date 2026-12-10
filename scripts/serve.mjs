@@ -48,14 +48,9 @@ const TIMEOUT = 20000;
    AI 配置
    ============================================================ */
 
-async function resolveAi() {
-  if (process.env.WEBGO_AI_KEY) {
-    return {
-      baseUrl: process.env.WEBGO_AI_BASE || "https://api.foxcoding.ai/v1",
-      apiKey: process.env.WEBGO_AI_KEY,
-      model: process.env.WEBGO_AI_MODEL || "deepseek-v4.1-flash",
-    };
-  }
+/** 收集 models.json 里所有可用模型（附带 provider 的 baseUrl / key） */
+async function listAiModels() {
+  const out = [];
   for (const p of [
     join(homedir(), ".pi", "agent", "models.json"),
     join(process.env.APPDATA || "", "pi", "agent", "models.json"),
@@ -63,16 +58,50 @@ async function resolveAi() {
     if (!existsSync(p)) continue;
     try {
       const cfg = JSON.parse(await readFile(p, "utf8"));
-      for (const prov of Object.values(cfg.providers || {})) {
+      for (const [name, prov] of Object.entries(cfg.providers || {})) {
         if (!prov.apiKey) continue;
-        const m = (prov.models || []).find((x) =>
-          String(x.id || "").toLowerCase().includes("deepseek")
-        );
-        if (m) return { baseUrl: prov.baseUrl, apiKey: prov.apiKey, model: m.id };
+        for (const m of prov.models || []) {
+          if (!m.id) continue;
+          out.push({
+            id: m.id,
+            provider: name,
+            baseUrl: prov.baseUrl,
+            _key: prov.apiKey,
+          });
+        }
       }
     } catch {}
   }
-  throw new Error("找不到 AI 凭据（~/.pi/agent/models.json 里没有带 deepseek 的 provider）");
+  // 环境变量兜底
+  if (process.env.WEBGO_AI_KEY) {
+    out.push({
+      id: process.env.WEBGO_AI_MODEL || "deepseek-v4.1-flash",
+      provider: "env",
+      baseUrl: process.env.WEBGO_AI_BASE || "https://api.foxcoding.ai/v1",
+      _key: process.env.WEBGO_AI_KEY,
+    });
+  }
+  return out;
+}
+
+/**
+ * 取 AI 配置。
+ * modelId 传了就优先用它；否则用 deepseek（保持原行为）。
+ * 模型切换是"临时偏好"，不改 models.json。
+ */
+async function resolveAi(modelId) {
+  const all = await listAiModels();
+  if (!all.length) {
+    throw new Error("找不到 AI 凭据（~/.pi/agent/models.json 里没有可用模型）");
+  }
+  let hit = null;
+  if (modelId) {
+    hit = all.find((m) => m.id === modelId);
+    if (!hit) throw new Error(`模型「${modelId}」不可用，请在管理台重新选择`);
+  } else {
+    hit = all.find((m) => String(m.id).toLowerCase().includes("deepseek")) || all[0];
+  }
+  return { baseUrl: hit.baseUrl, apiKey: hit._key, model: hit.id };
 }
 
 /* ============================================================
@@ -104,14 +133,64 @@ function metaOf(html, key) {
   return unescapeHtml(tag.match(/content=["']([^"']*)["']/i)?.[1] || "") || null;
 }
 
+/* 判断响应是不是"反爬挑战页"（Cloudflare / 人机校验）。
+   这类页面返回 403 或 200，但正文只有 "Just a moment..." 之类的空壳，
+   抓下来也没内容可用。*/
+function looksLikeChallenge(html) {
+  if (!html) return false;
+  const head = html.slice(0, 4000).toLowerCase();
+  return (
+    head.includes("just a moment") ||
+    head.includes("cf-browser-verification") ||
+    head.includes("cf_chl_opt") ||
+    head.includes("enable javascript and cookies") ||
+    head.includes("attention required") ||
+    head.includes("checking your browser") ||
+    head.includes("ddos-guard") ||
+    head.includes("_incapsula_resource")
+  );
+}
+
 async function scrape(url) {
   const res = await fetchTimeout(url, { headers: { Accept: "text/html" } });
-  if (!res.ok) throw new Error(`目标站返回 HTTP ${res.status}`);
+
+  /* 目标站被反爬拦下时，不要直接失败。
+     这里降级：只留域名，让 AI 靠域名判断是什么站。
+     （模型换了也没用 —— 403 发生在抓取阶段，AI 还没被调用） */
+  if (!res.ok) {
+    const blocked = res.status === 403 || res.status === 429 || res.status === 503;
+    if (!blocked) throw new Error(`目标站返回 HTTP ${res.status}`);
+    let host = "";
+    try { host = new URL(url).hostname.replace(/^www\./, ""); } catch {}
+    return {
+      inputUrl: url, finalUrl: url,
+      origin: (() => { try { return new URL(url).origin; } catch { return ""; } })(),
+      host,
+      title: null, desc: null, bodyText: "",
+      siteName: host,
+      iconCandidates: host ? [`https://${host}/favicon.ico`] : [],
+      blocked: true,
+      blockedReason: `目标站返回 HTTP ${res.status}，被反爬拦截（Cloudflare 等）`,
+    };
+  }
 
   const html = Buffer.from(await res.arrayBuffer()).subarray(0, HTML_MAX).toString("utf8");
   const finalUrl = res.url || url;
   const origin = new URL(finalUrl).origin;
   const host = new URL(finalUrl).hostname.replace(/^www\./, "");
+
+  /* 有些站返回 200，但正文其实是 Cloudflare 的 "Just a moment..." 挑战页。
+     这种情况同 403 一样降级处理，只留域名给 AI 判断。 */
+  if (looksLikeChallenge(html)) {
+    return {
+      inputUrl: url, finalUrl, origin, host,
+      title: null, desc: null, bodyText: "",
+      siteName: host,
+      iconCandidates: [`https://${host}/favicon.ico`],
+      blocked: true,
+      blockedReason: "目标站返回了人机校验页（Cloudflare 等），没拿到正文",
+    };
+  }
 
   const title =
     metaOf(html, "og:title") || metaOf(html, "twitter:title") ||
@@ -391,13 +470,71 @@ const server = createServer(async (req, res) => {
 
   /* ---------- 抓取 / AI 接口 ---------- */
 
+  /* ---------- 模型列表 ---------- */
+
+  if (path === "/api/models" && req.method === "GET") {
+    try {
+      const all = await listAiModels();
+      const def =
+        all.find((m) => String(m.id).toLowerCase().includes("deepseek"))?.id ||
+        all[0]?.id ||
+        null;
+      return send(res, 200, {
+        default: def,
+        models: all.map((m) => ({ id: m.id, provider: m.provider })),
+      });
+    } catch (e) {
+      return send(res, 500, { error: e.message });
+    }
+  }
+
+  /* 探测某个模型当前是否可用（用极小的请求验证密钥和模型 id） */
+  if (path === "/api/models/check" && req.method === "POST") {
+    try {
+      const { model } = await getBody();
+      const ai = await resolveAi(model);
+      const res2 = await fetchTimeout(
+        `${ai.baseUrl.replace(/\/$/, "")}/chat/completions`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${ai.apiKey}`,
+          },
+          body: JSON.stringify({
+            model: ai.model,
+            messages: [{ role: "user", content: "hi" }],
+            max_tokens: 4,
+          }),
+        }
+      );
+      if (res2.ok) return send(res, 200, { ok: true, model: ai.model });
+      const txt = (await res2.text()).slice(0, 200);
+      return send(res, 200, {
+        ok: false,
+        model: ai.model,
+        status: res2.status,
+        reason:
+          res2.status === 401
+            ? "API 密钥无效或该模型未在当前网关开通"
+            : res2.status === 404
+            ? "该模型不存在"
+            : `HTTP ${res2.status}`,
+        detail: txt,
+      });
+    } catch (e) {
+      return send(res, 200, { ok: false, reason: e.message });
+    }
+  }
+
   if (path === "/api/analyze" && req.method === "POST") {
     try {
-      const { url: target } = await getBody();
+      const body = await getBody();
+      const target = body.url;
       if (!target) return send(res, 400, { error: "缺少 url" });
 
       const data = await readJson(SITES);
-      const ai = await resolveAi();
+      const ai = await resolveAi(body.model);
 
       console.log(`\n[分析] ${target}`);
       const scraped = await scrape(target);
@@ -457,7 +594,12 @@ const server = createServer(async (req, res) => {
           desc: scraped.desc,
           host: scraped.host,
           iconCandidates: scraped.iconCandidates,
+          /* 抓取被反爬拦截时告知前端：AI 只拿到域名，
+             条目内容置信度低，需要人工核对 */
+          blocked: !!scraped.blocked,
+          blockedReason: scraped.blockedReason || null,
         },
+        model: ai.model,
       });
     } catch (e) {
       console.error("  失败:", e.message);

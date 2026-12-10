@@ -84,19 +84,6 @@
           "popularity": 82
         },
         {
-          "id": "npm",
-          "name": "npm",
-          "url": "https://www.npmjs.com",
-          "desc": "JavaScript 包仓库",
-          "tags": [
-            "Node",
-            "包管理"
-          ],
-          "why": "JavaScript 生态的包仓库，找库、看周下载量、读 README。",
-          "addedAt": "2025-11-10",
-          "popularity": 90
-        },
-        {
           "id": "caniuse",
           "name": "Can I use",
           "url": "https://caniuse.com",

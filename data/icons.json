@@ -223,13 +223,6 @@
     "bytes": 8078,
     "source": "https://www.notion.com/front-static/logo-ios.png"
   },
-  "npm": {
-    "file": "assets/icons/npm.png",
-    "width": 24,
-    "height": 24,
-    "bytes": 3115,
-    "source": "https://cdn.simpleicons.org/npm/555555"
-  },
   "obsidian": {
     "file": "assets/icons/obsidian.png",
     "width": 180,

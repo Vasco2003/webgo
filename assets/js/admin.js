@@ -81,9 +81,10 @@ async function analyze() {
   msg.innerHTML = `<span class="spinner"></span> 正在抓取页面并调用 AI…（约 3-10 秒）`;
 
   try {
+    const model = $("#f-model")?.value || undefined;
     const r = await apiFetch("/api/analyze", {
       method: "POST",
-      body: JSON.stringify({ url }),
+      body: JSON.stringify({ url, model }),
     });
 
     LAST_META = r.meta;
@@ -101,6 +102,19 @@ async function analyze() {
         <span>${escapeHtml(r.icon?.reason || "未知原因")}，发布后会显示首字母色块</span>`;
     }
     box.hidden = false;
+
+    // 抓取被反爬拦截时给出明确提示（不是模型的问题）
+    const note = $("#blocked-note");
+    if (note) {
+      if (r.meta?.blocked) {
+        note.innerHTML = `<svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-x"></use></svg>
+          <span><strong>抓取被目标站拦截</strong>：${escapeHtml(r.meta.blockedReason || "")}。
+          内容只靠域名让 AI 推断，请重点核对分类和描述。换模型无效 —— 拦截发生在抓取阶段。</span>`;
+        note.hidden = false;
+      } else {
+        note.hidden = true;
+      }
+    }
 
     $("#step-preview").hidden = false;
     msg.textContent = "";
@@ -356,6 +370,8 @@ async function init() {
 
   $("#btn-analyze").addEventListener("click", analyze);
   $("#btn-publish").addEventListener("click", publish);
+  $("#btn-check-model")?.addEventListener("click", checkModel);
+  initModels();
 
   $("#new-url").addEventListener("keydown", (e) => {
     if (e.key === "Enter") analyze();
@@ -385,3 +401,64 @@ async function init() {
 }
 
 document.addEventListener("DOMContentLoaded", init);
+
+
+/* ============================================================
+   模型切换
+   ------------------------------------------------------------
+   不同模型对同一站点的判定可能不同，某些模型在网关下还可能不可用。
+   这里列出 models.json 里的全部模型，并支持单独测试可用性。
+   ============================================================ */
+
+const MODEL_KEY = "webgo-model";
+
+async function initModels() {
+  const sel = $("#f-model");
+  if (!sel) return;
+  try {
+    const r = await apiFetch("/api/models");
+    sel.innerHTML = r.models
+      .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.id)}</option>`)
+      .join("");
+    // 记住上次选择
+    const saved = localStorage.getItem(MODEL_KEY);
+    const want = saved && r.models.some((m) => m.id === saved) ? saved : r.default;
+    if (want) sel.value = want;
+    sel.addEventListener("change", () => {
+      localStorage.setItem(MODEL_KEY, sel.value);
+      $("#model-state").textContent = "";
+      $("#model-state").className = "model-state";
+    });
+  } catch (e) {
+    sel.innerHTML = `<option>读取失败</option>`;
+    console.warn("模型列表读取失败:", e.message);
+  }
+}
+
+async function checkModel() {
+  const sel = $("#f-model");
+  const st = $("#model-state");
+  if (!sel || !st) return;
+  const btn = $("#btn-check-model");
+  btn.disabled = true;
+  st.className = "model-state busy";
+  st.textContent = "测试中…";
+  try {
+    const r = await apiFetch("/api/models/check", {
+      method: "POST",
+      body: JSON.stringify({ model: sel.value }),
+    });
+    if (r.ok) {
+      st.className = "model-state ok";
+      st.textContent = "可用";
+    } else {
+      st.className = "model-state bad";
+      st.textContent = "不可用：" + (r.reason || "未知原因");
+    }
+  } catch (e) {
+    st.className = "model-state bad";
+    st.textContent = "测试失败：" + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
