@@ -155,35 +155,78 @@ async function scrape(url) {
    ============================================================ */
 
 function buildPrompt(s, categories) {
-  return `为下面这个网站生成一条资源导航站的收录条目，只输出 JSON。
+  const NL = String.fromCharCode(10);
+  // 分类说明由数据驱动：categories 里每个分类自带 desc，不再硬编码
+  const list = categories
+    .map((c) => `- ${c.id}｜${c.name}：${c.desc || "(无说明)"}`)
+    .join(String.fromCharCode(10));
 
-网址：${s.inputUrl}
-域名：${s.host}
-${s.title ? `页面标题：${s.title}` : ""}
-${s.siteName ? `站点名：${s.siteName}` : ""}
-${s.desc ? `页面描述：${s.desc}` : ""}
-${s.bodyText ? `\n页面正文摘录：\n${s.bodyText}` : ""}
+  return `你是资源导航站的分类编辑。请把下面这个网站归入最合适的分类，并生成条目。只输出 JSON。
 
-分类（只能选一个，填 id）：
-${categories.map((c) => `- ${c.id}：${c.name} —— ${c.desc || ""}`).join("\n")}
+【网址】${s.inputUrl}
+【域名】${s.host}
+${s.title ? `【页面标题】${s.title}` : ""}
+${s.siteName ? `【站点名】${s.siteName}` : ""}
+${s.desc ? `【页面描述】${s.desc}` : ""}
+${s.bodyText ? `${NL}【页面正文摘录】${NL}${s.bodyText}` : ""}
 
-分类含义：
-- dev：写代码、调试、查文档、版本控制、包管理
-- design：配色、字体、图标、插画、图片素材、界面设计
-- learn：课程、教程、路线图、练习题、技术书
-- deploy：把网站或应用发布到线上、云服务
-- toolbox：绘图、压缩、格式转换、JSON 处理、截图等日常小工具
+【可选分类】
+${list}
 
-输出字段：
+【怎么选分类】
+先问自己：用户打开这个网站，主要动机是什么？
+
+1. 先判断它是不是「干活用的」还是「生活/娱乐用的」：
+   - 写代码、查文档、部署上线、做设计 → 前面几个技术分类
+   - 吃饭出行、看片追剧、查资料、好玩 → 后面的生活/娱乐/趣味分类
+
+2. 技术类之间怎么分：
+   - 写代码/调试/查文档/版本控制/包管理 → 开发工具
+   - 配色/字体/图标/图片素材/界面设计 → 设计资源
+   - 课程/教程/路线图/练习题/技术书 → 学习成长
+   - 发布上线/云服务/托管 → 部署托管
+   - 和内容无关的通用小工具（压缩/转格式/截图/转录/笔记） → 效率工具
+
+3. 关键：**不要因为网站"和电脑有关"就归到开发工具**。
+   - 视频站、影视评分站、音乐站 → 影视娱乐，哪怕内容里讲编程
+   - 知识问答、生活服务、健康、食谱、旅游 → 生活实用
+   - 没有实用目的、纯娱乐或猎奇 → 有意思
+   - 通用笔记/知识库（如 Obsidian、Notion） → 效率工具，不是开发工具
+
+4. 判断时以「网站本身是干什么的」为准，不要被页面上的技术词汇带偏。
+   比如 B 站首页会提到"编程""技术区"，但它是视频站 → 影视娱乐。
+
+【输出字段】
 - name：简洁名称，保留官方原名
-- desc：一句话描述，15-22 字，说清"解决什么问题"
-- why：为什么值得收录，40-60 字，要具体，讲清比同类好在哪，不要"很好用"这类空话
-- tags：2-4 个中文标签数组
-- category：上面的 id 之一
-- popularity：0-100 整数，推荐度。通用必备 85+，小众有用 60-75
+- desc：一句话描述，15-22 字，说清"解决什么问题"或"提供什么"
+- why：为什么值得收录，40-60 字，具体，讲清比同类好在哪，不要"很好用"这类空话
+- tags：2-4 个中文标签，每个 2-5 字
+- category：从上面【可选分类】里选一个 id，必须完全匹配
+- popularity：0-100 整数。通用必备 85+，好用 70-85，小众有用 55-70
 
-只输出 JSON，不要 markdown 代码块：
+只输出 JSON，不要 markdown 代码块，不要任何解释：
 {"name":"","desc":"","why":"","tags":[],"category":"","popularity":80}`;
+}
+
+/** 校验 AI 返回的分类是否合法；不合法就按名称模糊匹配，再不行报错 */
+function normalizeCategory(raw, categories) {
+  const v = String(raw || "").trim().toLowerCase();
+  if (!v) return null;
+
+  // 1) id 精确
+  if (categories.some((c) => c.id === v)) return v;
+
+  // 2) 中文名精确
+  const byName = categories.find((c) => c.name === raw);
+  if (byName) return byName.id;
+
+  // 3) 包含匹配（AI 可能返回 "开发工具" 或 "dev 开发工具"）
+  const byFuzzy = categories.find(
+    (c) => v.includes(c.id) || String(raw).includes(c.name)
+  );
+  if (byFuzzy) return byFuzzy.id;
+
+  return null;
 }
 
 async function askAi(ai, prompt) {
@@ -341,7 +384,18 @@ const server = createServer(async (req, res) => {
       console.log(`  抓取: "${(scraped.title || "").slice(0, 50)}" 正文 ${scraped.bodyText.length} 字`);
 
       const entry = await askAi(ai, buildPrompt(scraped, data.categories));
-      console.log(`  AI: ${entry.name} / ${entry.category} / ${entry.popularity}`);
+      console.log(`  AI 原始分类: ${entry.category}`);
+
+      const catId = normalizeCategory(entry.category, data.categories);
+      if (!catId) {
+        console.log(`  分类不合法，拒绝: ${entry.category}`);
+        return send(res, 422, {
+          error: `AI 返回了不存在的分类「${entry.category}」，请重试或手动指定`,
+        });
+      }
+      entry.category = catId;
+      const catName = data.categories.find((c) => c.id === catId)?.name || catId;
+      console.log(`  已归入: ${catId}（${catName}） | ${entry.name} | ${entry.popularity}`);
 
       // 预检图标：分析阶段就告诉用户能不能抓到
       let iconPreview = null;
