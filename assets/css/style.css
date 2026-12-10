@@ -1881,12 +1881,12 @@ body.home-page {
   position: fixed;
   z-index: 45;
   left: 50%;
-  /* top / width 全部由 JS 每帧写入（纯 scrollY 函数，无过渡）。
-     千万不要在这里加 transition —— 有任何缓动都会和滚动错位。 */
-  top: 50vh;
-  transform: translateX(-50%);
+  /* top / transform / width 全部由 JS 每帧写入（纯 scrollY 函数，无过渡）。
+     这里只给个兜底值；千万不要加 transition —— 任何缓动都会和滚动错位。 */
+  top: 0;
+  transform: translateX(-50%) translateY(50vh);
   width: min(520px, calc(100vw - 2rem));
-  will-change: top, width;
+  will-change: transform, width;
   pointer-events: auto;
 }
 
@@ -2008,3 +2008,38 @@ body.home-page {
   transform: translateX(-4px);
   transition: opacity 0.28s ease, transform 0.28s ease;
 }
+
+
+/* ============================================================
+   搜索栏停靠衬条
+   ------------------------------------------------------------
+   搜索栏 fixed 停在 topbar 下方后，长页面内容会从它背后滑过，
+   浮框四周露出文字，很乱。
+   这里铺一条满宽实底条，把穿过区域整条盖住 ——
+   视觉上等同一条二级 header，内容干净地在它下面滚。
+   ============================================================ */
+
+.search-shroud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* 顶栏 + 停靠区高度 */
+  /* 顶栏 64 + 搜索栏停靠区(76..122) + 底部 22px 缓冲，
+     避免内容文字紧贴衬条底边露出半截 */
+  height: calc(var(--topbar-h) + 88px);
+  z-index: 44;                 /* 在搜索栏(45)之下、内容之上 */
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, visibility 0.18s;
+}
+.search-shroud.on {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 顶栏本身已经是实底，衬条只补它下面那段，接缝去掉 */
+.search-shroud.on + .floating-search { --docked: 1; }

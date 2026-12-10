@@ -225,6 +225,7 @@ function initCoverScroll() {
   const screen2 = document.getElementById("screen-2");
   const search = document.getElementById("floating-search");
   const brand = document.querySelector(".topbar .brand");
+  const shroud = document.getElementById("search-shroud");
   if (!hero) return;
 
   /* ============================================================
@@ -246,8 +247,28 @@ function initCoverScroll() {
   const W_START = 520;
   const W_END = 440;
 
-  // 初始位置：视口中线；终点：顶栏下方
-  const startTop = () => window.innerHeight / 2 - H_START / 2;
+  // 初始位置：对准封面里 .hero-search-slot 这个占位槽的中心
+  // （之前写成「视口中线」，但标题是内容居中排的，槽位并不在正中，
+  //   结果搜索栏一开始就压在 h1 上）
+  /* 槽位的文档流位置。
+     不能用 getBoundingClientRect() + scrollY —— 因为 .hero-copy 上有
+     transform: translateY(--hp * -28vh)，封面淡出时它会跟着上移，
+     测出来的起点每帧都在漂，斜率就不是 -1 了（实测会变成 1.3 倍）。
+     改用 offsetTop 链：那是布局位置，完全不受 transform 影响。 */
+  const slot = document.querySelector(".hero-search-slot");
+  const layoutTop = (el) => {
+    let y = 0, node = el;
+    while (node) {
+      y += node.offsetTop || 0;
+      node = node.offsetParent;
+    }
+    return y;
+  };
+  const startTop = () => {
+    if (!slot) return window.innerHeight / 2 - H_START / 2;
+    const sh = parseInt(getComputedStyle(slot).height, 10) || H_START;
+    return layoutTop(slot) + sh / 2 - H_START / 2;
+  };
   const endTop = TOPBAR + GAP;  // 64 + 12 = 76
 
   // 搜索栏要走的总距离 = 这段距离内页面要滚动的距离
@@ -274,9 +295,8 @@ function initCoverScroll() {
       // 一次函数：top = start + (end - start) * t，斜率天然 -1
       const top = startTop() + (endTop - startTop()) * t;
       const w = W_START + (W_END - W_START) * t;
-      // CSS 的 top 基准是 50vh（盒子顶）。位移量 = 目标top - 基准，再补上居中偏移。
-      const base = window.innerHeight / 2;
-      search.style.transform = `translateX(-50%) translateY(${top - base}px)`;
+      // CSS 基准是 top:0，所以 translateY 直接等于目标 top
+      search.style.transform = `translateX(-50%) translateY(${top}px)`;
       search.style.width = w + "px";
     }
 
@@ -285,6 +305,9 @@ function initCoverScroll() {
     document.documentElement.style.setProperty("--hp", String(Math.round(coverP * 300) / 300));
 
     if (brand) brand.style.opacity = t > 0.5 ? "1" : "0.28";
+
+    // 搜索栏停靠后铺满宽衬条，避免长页面内容从浮框四周穿过
+    if (shroud) shroud.classList.toggle("on", t >= 0.999);
 
     // 第二屏顶部留白随搜索栏位置实时对齐（避免遮挡）
     if (screen2) screen2.style.paddingTop = reserve() + "px";
