@@ -357,10 +357,16 @@ mark {
   position: sticky;
   top: 0;
   z-index: 50;
-  display: flex;
+  isolation: isolate;
+  /* 三列网格：左右两列等分剩余空间，中间列固定居中。
+     关键是用 1fr 1fr 让 brand 与 nav 各占一半宽度 ——
+     否则导航(621px)远宽于 brand(112px)，中间列会被挤到左边，
+     搜索框看着就偏左。 */
+  display: grid;
+  /* 中间列给固定上下限，左右两列等分剩余空间保证真居中 */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 460px) minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
   height: 64px;
   padding: 0 clamp(1rem, 4vw, 1.5rem);
   background: var(--surface-1);
@@ -393,7 +399,15 @@ mark {
 .topnav {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.15rem;
+  min-width: 0;
+  /* 导航项不换行、不收缩 —— 换行会把顶栏撑高，导致搜索框垂直偏心 */
+  flex-wrap: nowrap;
+}
+.topnav > * {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 .topnav a {
   display: inline-flex;
@@ -1946,19 +1960,28 @@ body.home-page {
    好处：它在两屏都处于同一位置，不存在"什么时候飞过去"的问题。
    ============================================================ */
 
+/* 顶栏搜索框：位于 grid 中间列，在列内水平居中、垂直居中。
+   不用绝对定位 —— 那样会和右侧宽导航重叠
+   （导航 621px 从 x=771 起，绝对居中的 460px 搜索框会压上去）。 */
 .topbar-search {
-  flex: 1 1 auto;
-  display: flex;
-  justify-content: center;
-  min-width: 0;
+  width: 100%;
   max-width: 460px;
-  margin: 0 auto;
-  padding: 0 clamp(0.5rem, 2vw, 1.5rem);
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
+/* 容器高度由输入框决定，避免被绝对定位的 hint / icon 撑高导致垂直偏移 */
 .topbar-search .search-wrap {
   position: relative;
+  display: block;
   width: 100%;
+  height: 42px;
+  line-height: 0;
+  /* 覆盖全局 .search-wrap 的 margin: 0 auto 1.15rem —— 那个下边距
+     是给页面内搜索用的留白，在顶栏里会把容器撑高 18px 导致垂直偏心 */
+  margin: 0;
 }
 
 .topbar-search #search {
@@ -2083,7 +2106,10 @@ body.home-page {
 
 /* ---------- 两态切换 ---------- */
 
-/* 封面态（默认）：顶栏搜索框让位，封面搜索框可用 */
+/* 封面态（默认）：顶栏搜索框让位，封面搜索框可用。
+   注意：隐藏态必须保留 translate(-50%, -50%)，
+   之前写成 transform: translateY(-4px) 把居中位移覆盖掉了，
+   导致它在顶栏里偏上 10px、并和左侧对齐错位。 */
 body:not(.on-content) .topbar-search {
   opacity: 0;
   visibility: hidden;

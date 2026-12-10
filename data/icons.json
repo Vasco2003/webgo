@@ -76,6 +76,13 @@
     "bytes": 28548,
     "source": "https://cdn.simpleicons.org/dribbble/555555"
   },
+  "emojimix": {
+    "file": "assets/icons/emojimix.png",
+    "width": 180,
+    "height": 180,
+    "bytes": 11513,
+    "source": "https://emojimix.app/wp-content/uploads/2022/04/cropped-inicio-180x180.png"
+  },
   "excalidraw": {
     "file": "assets/icons/excalidraw.webp",
     "width": 64,
