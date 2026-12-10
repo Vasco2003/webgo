@@ -222,73 +222,52 @@ function initRecentTracking(data) {
 
 function initCoverScroll() {
   const hero = document.getElementById("hero");
+  const screen2 = document.getElementById("screen-2");
   if (!hero) return;
 
-  hero.classList.add("cover");
-
   const root = document.documentElement;
-  const topbarSearch = document.getElementById("topbar-search");
-  const compactInput = document.getElementById("search-compact");
 
-  // 收缩完成的滚动距离：一个视口高度就够（封面正好滚出屏幕）
-  const range = () => Math.max(320, window.innerHeight * 0.9);
+  // 两屏间距 = 封面高度，用来算进度
+  const getRange = () => {
+    const r = hero.getBoundingClientRect();
+    return Math.max(1, r.height);
+  };
 
   let ticking = false;
   let lastP = -1;
-  let rafId = 0;
 
   const apply = () => {
     ticking = false;
+    const range = getRange();
+    const y = window.scrollY || window.pageYOffset;
 
-    // 用 hero 相对视口的位置算，而不是 scrollY
-    // 这样即使页面有其他滚动容器也不会错
-    const rect = hero.getBoundingClientRect();
-    const vh = window.innerHeight;
-    // hero 顶部滚出多少 => 进度
-    const scrolled = Math.max(0, -rect.top);
-    const p = Math.min(1, scrolled / range());
-
-    const rounded = Math.round(p * 200) / 200; // 0.005 精度足够，减少写入
+    // 进度：0 = 停在封面，1 = 停在第二屏
+    const p = Math.min(1, Math.max(0, y / range));
+    const rounded = Math.round(p * 300) / 300;
     if (rounded === lastP) return;
     lastP = rounded;
 
     root.style.setProperty("--hp", String(rounded));
 
-    if (topbarSearch) {
-      const show = rounded > 0.6;
-      if (show && topbarSearch.hidden) {
-        topbarSearch.hidden = false;
-        requestAnimationFrame(() => topbarSearch.classList.add("visible"));
-      } else if (!show && !topbarSearch.hidden) {
-        topbarSearch.classList.remove("visible");
-        clearTimeout(topbarSearch._t);
-        topbarSearch._t = setTimeout(() => {
-          if (!topbarSearch.classList.contains("visible")) topbarSearch.hidden = true;
-        }, 220);
-      }
+    // 第二屏的卡片随进度微微上浮，和封面衔接
+    if (screen2) {
+      screen2.style.transform = `translateY(${(1 - rounded) * 18}px)`;
+      screen2.style.opacity = String(0.55 + 0.45 * rounded);
     }
   };
 
   const onScroll = () => {
     if (ticking) return;
     ticking = true;
-    rafId = requestAnimationFrame(apply);
+    requestAnimationFrame(apply);
   };
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll, { passive: true });
   apply();
 
-  // 顶栏搜索同步到主搜索
-  if (compactInput) {
-    compactInput.addEventListener("input", (e) => {
-      const main = document.getElementById("search");
-      if (main) {
-        main.value = e.target.value;
-        main.dispatchEvent(new Event("input", { bubbles: true }));
-      }
-    });
-  }
+  // 键盘：空格 / PageDown 直接切屏（scroll-snap 会处理，这里只保证进度同步）
+  // 方向键上下也交给原生
 
   // 卡片首次进入视口时浮现
   const io = new IntersectionObserver(
