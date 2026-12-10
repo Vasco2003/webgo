@@ -715,6 +715,21 @@
       "desc": "没有实用目的、纯粹消磨时间的小站：恶搞、猎奇、互动玩具、治愈系",
       "sites": [
         {
+          "id": "emojimix",
+          "name": "Emojimix",
+          "url": "https://emojimix.app",
+          "desc": "在线合并两个 emoji，生成专属新表情并下载",
+          "tags": [
+            "Emoji",
+            "在线工具",
+            "表情合成",
+            "趣味生成"
+          ],
+          "why": "接入 Google Emoji Kitchen 视觉方案，选两个表情两秒内合成超三万种混搭结果，支持随机生成与下载，比 Gboard 更快更易用。",
+          "addedAt": "2026-12-10",
+          "popularity": 68
+        },
+        {
           "id": "apod",
           "name": "NASA 每日一图",
           "url": "https://apod.nasa.gov",
