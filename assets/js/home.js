@@ -292,6 +292,8 @@ function initCoverScroll() {
     const onContent = target === 1;
     root.style.setProperty("--hp", onContent ? "1" : "0");
     if (screen2) screen2.style.paddingTop = "";
+    // 搜索框双态切换：封面态用 .hero-search，内容态用顶栏那个
+    document.body.classList.toggle("on-content", onContent);
   };
 
   /* 用户手动滚动（拖滚动条 / 键盘 / 惯性）后，把状态对齐到实际位置 */
@@ -470,11 +472,31 @@ async function init() {
   matchMedia("(min-width: 1081px)").addEventListener("change", () => renderHot(data));
 
   const search = $("#search");
-  search.addEventListener("input", (e) => {
-    const query = e.target.value.trim();
+  const searchCover = $("#search-cover-input");
+
+  // 两个搜索框共用同一套逻辑，输入内容互相同步
+  const onSearchInput = (value) => {
+    const query = value.trim();
     renderSearch(data, query);
     if (updateRail) updateRail(query);
+  };
+
+  search.addEventListener("input", (e) => {
+    if (searchCover) searchCover.value = e.target.value;
+    onSearchInput(e.target.value);
   });
+
+  if (searchCover) {
+    searchCover.addEventListener("input", (e) => {
+      search.value = e.target.value;
+      onSearchInput(e.target.value);
+    });
+    searchCover.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target.value.trim()) {
+        location.href = `search.html?q=${encodeURIComponent(e.target.value.trim())}`;
+      }
+    });
+  }
 
   // 回车 / 点击结果 → 跳到独立搜索页（可分享链接）
   search.addEventListener("keydown", (e) => {
@@ -483,14 +505,16 @@ async function init() {
     }
   });
 
-  // 按 "/" 聚焦搜索，Esc 清空
+  // 按 "/" 聚焦当前可见的搜索框，Esc 清空
   document.addEventListener("keydown", (e) => {
-    if (e.key === "/" && document.activeElement !== search) {
+    if (e.key === "/" && document.activeElement !== search && document.activeElement !== searchCover) {
       e.preventDefault();
-      search.focus();
+      const visible = document.body.classList.contains("on-content") || !searchCover ? search : searchCover;
+      visible.focus();
     }
-    if (e.key === "Escape" && document.activeElement === search) {
+    if (e.key === "Escape" && (document.activeElement === search || document.activeElement === searchCover)) {
       search.value = "";
+      if (searchCover) searchCover.value = "";
       renderSearch(data, "");
       if (updateRail) updateRail("");
     }
