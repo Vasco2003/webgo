@@ -235,6 +235,36 @@
       "desc": "系统学一门技术：课程、教程、学习路线、练习题、技术书",
       "sites": [
         {
+          "id": "site-mxheejzu",
+          "name": "编程导航",
+          "url": "https://www.codefather.cn",
+          "desc": "提供零基础编程学习路线与企业级项目实战教程",
+          "tags": [
+            "学习路线",
+            "程序员社区",
+            "编程学习",
+            "项目实战"
+          ],
+          "why": "汇集100多条最新学习路线和50多个Java、AI、前端等项目实战，配套求职面经与交流社区，比零散教程更有体系，覆盖从入门到求职的完整路径。",
+          "addedAt": "2026-12-10",
+          "popularity": 78
+        },
+        {
+          "id": "site-mxhecrn6",
+          "name": "面试鸭",
+          "url": "https://www.mianshiya.com",
+          "desc": "程序员面试刷题题库，覆盖多语言大厂真题与题解",
+          "tags": [
+            "刷题",
+            "求职",
+            "程序员",
+            "面试题库"
+          ],
+          "why": "收录10000+道2026最新Java、前端、Python等大厂面试真题及详细题解，按语言和公司分类，还有刷题路线与真实面经，比零散面经更系统，适合校招社招备考。",
+          "addedAt": "2026-12-10",
+          "popularity": 78
+        },
+        {
           "id": "rust-book",
           "name": "Rust 程序设计语言",
           "url": "https://kaisery.github.io/trpl-zh-cn",
