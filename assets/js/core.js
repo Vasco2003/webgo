@@ -709,21 +709,14 @@ export function initNavCollapse() {
       keep = i + 1;
     }
 
-    if (keep >= widths.length) {
-      /* 全放得下，但还要兜底确认真的不溢出。
-         极窄屏下预算公式用的 gap 数量和真实布局可能有偏差，
-         这里用一次实际测量兜底：若仍溢出，强行折叠到不溢出为止。 */
-      if (bar.scrollWidth <= bar.clientWidth + 1) return;
-      keep = widths.length;
-      while (keep > 0 && bar.scrollWidth > bar.clientWidth + 1) {
-        keep--;
-        const el = links[keep];
-        if (el && el.parentElement) el.remove();
-        more.hidden = false;
-        if (bar.scrollWidth <= bar.clientWidth + 1) break;
-      }
-      const rest = links.slice(keep);
-      menu.innerHTML = rest
+    /* 统一收尾：foldFrom(n) 把第 n 项及之后的收进菜单。
+       无论走公式估算还是实测兜底，都从这里落地。 */
+    const foldFrom = (n) => {
+      const gone = Array.from(wrap.querySelectorAll("a")).slice(n);
+      for (const el of gone) el.remove();
+      if (!gone.length) return;
+      more.hidden = false;
+      menu.innerHTML = gone
         .map(
           (el) =>
             `<a href="${el.getAttribute("href")}"${
@@ -731,21 +724,35 @@ export function initNavCollapse() {
             }>${el.innerHTML}</a>`
         )
         .join("");
-      if (rest.length) more.hidden = false;
+    };
+
+    /* 实测校验：真的溢出了就继续往后折，直到不溢出。
+       forceLayout 保证读到的是最新宽度。 */
+    const overflowNow = () => {
+      void bar.offsetWidth;
+      return bar.scrollWidth > bar.clientWidth + 1 ||
+        document.documentElement.scrollWidth > document.documentElement.clientWidth;
+    };
+
+    if (keep >= widths.length) {
+      // 公式说放得下，但用实测再确认（线上首屏渲染顺序不同，公式会失准）
+      if (!overflowNow()) return;
+      let n = wrap.querySelectorAll("a").length;
+      while (n > 0 && overflowNow()) {
+        n--;
+        foldFrom(n);
+      }
       return;
     }
 
-    const removed = links.slice(keep);
-    for (const el of removed) el.remove();
-    more.hidden = false;
-    menu.innerHTML = removed
-      .map(
-        (el) =>
-          `<a href="${el.getAttribute("href")}"${
-            el.classList.contains("active") ? ' class="active"' : ""
-          }>${el.innerHTML}</a>`
-      )
-      .join("");
+    foldFrom(keep);
+
+    // 折完再实测一次，仍溢出就继续折（公式可能低估了）
+    let n = wrap.querySelectorAll("a").length;
+    while (n > 0 && overflowNow()) {
+      n--;
+      foldFrom(n);
+    }
   };
 
   let raf = 0;
