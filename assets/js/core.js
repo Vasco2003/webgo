@@ -698,20 +698,18 @@ export function initNavCollapse() {
     /* 逐项累加。需要留出折叠按钮的位置：
        如果后面还有项要折叠，就得给 ⋯ 按钮腾 34px。 */
     let acc = 0;
-    let keep = widths.length;
+    let keep = 0;
     for (let i = 0; i < widths.length; i++) {
       const add = widths[i] + (i > 0 ? itemGap : 0);
       const remaining = widths.length - (i + 1);
       const reserve = remaining > 0 ? moreBtnW + itemGap : 0;
-      if (acc + add + reserve > navBudget) {
-        keep = i;
-        break;
-      }
+      // 预算为负（极窄屏）时必然在这里就 break，keep 保持 0 -> 全部折叠
+      if (acc + add + reserve > navBudget) break;
       acc += add;
+      keep = i + 1;
     }
 
     if (keep >= widths.length) return;      // 全放得下
-    if (keep <= 0 && widths.length > 0) keep = 0;
 
     const removed = links.slice(keep);
     for (const el of removed) el.remove();
