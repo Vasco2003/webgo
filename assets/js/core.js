@@ -327,8 +327,6 @@ export function initFavButtons() {
 /* ---------- 主题 ---------- */
 
 const THEME_KEY = "webgo-theme";
-// 三态循环：浅色 -> 深色 -> 摄影 -> 浅色
-const THEME_CYCLE = ["light", "dark", "photo"];
 
 const prefersDark = () => matchMedia("(prefers-color-scheme: dark)").matches;
 
@@ -337,16 +335,18 @@ const currentTheme = () =>
 
 export function applyStoredTheme() {
   const saved = localStorage.getItem(THEME_KEY);
-  if (saved === "light" || saved === "dark" || saved === "photo") {
+  if (saved === "light" || saved === "dark") {
     document.documentElement.dataset.theme = saved;
+  } else if (saved) {
+    // 清理已下线主题留下的旧值（如 photo），避免卡在无效主题上
+    localStorage.removeItem(THEME_KEY);
+    delete document.documentElement.dataset.theme;
   }
   syncThemeButton();
 }
 
 export function toggleTheme() {
-  const cur = currentTheme();
-  const i = THEME_CYCLE.indexOf(cur);
-  const next = THEME_CYCLE[(i + 1) % THEME_CYCLE.length];
+  const next = currentTheme() === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = next;
   localStorage.setItem(THEME_KEY, next);
   syncThemeButton();
@@ -355,16 +355,9 @@ export function toggleTheme() {
 function syncThemeButton() {
   const btn = document.querySelector("[data-theme-toggle]");
   if (!btn) return;
-  const cur = currentTheme();
-  // 图标语义：当前是浅色 -> 月亮（去深色）；深色 -> 相机（去摄影）；摄影 -> 太阳（回浅色）
-  const map = { light: "moon", dark: "sun", photo: "sun" };
-  btn.innerHTML = icon(map[cur] || "moon");
-  const label = {
-    light: "切换到深色模式",
-    dark: "切换到摄影主题",
-    photo: "切换到浅色模式",
-  };
-  btn.setAttribute("aria-label", label[cur] || "切换主题");
+  const dark = currentTheme() === "dark";
+  btn.innerHTML = icon(dark ? "sun" : "moon");
+  btn.setAttribute("aria-label", dark ? "切换到浅色模式" : "切换到深色模式");
 }
 
 /* ---------- Toast ---------- */
