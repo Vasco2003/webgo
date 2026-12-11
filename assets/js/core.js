@@ -529,7 +529,6 @@ export function initChrome() {
   initShortcuts();
   initPrefetch();
   initAdminEntry();
-  initNavCollapse();
 }
 
 /* ---------- 管理台入口（仅本地） ----------
@@ -603,10 +602,15 @@ function initBackToTop() {
  *       用实测宽度而不是写死断点，这样改字号/改项数都不用调阈值。
  */
 
+let navCollapseReady = false;
+
 export function initNavCollapse() {
   const wrap = document.getElementById("topnav-links");
   const more = document.getElementById("topnav-more");
   if (!wrap || !more) return;
+  // 幂等：模块加载时已自启动过一次，避免重复绑事件
+  if (navCollapseReady) return;
+  navCollapseReady = true;
 
   const btn = more.querySelector(".topnav-more-btn");
   const menu = more.querySelector(".topnav-more-menu");
@@ -783,7 +787,27 @@ export function initNavCollapse() {
 
   // 字体加载完宽度会变，强制重算
   if (document.fonts?.ready) document.fonts.ready.then(schedule).catch(() => {});
-  // 兜底：布局稳定后再算两遍（首屏异步渲染的站点数据也会改变固定区宽度）
-  setTimeout(schedule, 300);
+  // 兜底：布局稳定后再算几遍（首屏异步渲染的站点数据也会改变固定区宽度）
+  setTimeout(schedule, 100);
+  setTimeout(schedule, 400);
   setTimeout(schedule, 1200);
+}
+
+/* 导航折叠必须尽早生效 —— 它挂在 initChrome 里的话，
+   要等整个 init() 流程（含数据 fetch）跑完，实测线上 375px 下
+   要 2.5 秒后才折叠，期间用户会看到导航全展开 + 横向滚动。
+   所以直接在模块加载时启动，DOM 就绪就跑。 */
+if (typeof document !== "undefined") {
+  const bootNav = () => {
+    try {
+      initNavCollapse();
+    } catch (e) {
+      console.warn("导航折叠初始化失败:", e.message);
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootNav, { once: true });
+  } else {
+    bootNav();
+  }
 }
