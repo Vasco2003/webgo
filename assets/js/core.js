@@ -660,9 +660,16 @@ export function initNavCollapse() {
     return 160;
   };
 
+  let laying = false;
+
   const layout = () => {
+    // 防重入：ResizeObserver 会在 layout 改写 DOM 时再次触发，
+    // 若不加保护，restore() 与折叠会互相打断，最终停在「全展开」状态
+    if (laying) return;
+    laying = true;
+
     const bar = wrap.closest(".topbar");
-    if (!bar) return;
+    if (!bar) { laying = false; return; }
 
     restore();
 
@@ -740,12 +747,13 @@ export function initNavCollapse() {
 
     if (keep >= widths.length) {
       // 公式说放得下，但用实测再确认（线上首屏渲染顺序不同，公式会失准）
-      if (!overflowNow()) return;
+      if (!overflowNow()) { laying = false; return; }
       let n = wrap.querySelectorAll("a").length;
       while (n > 0 && overflowNow()) {
         n--;
         foldFrom(n);
       }
+      laying = false;
       return;
     }
 
@@ -757,12 +765,23 @@ export function initNavCollapse() {
       n--;
       foldFrom(n);
     }
+
+    laying = false;
   };
 
   let raf = 0;
+  let pendingRetry = false;
   const schedule = () => {
+    // layout 正在跑：记下来，等它结束再补一次（不能直接丢，否则状态可能是旧的）
+    if (laying) { pendingRetry = true; return; }
     cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(layout);
+    raf = requestAnimationFrame(() => {
+      layout();
+      if (pendingRetry) {
+        pendingRetry = false;
+        schedule();
+      }
+    });
   };
 
   layout();
