@@ -722,8 +722,13 @@ export function initNavCollapse() {
 
     /* 统一收尾：foldFrom(n) 把第 n 项及之后的收进菜单。
        无论走公式估算还是实测兜底，都从这里落地。 */
+    /* 一锤定音：保留前 n 项，其余全部收进菜单。
+       每次都从 restore 后的完整状态重算，避免多次调用时叠加出错
+       （曾出现 460px 下只剩 3/6 项——被折叠两次的项丢了）。 */
     const foldFrom = (n) => {
-      const gone = Array.from(wrap.querySelectorAll("a")).slice(n);
+      restore();
+      const all = Array.from(wrap.querySelectorAll("a"));
+      const gone = all.slice(n);
       for (const el of gone) el.remove();
       if (!gone.length) return;
       more.hidden = false;
