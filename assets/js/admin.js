@@ -173,6 +173,8 @@ async function commit() {
           popularity: f.popularity,
           categoryId: f.category,
           tags: f.tags,
+          // 带上分析阶段解析到的图标候选，避免提交时重新抓取（可能被反爬拦截）
+          iconCandidates: f.iconCandidates,
         },
       }),
     });

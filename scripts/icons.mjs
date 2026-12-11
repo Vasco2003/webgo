@@ -83,8 +83,33 @@ export function iconLinksFromHtml(html, baseUrl) {
   return out.map((x) => x.url);
 }
 
-/** 按候选列表 + 常见路径依次尝试 */
-export async function grabIcon(candidates, origin) {
+/**
+ * 按候选列表 + 常见路径依次尝试，最后用第三方图标服务兜底。
+ *
+ * 为什么要兜底：有些站整站被 Cloudflare 拦住（如 npmjs.com，
+ * 连 static-production.npmjs.com 的 favicon 都返回 403），
+ * 站内所有路径都拿不到。此时用第三方图标服务（它们有自己的反代与缓存）
+ * 才能取到 logo。
+ *
+ * @param {string[]} candidates 页面里解析到的 icon 链接
+ * @param {string} origin       站点 origin
+ * @param {string} [host]       纯域名，用于第三方兜底
+ */
+export async function grabIcon(candidates, origin, host) {
+  const tryFetch = async (url) => {
+    try {
+      const res = await fetchTimeout(url);
+      if (!res.ok) return null;
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (!buf.length || buf.length > MAX_BYTES) return null;
+      const info = sniffImage(buf);
+      if (!info || Math.max(info.width, info.height) < MIN_SIZE) return null;
+      return { buf, ...info, source: url };
+    } catch {
+      return null;
+    }
+  };
+
   const queue = [
     ...(candidates || []),
     origin + "/apple-touch-icon.png",
@@ -99,18 +124,22 @@ export async function grabIcon(candidates, origin) {
   for (const url of queue) {
     if (!url || seen.has(url)) continue;
     seen.add(url);
-    try {
-      const res = await fetchTimeout(url);
-      if (!res.ok) continue;
-      const buf = Buffer.from(await res.arrayBuffer());
-      if (!buf.length || buf.length > MAX_BYTES) continue;
-      const info = sniffImage(buf);
-      if (!info || Math.max(info.width, info.height) < MIN_SIZE) continue;
-      return { buf, ...info, source: url };
-    } catch {
-      continue;
+    const got = await tryFetch(url);
+    if (got) return got;
+  }
+
+  /* 第三方兜底：专治整站被反爬拦截的站点 */
+  const d = (host || "").trim().replace(/^www\./, "");
+  if (d) {
+    for (const url of [
+      `https://icon.horse/icon/${d}`,
+      `https://www.faviconextractor.com/favicon/${d}?larger=true`,
+    ]) {
+      const got = await tryFetch(url);
+      if (got) return { ...got, thirdParty: true };
     }
   }
+
   return null;
 }
 
@@ -138,7 +167,8 @@ export async function fetchIconForSite(siteUrl, candidates = [], idOverride) {
     } catch {}
   }
 
-  const got = await grabIcon(list, origin);
+  const host = new URL(siteUrl).hostname.replace(/^www\./, "");
+  const got = await grabIcon(list, origin, host);
   if (!got) return null;
 
   const id =

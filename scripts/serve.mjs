@@ -362,22 +362,66 @@ const sniff = (b) => {
   return null;
 };
 
-async function grabIcon(candidates, origin) {
-  const queue = [...candidates, origin + "/apple-touch-icon.png", origin + "/favicon.ico"];
-  const seen = new Set();
-  for (const u of queue) {
-    if (seen.has(u)) continue;
-    seen.add(u);
+/**
+ * 抓站点图标。
+ *
+ * 之前只会拼 origin + /favicon.ico，遇到 Cloudflare 全站拦截的站
+ * （如 npmjs.com，连 static-production.npmjs.com 都是 403）就必然失败。
+ *
+ * 现在分三步：
+ *   1. 页面里解析到的 <link rel=icon> 候选
+ *   2. 几个常见站内路径
+ *   3. 第三方图标服务兜底（它们自己有反代/缓存，能拿到被墙站的图标）
+ */
+async function grabIcon(candidates, origin, host) {
+  const tryFetch = async (u) => {
     try {
       const r = await fetchTimeout(u);
-      if (!r.ok) continue;
+      if (!r.ok) return null;
       const b = Buffer.from(await r.arrayBuffer());
-      if (!b.length || b.length > 200 * 1024) continue;
+      if (!b.length || b.length > 200 * 1024) return null;
       const info = sniff(b);
-      if (!info || Math.max(info.w, info.h) < 16) continue;
+      if (!info || Math.max(info.w, info.h) < 16) return null;
       return { buf: b, ...info, source: u };
-    } catch {}
+    } catch {
+      return null;
+    }
+  };
+
+  // 1 + 2：站内候选
+  const local = [];
+  for (const c of candidates) local.push(c);
+  if (origin) {
+    for (const p of [
+      "/apple-touch-icon.png",
+      "/apple-touch-icon-precomposed.png",
+      "/favicon.ico",
+      "/favicon.png",
+    ]) {
+      local.push(origin + p);
+    }
   }
+
+  const seen = new Set();
+  for (const u of local) {
+    if (seen.has(u)) continue;
+    seen.add(u);
+    const got = await tryFetch(u);
+    if (got) return got;
+  }
+
+  // 3：第三方兜底
+  const d = (host || "").trim();
+  if (d) {
+    for (const u of [
+      `https://icon.horse/icon/${d}`,
+      `https://www.faviconextractor.com/favicon/${d}?larger=true`,
+    ]) {
+      const got = await tryFetch(u);
+      if (got) return { ...got, thirdParty: true };
+    }
+  }
+
   return null;
 }
 
@@ -557,7 +601,7 @@ const server = createServer(async (req, res) => {
       // 预检图标：分析阶段就告诉用户能不能抓到
       let iconPreview = null;
       try {
-        const got = await grabIcon(scraped.iconCandidates, scraped.origin);
+        const got = await grabIcon(scraped.iconCandidates, scraped.origin, scraped.host);
         if (got) {
           iconPreview = {
             ok: true,
@@ -631,7 +675,8 @@ const server = createServer(async (req, res) => {
       let iconInfo = null;
       try {
         const origin = new URL(entry.url).origin;
-        const got = await grabIcon(entry.iconCandidates || [], origin);
+        const host = new URL(entry.url).hostname.replace(/^www\./, "");
+        const got = await grabIcon(entry.iconCandidates || [], origin, host);
         if (got) {
           await mkdir(ICON_DIR, { recursive: true });
           const rel = `assets/icons/${id}.${got.ext}`;

@@ -47,6 +47,21 @@
           "popularity": 68
         },
         {
+          "id": "npm",
+          "name": "npm",
+          "url": "https://www.npmjs.com",
+          "desc": "JS 包管理仓库，搜索与发布依赖包",
+          "tags": [
+            "依赖管理",
+            "前端开发",
+            "包管理",
+            "开源仓库"
+          ],
+          "why": "全球最大的 JavaScript 包仓库，一条命令行即可安装、发布依赖，覆盖前端后端几乎所有开源库，是 Node 生态的基础设施。",
+          "addedAt": "2026-12-10",
+          "popularity": 93
+        },
+        {
           "id": "stackoverflow",
           "name": "Stack Overflow",
           "url": "https://stackoverflow.com",
