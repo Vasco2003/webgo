@@ -731,6 +731,28 @@ export function initNavCollapse() {
   };
 
   layout();
+
+  /* 用 ResizeObserver 盯住顶栏本身，而不是只听 window.resize。
+     原因：字体加载完 / 管理台链接插入 / 图片导致的重排都会改变顶栏宽度，
+     但 window.resize 不会触发，于是折叠停留在旧状态。
+     实测线上同一宽度时而正常时而失效，就是漏了这些时机。 */
+  const bar = wrap.closest(".topbar");
+  if (bar && typeof ResizeObserver !== "undefined") {
+    let lastW = 0;
+    const ro = new ResizeObserver(() => {
+      const w = bar.getBoundingClientRect().width;
+      if (Math.abs(w - lastW) < 1 && lastW !== 0) return;
+      lastW = w;
+      schedule();
+    });
+    ro.observe(bar);
+  }
+
   window.addEventListener("resize", schedule, { passive: true });
-  if (document.fonts?.ready) document.fonts.ready.then(schedule);
+
+  // 字体加载完宽度会变，强制重算
+  if (document.fonts?.ready) document.fonts.ready.then(schedule).catch(() => {});
+  // 兜底：布局稳定后再算两遍（首屏异步渲染的站点数据也会改变固定区宽度）
+  setTimeout(schedule, 300);
+  setTimeout(schedule, 1200);
 }
