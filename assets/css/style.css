@@ -358,23 +358,20 @@ mark {
   top: 0;
   z-index: 50;
   isolation: isolate;
-  /* 顶栏布局：flex + 搜索框绝对定位居中。
-     试过两种 grid 都不行：
-       · minmax(0,1fr) 两侧 → brand 被强撑到 322px（只需 112px），导航列溢出被裁
-       · auto 两侧        → 中间列被挤到左边（实测 dx = -254，完全不居中）
-     最终方案：flex 放 brand 和 nav，搜索框绝对定位在整条顶栏正中。
-     绝对定位不参与 flex 分配，所以不会被挤压，也不会压到两侧 ——
-     只在空间确实不够时收缩宽度，宽度不够到极限就整体隐藏。 */
+  /* flex 布局：logo(auto) + 搜索框(flex:1，吸收剩余) + 导航(auto)。
+     搜索框在「logo 右边 ~ 导航左边」这段空白里居中，
+     宽度随空白自动伸缩；空白不够时导航折叠、搜索框也收窄。 */
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: clamp(0.75rem, 2vw, 1.5rem);
+  gap: clamp(0.5rem, 1.5vw, 1.25rem);
   height: 64px;
   padding: 0 clamp(1rem, 4vw, 1.5rem);
   background: var(--surface-1);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 1px 0 rgba(10, 10, 10, 0.02);
 }
+.topbar > .brand { flex: 0 0 auto; }
+.topbar > .topnav { flex: 0 0 auto; }
 
 .brand {
   display: inline-flex;
@@ -403,14 +400,108 @@ mark {
   align-items: center;
   justify-content: flex-end;
   gap: 0.15rem;
-  min-width: 0;
-  /* 导航项不换行、不收缩 —— 换行会把顶栏撑高，导致搜索框垂直偏心 */
   flex-wrap: nowrap;
+  /* 不收缩：让 JS 能测到真实需要的宽度，从而判断该折叠几项。
+     若允许收缩，子项会被压扁，overflow 永远为 false，折叠逻辑失效。 */
+  flex: 0 0 auto;
 }
 .topnav > * {
   flex: 0 0 auto;
   white-space: nowrap;
 }
+/* 导航是刚性块：任何子项都不允许被压缩，宽度变化只通过折叠处理 */
+.topnav,
+.topnav * {
+  flex-shrink: 0;
+}
+
+/* 文字导航项：默认全显示，JS 按可用空间决定折叠几个 */
+.topnav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  flex: 0 0 auto;
+  /* 不要 overflow:hidden —— 那会让 scrollWidth 恒等于 clientWidth，
+     JS 就永远检测不到溢出，折叠菜单形同虚设。 */
+}
+.topnav-links > a {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+/* 关键：容器本身也要按内容撑开，否则 flex 会把子项压扁，JS 无法判断是否需要折叠 */
+.topnav-links {
+  flex: 0 0 auto;
+}
+
+/* 固定项（GitHub + 主题）：永远靠最右，永不折叠 */
+.topnav-fixed {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  flex: 0 0 auto;
+}
+/* 固定项不许收缩 —— 否则空间紧张时文字被压扁，
+   实测 720 下 GitHub 从 87px 被压到 60px，导致宽度测量失真、折叠结果乱跳 */
+.topnav-fixed > * {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* ---------- 折叠菜单 ---------- */
+
+.topnav-more {
+  position: relative;
+  flex: 0 0 auto;
+}
+.topnav-more-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color var(--transition), background var(--transition),
+    border-color var(--transition);
+}
+.topnav-more-btn:hover,
+.topnav-more-btn[aria-expanded="true"] {
+  color: var(--text-strong);
+  background: var(--bg-inset);
+  border-color: var(--border);
+}
+.topnav-more-btn .icon { width: 16px; height: 16px; }
+
+.topnav-more-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 150px;
+  padding: 0.3rem;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--surface-shadow-3);
+  display: none;
+  z-index: 60;
+}
+.topnav-more-menu.open { display: block; }
+
+.topnav-more-menu a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.86rem;
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+.topnav-more-menu a:hover { background: var(--bg-inset); }
+.topnav-more-menu a.active { color: var(--accent); font-weight: 500; }
+.topnav-more-menu a .icon { width: 14px; height: 14px; flex: 0 0 auto; }
 .topnav a {
   display: inline-flex;
   align-items: center;
@@ -1143,14 +1234,9 @@ mark {
 @media (max-width: 720px) {
   .topbar { height: 56px; gap: 0.5rem; }
   .card-ext { opacity: 1; }
-  .topnav {
-    gap: 0.05rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .topnav::-webkit-scrollbar { display: none; }
-  .topnav a { padding: 0.35rem 0.5rem; font-size: 0.82rem; white-space: nowrap; }
-  .topnav a .icon { display: none; }
+  /* 导航不再需要横向滚动：放不下的项由 JS 折叠进「⋯」菜单。
+     保留 overflow-x:auto 会让 scrollWidth == clientWidth，折叠检测失效。 */
+  .topnav { gap: 0.05rem; }
   .cat-grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); }
   .grid { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
   .card-link { padding: 0.7rem; gap: 0.6rem; }
@@ -1966,59 +2052,25 @@ body.home-page {
    不用绝对定位 —— 那样会和右侧宽导航重叠
    （导航 621px 从 x=771 起，绝对居中的 460px 搜索框会压上去）。 */
 .topbar-search {
-  /* 绝对定位在整条顶栏正中，水平垂直都严格居中。
-     不参与 flex 分配，所以不会被 logo/导航挤压位置。
-     宽度用下面两个媒体查询分段控制，确保任何缩放下都不会压到两侧。 */
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: min(460px, calc(100vw - 1180px));
-  min-width: 0;
+  /* 占满 logo 与导航之间的空白，自身在这段里居中。
+     宽度 = 剩余空间，封顶 460px；空间不足时先变窄，再隐藏。 */
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 0;
+  max-width: 460px;
+  margin: 0 auto;
   pointer-events: auto;
 }
+/* 内部容器也跟着收缩 */
+.topbar-search .search-wrap { width: 100%; }
 
-/* ---------- 响应式：保证搜索框与两侧按钮永不重叠 ----------
 
-   居中搜索框需要的右半空间 = 50vw - 导航宽 - 内边距。
-   导航全文字时约 583px，1440 下右半只有 720px，根本放不下。
-   解法不是在窄屏硬塞，而是分档：
-
-   档位 A（> 1800px）：导航显示文字，搜索框 460px
-   档位 B（1200-1800px）：导航收成纯图标（约 250px），搜索框仍居中
-   档位 C（< 1200px）：整体隐藏搜索框（用 / 快捷键或搜索页）
-*/
-
-/* 档位 B：导航文字收起，只留图标 */
-@media (max-width: 1800px) {
-  .topnav a,
-  .topnav button {
-    /* 用 font-size:0 隐藏文字但保留图标 */
-    font-size: 0;
-    gap: 0;
-    padding: 0.4rem 0.5rem;
-  }
-  .topnav a .icon,
-  .topnav button .icon {
-    width: 16px;
-    height: 16px;
-  }
-  /* GitHub 是外链品牌，保留一个小标记更易识别，但仍收成图标 */
-  .topbar-search {
-    width: min(460px, calc(100vw - 760px));
-  }
-}
-
-/* 档位 C：太窄，hidden */
-@media (max-width: 1199px) {
-  .topbar-search { display: none; }
-}
-
-/* 可用宽度不足时收缩到 0 以下会失效，改为隐藏 */
-@media (max-width: 1240px) {
+/* 搜索框太窄（< 100px）就没意义了。
+   注意：只有到这一步才隐藏 —— 折叠菜单已经先一步把导航收起来了，
+   所以这个阈值可以很低。 */
+@media (max-width: 520px) {
   .topbar-search { display: none; }
 }
 
@@ -2177,4 +2229,25 @@ body.on-content .hero-search {
 @media (prefers-reduced-motion: reduce) {
   .hero-search,
   .topbar-search { transition: none; }
+}
+
+
+/* ============================================================
+   极窄屏（手机）：固定区精简
+   ------------------------------------------------------------
+   GitHub 87px + 管理台 82px + 主题 32px = 212px，
+   在 375px 屏幕上占掉一半以上，导致导航溢出、横向滚动。
+   这里把文字收掉只留图标，212px -> 约 110px。
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .topnav-fixed > a {
+    padding: 0.4rem 0.5rem;
+    font-size: 0;
+    gap: 0;
+  }
+  .topnav-fixed > a .icon {
+    width: 16px;
+    height: 16px;
+  }
 }
