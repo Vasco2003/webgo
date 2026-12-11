@@ -739,10 +739,28 @@ export function initNavCollapse() {
 
     /* 实测校验：真的溢出了就继续往后折，直到不溢出。
        forceLayout 保证读到的是最新宽度。 */
+    /* 溢出判定。
+       注意 .topnav-links 有 overflow:hidden 作为纯 CSS 兜底，
+       所以不能用 bar.scrollWidth（会被裁掉而恒等）。
+       改成累加实际元素宽度 + 与顶栏可用宽度比较。 */
     const overflowNow = () => {
       void bar.offsetWidth;
-      return bar.scrollWidth > bar.clientWidth + 1 ||
-        document.documentElement.scrollWidth > document.documentElement.clientWidth;
+      const barW = bar.getBoundingClientRect().width;
+      const csb = getComputedStyle(bar);
+      const pad =
+        (parseFloat(csb.paddingLeft) || 0) + (parseFloat(csb.paddingRight) || 0);
+      const gap = parseFloat(csb.columnGap) || 0;
+
+      const sum = (sel) => {
+        const e = bar.querySelector(sel);
+        if (!e || getComputedStyle(e).display === "none") return 0;
+        return e.getBoundingClientRect().width;
+      };
+
+      const used =
+        sum(".brand") + sum(".topbar-search") + sum(".topnav") + pad + gap * 2;
+      // 再叠加一个容差，避免浮点误差导致的反复折叠
+      return used > barW + 1;
     };
 
     if (keep >= widths.length) {
