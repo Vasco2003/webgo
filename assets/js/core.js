@@ -529,6 +529,7 @@ export function initChrome() {
   initShortcuts();
   initPrefetch();
   initAdminEntry();
+  initNavCollapse();
 }
 
 /* ---------- 管理台入口（仅本地） ----------
@@ -553,10 +554,19 @@ export function initAdminEntry() {
   link.title = "管理台（仅本地可用）";
   link.innerHTML = `${icon("wrench")}管理台`;
 
-  // 放在主题切换按钮前，保持最右侧是主题按钮
-  const toggle = nav.querySelector("[data-theme-toggle]");
-  if (toggle) nav.insertBefore(link, toggle);
-  else nav.appendChild(link);
+  /* 注意：主题按钮现在在 .topnav-fixed 里（固定区，不参与折叠），
+     不是 .topnav 的直接子元素。
+     往 .topnav 里 insertBefore(toggle) 会抛
+     "The node before which the new node is to be inserted is not a child of this node"，
+     进而让 initChrome 后续的 initNavCollapse 不执行。
+     所以优先插进固定区、放在主题按钮前；找不到固定区再退回 append。 */
+  const fixed = nav.querySelector(".topnav-fixed") || nav;
+  const toggle = fixed.querySelector("[data-theme-toggle]");
+  if (toggle && toggle.parentElement === fixed) {
+    fixed.insertBefore(link, toggle);
+  } else {
+    fixed.appendChild(link);
+  }
 
   // 已在管理台时标记为当前页
   if (/(^|\/)admin\.html$/.test(location.pathname)) link.classList.add("active");
@@ -580,4 +590,149 @@ function initBackToTop() {
     window.scrollTo({ top: 0, behavior: "smooth" })
   );
   onScroll();
+}
+
+
+/* ---------- 顶部导航自适应折叠 ----------
+ *
+ * 需求：导航文字必须保留，不能为了塞下搜索框就把文字换成图标。
+ *       空间不够时，把后面的项收进「⋯」菜单，点开可以看到。
+ *       GitHub 和主题切换永远固定在最右边，不参与折叠。
+ *
+ * 做法：先全部显示，再逐个测量；放不下就把最靠后的项移进菜单。
+ *       用实测宽度而不是写死断点，这样改字号/改项数都不用调阈值。
+ */
+
+export function initNavCollapse() {
+  const wrap = document.getElementById("topnav-links");
+  const more = document.getElementById("topnav-more");
+  if (!wrap || !more) return;
+
+  const btn = more.querySelector(".topnav-more-btn");
+  const menu = more.querySelector(".topnav-more-menu");
+  const originals = Array.from(wrap.children).map((el) => el.outerHTML);
+
+  let open = false;
+  const setOpen = (v) => {
+    open = v;
+    menu.classList.toggle("open", v);
+    btn.setAttribute("aria-expanded", String(v));
+  };
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setOpen(!open);
+  });
+  document.addEventListener("click", (e) => {
+    if (open && !more.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && open) setOpen(false);
+  });
+
+  /* 把导航恢复到「全部展开」的初始状态 */
+  const restore = () => {
+    wrap.innerHTML = originals.join("");
+    more.hidden = true;
+    menu.innerHTML = "";
+  };
+
+  /* 核心：在一个固定宽度的探针里逐项试排，
+     找出「最多能塞下几项」，剩下的放进菜单。
+     用探针而不是直接测真实 DOM —— 真实 DOM 会受 flex 收缩影响，测不准。 */
+  /* 核心算法
+     ------------------------------------------------------------
+     要把「导航该折叠几项」和「搜索框该多宽」解耦，否则会震荡：
+     折叠一项 -> 导航变窄 -> 搜索框变宽 -> 又能放下 -> 展开 -> 循环。
+
+     所以先定搜索框的期望宽度（按窗口分段，与折叠状态无关），
+     剩下的才是导航预算，逐项累加直到超预算。
+     ============================================================ */
+  const desiredSearch = (barW) => {
+    if (barW >= 1400) return 460;
+    if (barW >= 1100) return 380;
+    if (barW >= 900) return 300;
+    if (barW >= 700) return 220;
+    return 160;
+  };
+
+  const layout = () => {
+    const bar = wrap.closest(".topbar");
+    if (!bar) return;
+
+    restore();
+
+    const search = bar.querySelector(".topbar-search");
+    const brand = bar.querySelector(".brand");
+    const fixed = bar.querySelector(".topnav-fixed");
+    const cs = getComputedStyle(bar);
+    const gap = parseFloat(cs.columnGap) || 12;
+    const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+
+    const barW = bar.getBoundingClientRect().width;
+    const brandW = brand ? brand.getBoundingClientRect().width : 0;
+    const fixedW = fixed ? fixed.getBoundingClientRect().width : 0;
+    const searchVisible = search && getComputedStyle(search).display !== "none";
+    const searchW = searchVisible ? desiredSearch(barW) : 0;
+
+    /* 关键：把搜索框的实际宽度钉成 searchW。
+       否则它挂着 flex:1，会吃掉全部剩余空间（实测预算按 220 算、
+       实际却拿到 278），导致导航被压、折叠结果来回震荡。
+       maxWidth 一钉住，预算和实际就一致了，结果稳定且单调。 */
+    if (searchVisible) {
+      search.style.maxWidth = searchW + "px";
+    }
+
+    const moreBtnW = 34;
+
+    // gap 数量：brand | search | nav，其中 nav 内部不再额外算
+    const gapCount = searchVisible ? 2 : 1;
+
+    /* 导航可用的宽度预算（与折叠状态无关，所以不会震荡） */
+    const navBudget = barW - pad - brandW - fixedW - searchW - gap * gapCount;
+
+    const links = Array.from(wrap.querySelectorAll("a"));
+    const itemGap = parseFloat(getComputedStyle(wrap).columnGap) || 2;
+    const widths = links.map((a) => a.getBoundingClientRect().width);
+
+    /* 逐项累加。需要留出折叠按钮的位置：
+       如果后面还有项要折叠，就得给 ⋯ 按钮腾 34px。 */
+    let acc = 0;
+    let keep = widths.length;
+    for (let i = 0; i < widths.length; i++) {
+      const add = widths[i] + (i > 0 ? itemGap : 0);
+      const remaining = widths.length - (i + 1);
+      const reserve = remaining > 0 ? moreBtnW + itemGap : 0;
+      if (acc + add + reserve > navBudget) {
+        keep = i;
+        break;
+      }
+      acc += add;
+    }
+
+    if (keep >= widths.length) return;      // 全放得下
+    if (keep <= 0 && widths.length > 0) keep = 0;
+
+    const removed = links.slice(keep);
+    for (const el of removed) el.remove();
+    more.hidden = false;
+    menu.innerHTML = removed
+      .map(
+        (el) =>
+          `<a href="${el.getAttribute("href")}"${
+            el.classList.contains("active") ? ' class="active"' : ""
+          }>${el.innerHTML}</a>`
+      )
+      .join("");
+  };
+
+  let raf = 0;
+  const schedule = () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(layout);
+  };
+
+  layout();
+  window.addEventListener("resize", schedule, { passive: true });
+  if (document.fonts?.ready) document.fonts.ready.then(schedule);
 }
