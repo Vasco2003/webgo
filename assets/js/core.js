@@ -824,6 +824,21 @@ export function initNavCollapse() {
   setTimeout(schedule, 100);
   setTimeout(schedule, 400);
   setTimeout(schedule, 1200);
+
+  /* 持续守卫：首页数据异步渲染、字体切换、管理台链接插入都会改变宽度。
+     ResizeObserver 有时漏掉（元素已存在但内部宽度变化），
+     这里再用一个低频守卫兜住 —— 只在真的溢出时才触发重排，
+     平时几乎零开销。跑满 6 秒后自动停。 */
+  let guardTicks = 0;
+  const guard = setInterval(() => {
+    guardTicks++;
+    const bar = wrap.closest(".topbar");
+    if (!bar || guardTicks > 60) { clearInterval(guard); return; }
+    const over =
+      bar.scrollWidth > bar.clientWidth + 1 ||
+      document.documentElement.scrollWidth > document.documentElement.clientWidth + 1;
+    if (over && !laying) schedule();
+  }, 100);
 }
 
 /* 导航折叠必须尽早生效 —— 它挂在 initChrome 里的话，
@@ -832,15 +847,38 @@ export function initNavCollapse() {
    所以直接在模块加载时启动，DOM 就绪就跑。 */
 if (typeof document !== "undefined") {
   const bootNav = () => {
+    // 元素可能还没解析出来（脚本在 head / 提前执行），重试直到出现
+    if (!document.getElementById("topnav-links")) return false;
     try {
       initNavCollapse();
+      return true;
     } catch (e) {
       console.warn("导航折叠初始化失败:", e.message);
+      return false;
     }
   };
+
+  const start = () => {
+    if (bootNav()) return;
+    /* 极端情况：DOMContentLoaded 已过但元素仍未就绪（线上偶发）。
+       用 MutationObserver 等到 #topnav-links 出现再启动，
+       再加一个短轮询兜底，确保一定跑起来。 */
+    if (typeof MutationObserver !== "undefined") {
+      const mo = new MutationObserver(() => {
+        if (bootNav()) mo.disconnect();
+      });
+      mo.observe(document.documentElement, { childList: true, subtree: true });
+    }
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries++;
+      if (bootNav() || tries > 40) clearInterval(timer);  // 最多试 2 秒
+    }, 50);
+  };
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootNav, { once: true });
+    document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {
-    bootNav();
+    start();
   }
 }
