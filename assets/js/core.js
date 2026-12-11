@@ -709,7 +709,31 @@ export function initNavCollapse() {
       keep = i + 1;
     }
 
-    if (keep >= widths.length) return;      // 全放得下
+    if (keep >= widths.length) {
+      /* 全放得下，但还要兜底确认真的不溢出。
+         极窄屏下预算公式用的 gap 数量和真实布局可能有偏差，
+         这里用一次实际测量兜底：若仍溢出，强行折叠到不溢出为止。 */
+      if (bar.scrollWidth <= bar.clientWidth + 1) return;
+      keep = widths.length;
+      while (keep > 0 && bar.scrollWidth > bar.clientWidth + 1) {
+        keep--;
+        const el = links[keep];
+        if (el && el.parentElement) el.remove();
+        more.hidden = false;
+        if (bar.scrollWidth <= bar.clientWidth + 1) break;
+      }
+      const rest = links.slice(keep);
+      menu.innerHTML = rest
+        .map(
+          (el) =>
+            `<a href="${el.getAttribute("href")}"${
+              el.classList.contains("active") ? ' class="active"' : ""
+            }>${el.innerHTML}</a>`
+        )
+        .join("");
+      if (rest.length) more.hidden = false;
+      return;
+    }
 
     const removed = links.slice(keep);
     for (const el of removed) el.remove();
