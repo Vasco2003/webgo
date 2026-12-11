@@ -358,14 +358,16 @@ mark {
   top: 0;
   z-index: 50;
   isolation: isolate;
-  /* 三列网格：左右两列等分剩余空间，中间列固定居中。
-     关键是用 1fr 1fr 让 brand 与 nav 各占一半宽度 ——
-     否则导航(621px)远宽于 brand(112px)，中间列会被挤到左边，
-     搜索框看着就偏左。 */
-  display: grid;
-  /* 中间列给固定上下限，左右两列等分剩余空间保证真居中 */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 460px) minmax(0, 1fr);
+  /* 顶栏布局：flex + 搜索框绝对定位居中。
+     试过两种 grid 都不行：
+       · minmax(0,1fr) 两侧 → brand 被强撑到 322px（只需 112px），导航列溢出被裁
+       · auto 两侧        → 中间列被挤到左边（实测 dx = -254，完全不居中）
+     最终方案：flex 放 brand 和 nav，搜索框绝对定位在整条顶栏正中。
+     绝对定位不参与 flex 分配，所以不会被挤压，也不会压到两侧 ——
+     只在空间确实不够时收缩宽度，宽度不够到极限就整体隐藏。 */
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: clamp(0.75rem, 2vw, 1.5rem);
   height: 64px;
   padding: 0 clamp(1rem, 4vw, 1.5rem);
@@ -1964,12 +1966,60 @@ body.home-page {
    不用绝对定位 —— 那样会和右侧宽导航重叠
    （导航 621px 从 x=771 起，绝对居中的 460px 搜索框会压上去）。 */
 .topbar-search {
-  width: 100%;
-  max-width: 460px;
-  justify-self: center;
+  /* 绝对定位在整条顶栏正中，水平垂直都严格居中。
+     不参与 flex 分配，所以不会被 logo/导航挤压位置。
+     宽度用下面两个媒体查询分段控制，确保任何缩放下都不会压到两侧。 */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(460px, calc(100vw - 1180px));
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: auto;
+}
+
+/* ---------- 响应式：保证搜索框与两侧按钮永不重叠 ----------
+
+   居中搜索框需要的右半空间 = 50vw - 导航宽 - 内边距。
+   导航全文字时约 583px，1440 下右半只有 720px，根本放不下。
+   解法不是在窄屏硬塞，而是分档：
+
+   档位 A（> 1800px）：导航显示文字，搜索框 460px
+   档位 B（1200-1800px）：导航收成纯图标（约 250px），搜索框仍居中
+   档位 C（< 1200px）：整体隐藏搜索框（用 / 快捷键或搜索页）
+*/
+
+/* 档位 B：导航文字收起，只留图标 */
+@media (max-width: 1800px) {
+  .topnav a,
+  .topnav button {
+    /* 用 font-size:0 隐藏文字但保留图标 */
+    font-size: 0;
+    gap: 0;
+    padding: 0.4rem 0.5rem;
+  }
+  .topnav a .icon,
+  .topnav button .icon {
+    width: 16px;
+    height: 16px;
+  }
+  /* GitHub 是外链品牌，保留一个小标记更易识别，但仍收成图标 */
+  .topbar-search {
+    width: min(460px, calc(100vw - 760px));
+  }
+}
+
+/* 档位 C：太窄，hidden */
+@media (max-width: 1199px) {
+  .topbar-search { display: none; }
+}
+
+/* 可用宽度不足时收缩到 0 以下会失效，改为隐藏 */
+@media (max-width: 1240px) {
+  .topbar-search { display: none; }
 }
 
 /* 容器高度由输入框决定，避免被绝对定位的 hint / icon 撑高导致垂直偏移 */
@@ -2036,10 +2086,6 @@ body.home-page {
 .topbar-search #search:focus ~ .search-hint { opacity: 0; }
 
 /* 窄屏：顶栏放不下，搜索框隐藏（仍可用 / 快捷键与搜索页） */
-@media (max-width: 1080px) {
-  .topbar-search { display: none; }
-}
-
 
 /* ============================================================
    封面搜索框 + 顶栏搜索框 的显隐切换
