@@ -767,6 +767,20 @@ export function initNavCollapse() {
     }
 
     laying = false;
+
+    /* 稳定性自检：一帧之后再验一次。
+       窗口尺寸刚变化时，浏览器可能还没完成布局，
+       当前这一次测量结果不可靠（线上表现为「同一宽度时而 6 项全展开」）。
+       下一帧若发现仍溢出，就再折一轮。 */
+    requestAnimationFrame(() => {
+      if (laying || !overflowNow()) return;
+      let m = wrap.querySelectorAll("a").length;
+      if (m === 0) return;
+      while (m > 0 && overflowNow()) {
+        m--;
+        foldFrom(m);
+      }
+    });
   };
 
   let raf = 0;
