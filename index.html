@@ -11,11 +11,15 @@
     try {
       var t = localStorage.getItem("webgo-theme");
       if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      // 简洁布局也要早于首帧应用，否则会先闪一下完整布局
+      if (localStorage.getItem("webgo-density") === "simple") {
+        document.documentElement.dataset.density = "simple";
+      }
     } catch (e) {}
   </script>
   <link rel="preload" href="assets/vendor/fonts/geist-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/js/core.js" as="script" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261211a" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261215e" />
 </head>
 <body class="home-page">
   <header class="topbar">
@@ -28,7 +32,7 @@
     <div class="topbar-search" id="search-topbar">
       <div class="search-wrap">
         <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg>
-        <input id="search" type="search" placeholder="搜索资源…（名称、描述或标签）" autocomplete="off" />
+        <input id="search" type="search" aria-label="搜索资源" placeholder="搜索资源…（名称、描述或标签）" autocomplete="off" />
         <kbd class="search-hint">/</kbd>
       </div>
     </div>
@@ -57,6 +61,11 @@
         <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">
           <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-github"></use></svg>GitHub
         </a>
+        <button class="density-toggle" data-density-toggle type="button" aria-pressed="false"
+                aria-label="切换到简洁布局" title="简洁布局：只留图标和必要标题">
+          <svg class="icon dt-full" aria-hidden="true"><use href="assets/vendor/icons.svg#i-grid"></use></svg>
+          <svg class="icon dt-simple" aria-hidden="true"><use href="assets/vendor/icons.svg#i-list"></use></svg>
+        </button>
         <button class="theme-toggle" data-theme-toggle type="button" aria-label="切换主题">
           <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-moon"></use></svg>
         </button>
@@ -70,19 +79,22 @@
       <h1 id="site-title">WEbGO</h1>
       <p id="site-subtitle" class="subtitle">资源导航</p>
 
-      <div class="hero-search" id="search-cover">
+      <form class="hero-search" id="search-cover" role="search" action="search.html">
         <div class="search-wrap">
           <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg>
-          <input id="search-cover-input" type="search" placeholder="搜索资源…（名称、描述或标签）" autocomplete="off" />
+          <input id="search-cover-input" name="q" type="search" aria-label="搜索资源" placeholder="搜索资源…（名称、描述或标签）" autocomplete="off" />
           <kbd class="search-hint">/</kbd>
+          <button class="search-submit" type="submit" aria-label="搜索资源">
+            <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-arrow-right"></use></svg>
+          </button>
         </div>
-      </div>
+        <ul class="rail-list cover-suggestions" id="rail-hits" aria-label="搜索联想" hidden></ul>
+      </form>
 
-      <p class="stats">
-        <span><strong id="stat-cats">-</strong> categories</span>
-        <span class="dot">/</span>
-        <span><strong id="stat-sites">-</strong> resources</span>
-      </p>
+      <nav class="hero-picks" aria-label="精选推荐" hidden>
+        <span class="picks-label">精选推荐</span>
+        <div id="featured-shortcuts"></div>
+      </nav>
     </div>
 
     <div class="hero-scroll-hint" aria-hidden="true">
@@ -92,69 +104,59 @@
   </section>
 
   <main class="container layout-shell home-screen-2" id="screen-2">
-    <!-- 推荐轮播：属于第二屏内容 -->
-    <section class="banner" id="banner" aria-label="推荐与动态" hidden></section>
-
     <section id="search-results" hidden></section>
 
-    <div class="layout-body">
-      <div id="browse">
-        <section class="block" id="featured" hidden>
-        <div class="block-head">
-          <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-sparkles"></use></svg>
-          <h2>精选推荐</h2>
-          <span class="block-desc">日常最常用的几个</span>
+    <div id="browse">
+      <section class="directory" aria-labelledby="directory-title">
+        <div class="directory-head">
+          <h2 id="directory-title">按分类浏览</h2>
+          <p class="stats">
+            <span><strong id="stat-cats">-</strong> categories</span>
+            <span class="dot">/</span>
+            <span><strong id="stat-sites">-</strong> resources</span>
+          </p>
+          <select id="category-select" aria-label="按分类浏览" aria-controls="directory-sites"></select>
         </div>
-        <div id="featured-grid" class="grid"></div>
+        <div id="category-filters" role="group" aria-label="按分类浏览"></div>
+        <div class="directory-body">
+          <div class="directory-main">
+            <div class="category-meta">
+              <p id="category-desc"></p>
+              <a class="more" id="category-link" hidden></a>
+            </div>
+            <div id="directory-sites" aria-live="polite"></div>
+          </div>
+
+          <aside class="side-rail" aria-label="快捷入口">
+            <a id="related-topic" hidden></a>
+            <section class="rail-block" id="rail-recent" hidden>
+              <div class="rail-head">
+                <h2>最近浏览</h2>
+                <a class="rail-more" href="favorites.html">收藏<svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-arrow-right"></use></svg></a>
+              </div>
+              <ul class="rail-list" id="rail-recent-list"></ul>
+            </section>
+
+            <section class="rail-block">
+              <div class="rail-head">
+                <h2>热门速览</h2>
+                <a class="rail-more" href="ranking.html">排行榜<svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-arrow-right"></use></svg></a>
+              </div>
+              <ul class="rail-list" id="rail-hot"></ul>
+            </section>
+
+            <section class="rail-block" id="tags" hidden>
+              <div class="rail-head"><h2>热门标签</h2></div>
+              <div id="tag-cloud" class="tag-cloud"></div>
+            </section>
+          </aside>
+        </div>
       </section>
 
-      <section class="block">
-        <div class="block-head">
-          <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-layers"></use></svg>
-          <h2>按分类浏览</h2>
-          <span class="block-desc">点进分类看完整清单</span>
-        </div>
-        <div id="cat-grid" class="cat-grid"></div>
-      </section>
-
-      <section class="block" id="tags" hidden>
-        <div class="block-head">
-          <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-tag"></use></svg>
-          <h2>热门标签</h2>
-          <span class="block-desc">按主题横切查找</span>
-        </div>
-        <div id="tag-cloud" class="tag-cloud"></div>
-      </section>
-
-      <div id="sections"></div>
-      </div>
-
-      <aside class="side-rail" aria-label="快捷入口">
-        <section class="rail-block" id="rail-suggest" hidden>
-          <div class="rail-head">
-            <h2>搜索联想</h2>
-            <span class="rail-meta" id="rail-suggest-meta">热门</span>
-          </div>
-          <div class="rail-chips" id="rail-chips"></div>
-          <ul class="rail-list" id="rail-hits" hidden></ul>
-        </section>
-
-        <section class="rail-block" id="rail-recent" hidden>
-          <div class="rail-head">
-            <h2>最近浏览</h2>
-            <a class="rail-more" href="favorites.html">收藏<svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-arrow-right"></use></svg></a>
-          </div>
-          <ul class="rail-list" id="rail-recent-list"></ul>
-        </section>
-
-        <section class="rail-block">
-          <div class="rail-head">
-            <h2>热门速览</h2>
-            <a class="rail-more" href="ranking.html">排行榜<svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-arrow-right"></use></svg></a>
-          </div>
-          <ul class="rail-list" id="rail-hot"></ul>
-        </section>
-      </aside>
+      <details class="quick-links">
+        <summary>推荐与动态<svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-chevron-down"></use></svg></summary>
+        <section class="banner" id="banner" aria-label="推荐与动态" hidden></section>
+      </details>
     </div>
   </main>
 
@@ -174,6 +176,6 @@
     <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-arrow-up"></use></svg>
   </button>
 
-  <script type="module" src="assets/js/home.js?v=20261210"></script>
+  <script type="module" src="assets/js/home.js?v=20261215e"></script>
 </body>
 </html>

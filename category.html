@@ -9,11 +9,15 @@
     try {
       var t = localStorage.getItem("webgo-theme");
       if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      // 简洁布局也要早于首帧应用，否则会先闪一下完整布局
+      if (localStorage.getItem("webgo-density") === "simple") {
+        document.documentElement.dataset.density = "simple";
+      }
     } catch (e) {}
   </script>
   <link rel="preload" href="assets/vendor/fonts/geist-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/js/core.js" as="script" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261211a" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261215f" />
 </head>
 <body>
   <header class="topbar">
@@ -24,23 +28,43 @@
       <span>WEbGO</span>
     </a>
     <nav class="topnav">
-      <a href="index.html">首页</a>
-      <a href="collections.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-layers"></use></svg>专题</a>
-      <a href="tags.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-tag"></use></svg>标签</a>
-      <a href="ranking.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-zap"></use></svg>排行</a>
-      <a href="changelog.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-book-open"></use></svg>更新</a>
-      <a href="search.html" title="搜索"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg></a>
-      <a href="favorites.html" title="收藏"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-star"></use></svg></a>
-      <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">
-        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-github"></use></svg>GitHub
-      </a>
-      <button class="theme-toggle" data-theme-toggle type="button" aria-label="切换主题">
-        <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-moon"></use></svg>
-      </button>
+      <!-- 文字导航项：空间不够时从这里往后折叠进「更多」菜单 -->
+      <div class="topnav-links" id="topnav-links">
+        <a href="index.html">首页</a>
+        <a href="collections.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-layers"></use></svg>专题</a>
+        <a href="tags.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-tag"></use></svg>标签</a>
+        <a href="ranking.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-zap"></use></svg>排行</a>
+        <a href="changelog.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-book-open"></use></svg>更新</a>
+        <a href="search.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-search"></use></svg>搜索</a>
+        <a href="favorites.html"><svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-star"></use></svg>收藏</a>
+      </div>
+
+      <!-- 折叠菜单：放不下时出现，点开显示被折叠的项 -->
+      <div class="topnav-more" id="topnav-more" hidden>
+        <button class="topnav-more-btn" type="button" aria-label="更多导航" aria-expanded="false" aria-haspopup="true">
+          <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-ellipsis"></use></svg>
+        </button>
+        <div class="topnav-more-menu" role="menu"></div>
+      </div>
+
+      <!-- 固定项：永远在最右边，不参与折叠 -->
+      <div class="topnav-fixed">
+        <a class="gh" href="https://github.com/Vasco2003/webgo" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-github"></use></svg>GitHub
+        </a>
+        <button class="density-toggle" data-density-toggle type="button" aria-pressed="false"
+                aria-label="切换到简洁布局" title="简洁布局：只留图标和必要标题">
+          <svg class="icon dt-full" aria-hidden="true"><use href="assets/vendor/icons.svg#i-grid"></use></svg>
+          <svg class="icon dt-simple" aria-hidden="true"><use href="assets/vendor/icons.svg#i-list"></use></svg>
+        </button>
+        <button class="theme-toggle" data-theme-toggle type="button" aria-label="切换主题">
+          <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-moon"></use></svg>
+        </button>
+      </div>
     </nav>
   </header>
 
-  <main id="page" class="container page">
+  <main id="page" class="container page layout-shell">
     <nav class="crumb" aria-label="面包屑">
       <a href="index.html">首页</a>
       <svg class="icon" aria-hidden="true"><use href="assets/vendor/icons.svg#i-chevron-right"></use></svg>

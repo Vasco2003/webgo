@@ -1,47 +1,116 @@
-/* WEbGO — 首页：精选 + 分类概览 + 分类预览 + 全局搜索 */
+/* WEbGO — 首页：全局搜索与分类目录 */
 import {
-  loadData, loadIcons, setIconMap, siteGrid, siteCard, matchSite,
+  loadData, loadIcons, setIconMap, siteGrid, matchSite,
   allSites, tagIndex, initChrome, escapeHtml, icon, countUp, skeletonGrid,
   keyOf, hostOf, getRecents, recordRecent, siteIndex, stars, loadBanners,
+  isSimpleLayout, iconFile, loadCollections,
 } from "./core.js";
 import { createBanner, renderBanner } from "./banner.js";
 
-const PREVIEW = 4; // 每个分类预览几个
-const TOP_TAGS = 14; // 标签云显示几个
-const HOT_WORDS = 7; // 右侧搜索联想的热门词
-const RAIL_HITS = 4; // 输入时显示几条匹配
+const TOP_TAGS = 10;
+const RAIL_HITS = 3;
 const RAIL_RECENT = 4; // 最近浏览保留几条
 
-// 右侧「热门速览」按热度取前几个：桌面最右留白多，多给两条
-const railHotCount = () => (matchMedia("(min-width: 1081px)").matches ? 5 : 3);
-
 const $ = (s) => document.querySelector(s);
+const detailHref = (site) => "site.html?id=" + encodeURIComponent(keyOf(site));
 
-function renderCategoryCards(data) {
-  $("#cat-grid").innerHTML = data.categories
-    .map(
-      (cat) => `
-      <a class="cat-card" href="category.html?id=${encodeURIComponent(cat.id)}">
-        <span class="cat-icon">${icon(cat.icon || "layers")}</span>
-        <div class="cat-name">${escapeHtml(cat.name)}</div>
-        <div class="cat-desc">${escapeHtml(cat.desc || "")}</div>
-        <div class="cat-count">${cat.sites.length} resources →</div>
-      </a>`
-    )
-    .join("");
+function siteMark(site) {
+  const file = iconFile(site);
+  const initial = escapeHtml((site.name || "?").slice(0, 1));
+  return file ? `<img src="${escapeHtml(file)}" alt="" />` : initial;
 }
 
-function renderFeatured(data) {
-  const ids = data.featured || [];
-  if (!ids.length) return;
-  const pool = allSites(data);
-  const picked = ids
-    .map((id) => pool.find((s) => s.id === id))
-    .filter(Boolean);
-  if (!picked.length) return;
+// 首屏只使用站点自带的图标，不用不相关的配图。
+function renderShortcuts(featured) {
+  if (!featured.length) return;
+  $("#featured-shortcuts").innerHTML = featured.slice(0, 6).map((site) => `
+    <a href="${detailHref(site)}" title="${escapeHtml(site.desc || site.name)}">
+      <span class="pick-icon" aria-hidden="true">${siteMark(site)}</span>
+      <span class="pick-name">${escapeHtml(site.name)}</span>
+    </a>`).join("");
+  $(".hero-picks").hidden = false;
+}
 
-  $("#featured").hidden = false;
-  $("#featured-grid").innerHTML = picked.map((s) => siteCard(s)).join("");
+// 只关联收录了当前资源的专题；匹配数相同时沿用数据中的顺序。
+function renderTopic(items, visible) {
+  const link = $("#related-topic");
+  let best = null;
+  let score = 0;
+  for (const item of items) {
+    const overlap = item.sites.filter((id) => visible.has(id)).length;
+    if (overlap > score) {
+      best = item;
+      score = overlap;
+    }
+  }
+  link.hidden = !best;
+  if (!best) return;
+  link.href = "collections.html?id=" + encodeURIComponent(best.id);
+  link.style.setProperty("--topic-color", /^#[0-9a-f]{6}$/i.test(best.accent) ? best.accent : "var(--accent)");
+  link.innerHTML = `
+    <span class="topic-label">${icon(escapeHtml(best.icon || "layers"))}专题${icon("arrow-right")}</span>
+    <strong>${escapeHtml(best.name)}</strong>
+    <span>${escapeHtml(best.summary || "")}</span>`;
+}
+
+// 一次只展示一组资源。切换分类不跳页，分类页仍可通过标题旁的链接进入。
+function initDirectory(data) {
+  const filters = $("#category-filters");
+  const picker = $("#category-select");
+  const results = $("#directory-sites");
+  const link = $("#category-link");
+  const sites = siteIndex(data);
+  const featured = (data.featured || []).map((id) => sites.get(id)).filter(Boolean);
+  renderShortcuts(featured);
+  const groups = [...data.categories];
+  if (featured.length) groups.push({ name: "精选推荐", desc: "日常最常用的几个", sites: featured });
+
+  // 专题独立加载；返回时按用户当前选择匹配，不阻塞目录。
+  let visible = new Set();
+  let topics = [];
+  loadCollections().then((collections) => {
+    topics = collections.items || [];
+    renderTopic(topics, visible);
+  });
+
+  const buttons = groups.map((group) => {
+    picker.add(new Option(group.name));
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = group.name;
+    const count = document.createElement("span");
+    count.textContent = group.sites.length;
+    button.append(count);
+    button.setAttribute("aria-controls", results.id);
+    if (group.desc) button.title = group.desc;
+    button.addEventListener("click", () => select(group));
+    filters.append(button);
+    return button;
+  });
+
+  picker.addEventListener("change", () => select(groups[picker.selectedIndex]));
+  function select(group) {
+    picker.selectedIndex = groups.indexOf(group);
+    buttons.forEach((button, i) => {
+      button.setAttribute("aria-pressed", String(groups[i] === group));
+    });
+    $("#category-desc").textContent = group.desc || "";
+    link.hidden = !group.id;
+    if (group.id) {
+      link.href = "category.html?id=" + encodeURIComponent(group.id);
+      link.innerHTML = "进入分类 " + icon("arrow-right");
+    }
+    visible = new Set(group.sites.map(keyOf));
+    renderTopic(topics, visible);
+    renderHot(data, visible);
+    results.innerHTML = group.sites.length ? siteGrid(group.sites) : '<p class="empty">暂无资源</p>';
+  }
+  if (groups.length) {
+    select(groups.find((group) => group.sites.length) || groups[0]);
+  } else {
+    results.innerHTML = '<p class="empty">暂无资源</p>';
+    picker.hidden = filters.hidden = true;
+  }
 }
 
 function renderTagCloud(data) {
@@ -58,32 +127,11 @@ function renderTagCloud(data) {
     .join("");
 }
 
-function renderSections(data) {
-  $("#sections").innerHTML = data.categories
-    .map((cat) => {
-      const sites = cat.sites.slice(0, PREVIEW);
-      const more =
-        cat.sites.length > PREVIEW
-          ? `<a class="more" href="category.html?id=${encodeURIComponent(cat.id)}">查看全部 ${cat.sites.length} 个 ${icon("arrow-right")}</a>`
-          : `<a class="more" href="category.html?id=${encodeURIComponent(cat.id)}">进入分类 ${icon("arrow-right")}</a>`;
-      return `
-        <section class="category">
-          <div class="category-head">
-            ${icon(cat.icon || "layers", "cat-ico")}
-            <h2>${escapeHtml(cat.name)}</h2>
-            <span class="count">${cat.sites.length}</span>
-          </div>
-          ${siteGrid(sites)}
-          ${more}
-        </section>`;
-    })
-    .join("");
-}
-
 function renderSearch(data, query) {
   const wrap = $("#search-results");
   const browse = $("#browse");
-
+  const suggestions = $("#rail-hits");
+  suggestions.hidden = !query;
   if (!query) {
     wrap.hidden = true;
     wrap.innerHTML = "";
@@ -92,6 +140,10 @@ function renderSearch(data, query) {
   }
 
   const hits = allSites(data).filter((s) => matchSite(s, query));
+  // 首屏提供少量直达链接；第二屏显示完整结果，不在下方重复列出。
+  suggestions.innerHTML = hits.length
+    ? hits.slice(0, RAIL_HITS).map((s) => railRow(s, s.category?.name || "")).join("")
+    : `<li><a href="search.html?q=${encodeURIComponent(query)}">到搜索页看全部</a></li>`;
   browse.hidden = true;
   wrap.hidden = false;
   wrap.innerHTML = hits.length
@@ -120,13 +172,11 @@ async function renderBannerBlock(data) {
   });
 }
 
-/* ---------- 右侧快捷栏 ---------- */
-
-const detailHref = (site) => `site.html?id=${encodeURIComponent(keyOf(site))}`;
+/* ---------- 快捷入口 ---------- */
 
 function railRow(site, label, isHtml = false) {
   const tail = isHtml ? label : escapeHtml(label);
-  return `<li><a href="${detailHref(site)}"><span class="rail-name">${escapeHtml(site.name)}</span><span class="rail-tag">${tail}</span></a></li>`;
+  return `<li><a href="${detailHref(site)}"><span class="rail-icon" aria-hidden="true">${siteMark(site)}</span><span class="rail-name">${escapeHtml(site.name)}</span><span class="rail-tag">${tail}</span></a></li>`;
 }
 
 /** 最近浏览：只记键，读的时候回数据里查，避免存快照 */
@@ -145,10 +195,12 @@ function renderRecent(data) {
 }
 
 /** 热门速览：按推荐度取前几个，用星级显示；没有这个字段就用域名 */
-function renderHot(data) {
-  const top = [...allSites(data)]
+function renderHot(data, visible) {
+  const top = allSites(data)
+    .filter((site) => !visible.has(keyOf(site)))
     .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
-    .slice(0, railHotCount());
+    .slice(0, 5);
+  $("#rail-hot").closest("section").hidden = !top.length;
   $("#rail-hot").innerHTML = top
     .map((s) =>
       railRow(
@@ -158,43 +210,6 @@ function renderHot(data) {
       )
     )
     .join("");
-}
-
-/** 搜索联想：没输入时给热门词，输入后就地列出匹配 */
-function initRailSuggest(data) {
-  const block = $("#rail-suggest");
-  const chips = $("#rail-chips");
-  const hits = $("#rail-hits");
-  const meta = $("#rail-suggest-meta");
-  if (!block || !chips || !hits) return;
-
-  const words = tagIndex(data).slice(0, HOT_WORDS).map((t) => t.tag);
-  chips.innerHTML = words
-    .map((w) => `<button type="button" data-word="${escapeHtml(w)}">#${escapeHtml(w)}</button>`)
-    .join("");
-  block.hidden = words.length === 0;
-
-  chips.addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-word]");
-    if (!btn) return;
-    location.href = `tags.html?tag=${encodeURIComponent(btn.dataset.word)}`;
-  });
-
-  return function update(query) {
-    if (!block.hidden && !query) {
-      chips.hidden = false;
-      hits.hidden = true;
-      if (meta) meta.textContent = "热门";
-      return;
-    }
-    const found = allSites(data).filter((s) => matchSite(s, query)).slice(0, RAIL_HITS);
-    chips.hidden = true;
-    hits.hidden = false;
-    if (meta) meta.textContent = found.length ? `${found.length} 条` : "无匹配";
-    hits.innerHTML = found.length
-      ? found.map((s) => railRow(s, s.category ? s.category.name : "")).join("")
-      : `<li><a href="search.html?q=${encodeURIComponent(query)}"><span class="rail-name">到搜索页看全部</span><span class="rail-tag">回车</span></a></li>`;
-  };
 }
 
 /** 点站内详情链接时先记一笔；从详情页后退时再刷新一次（bfcache 不会重跑 init） */
@@ -210,244 +225,138 @@ function initRecentTracking(data) {
   addEventListener("pageshow", () => renderRecent(data));
 }
 
-/* ============================================================
-   全屏封面滚动控制
-   ============================================================
-
-   为什么不直接给 height 加 transition：
-     height 动画会触发重排，滚动时逐帧改会掉帧。
-   所以每帧只改 CSS 变量 --hp（0→1），视觉变化全走 transform/opacity，
-   由 GPU 合成，滚动条怎么甩都跟得上。
-   ============================================================ */
-
-/* ============================================================
-   封面 ↔ 内容 整屏翻页
-   ------------------------------------------------------------
-   交互模型：不是「滚动跟手」，是「翻页」。
-
-   滚轮 / 触控 / 方向键 一次操作 = 触发一次翻页，
-   用 620ms 缓动动画直接把视图送到目标屏，中间不停留。
-   动画期间锁住输入，避免连击导致中途卡在过渡态。
-
-   两屏：
-     page 0 = 封面（固定铺满，见 CSS .hero.cover）
-     page 1 = 内容屏（从封面下方开始）
-   ============================================================ */
-
+/* 封面和正文之间翻一屏；正文内部、简洁布局保留原生滚动。 */
 function initCoverScroll() {
-  const hero = document.getElementById("hero");
-  const screen2 = document.getElementById("screen-2");
-  const brand = document.querySelector(".topbar .brand");
-  const root = document.documentElement;
-  if (!hero || !screen2) return;
+  const hero = $("#hero");
+  const cover = $("#search-cover-input");
+  const top = $("#search");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let height = hero.offsetHeight;
+  let frame = 0;
+  let destination = 0;
 
-  if (brand) brand.style.opacity = "1";
-
-  /* ---------------- 翻页 ---------------- */
-
-  let page = 0;          // 0 = 封面，1 = 内容
-  let animating = false;
-
-  const pageY = (i) => (i === 0 ? 0 : hero.offsetHeight);
-
-  const easeInOutCubic = (t) =>
-    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
-  const DURATION = 820;
-
-  const goTo = (target) => {
-    if (animating) return;
-    if (target === page) return;
-    animating = true;
-    page = target;
-
-    const from = window.scrollY;
-    const to = pageY(target);
-    const dist = to - from;
-    if (Math.abs(dist) < 1) {
-      animating = false;
-      syncChrome(target);
-      return;
+  // 翻页、拖动滚动条和历史恢复共用实际滚动位置，不另存页码。
+  function syncChrome() {
+    const simple = isSimpleLayout();
+    const content = simple || window.scrollY >= height / 2;
+    if (cover.disabled === content && top.disabled !== content &&
+        hero.inert === (content && !simple)) return;
+    const [from, to] = content ? [cover, top] : [top, cover];
+    const focused = document.activeElement === from;
+    document.body.classList.toggle("on-content", content);
+    document.documentElement.style.setProperty("--hp", content ? "1" : "0");
+    hero.inert = content && !simple;
+    from.disabled = true;
+    to.disabled = false;
+    if (focused) {
+      to.focus({ preventScroll: true });
+      to.setSelectionRange(from.selectionStart, from.selectionEnd);
     }
+  }
 
-    const t0 = performance.now();
-
-    const step = (now) => {
-      const p = Math.min(1, (now - t0) / DURATION);
-      // 用 scrollTo 直接落位：不做任何 CSS 过渡，避免和滚动抢帧
-      window.scrollTo(0, from + dist * easeInOutCubic(p));
-      if (p < 1) {
-        requestAnimationFrame(step);
-      } else {
-        window.scrollTo(0, to);
-        animating = false;
-        syncChrome(target);
-      }
-    };
-    requestAnimationFrame(step);
-  };
-
-  /* 翻页落定后同步界面：封面淡出 / 内容留白 */
-  const syncChrome = (target) => {
-    const onContent = target === 1;
-    root.style.setProperty("--hp", onContent ? "1" : "0");
-    if (screen2) screen2.style.paddingTop = "";
-    // 搜索框双态切换：封面态用 .hero-search，内容态用顶栏那个
-    document.body.classList.toggle("on-content", onContent);
-  };
-
-  /* 用户手动滚动（拖滚动条 / 键盘 / 惯性）后，把状态对齐到实际位置 */
-  let idleTimer = 0;
-  const realign = () => {
-    if (animating) return;
-    const h = hero.offsetHeight;
-    const y = window.scrollY;
-    // 过半就认为应该归到第二屏
-    const want = y > h / 2 ? 1 : 0;
-    if (want !== page) {
-      page = want;
-      syncChrome(page);
+  function flip(target) {
+    if (frame || isSimpleLayout()) return;
+    destination = target;
+    const start = window.scrollY;
+    const distance = target * height - start;
+    const time = performance.now();
+    function step(now) {
+      const t = reduced.matches ? 1 : Math.min(1, Math.max(0, (now - time) / 620));
+      const eased = t < 0.5 ? 4 * t ** 3 : 1 - 4 * (1 - t) ** 3;
+      window.scrollTo(0, start + distance * eased);
+      syncChrome();
+      frame = t < 1 ? requestAnimationFrame(step) : 0;
     }
-  };
+    step(time);
+  }
 
-  /* ---------------- 输入拦截 ---------------- */
+  const canFlip = (down, y = window.scrollY) => down
+    ? y < height / 2
+    : y >= height / 2 && y <= height + 2;
 
-  /* 滚轮累积量。
-     鼠标一格通常是 100 左右，触控板一次只有 1~4px 且连续触发很多次。
-     所以不能只看单次 deltaY 就做阈值判断 —— 那样触控板永远触发不了。
-     这里做累积：同一方向的位移攒够 24px 就翻页，反向立刻清零。 */
-  const WHEEL_TRIGGER = 24;
-  let wheelAcc = 0;
-  let wheelResetTimer = 0;
-
-  const onWheel = (e) => {
-    if (animating) {
-      // 动画中吃掉所有滚轮，防止连击把目标搞乱
-      e.preventDefault();
-      return;
-    }
-
-    /* 用真实滚动位置判断，不要用 page 变量。
-       page 只是个状态标记，用户拖滚动条时它可能和实际位置不同步。
-       位置判断才永远准确：
-         y < 屏高一半        → 还在封面
-         y ≈ 屏高            → 内容屏顶部
-         y > 屏高            → 内容屏内部 */
-    const y = window.scrollY;
-    const H = hero.offsetHeight;
-
-    const inCover = y < H * 0.5;              // 封面（含过渡区上半）
-    const atContentTop = y <= H + 2;          // 内容屏顶部或以上
-    const canFlipDown = inCover;
-    const canFlipUp = !inCover && atContentTop;
-
-    if (!canFlipDown && !canFlipUp) {
-      wheelAcc = 0;
-      return;   // 不拦截，交给浏览器正常滚动
-    }
-
-    // 方向反转就重置累积
-    if ((e.deltaY > 0 && wheelAcc < 0) || (e.deltaY < 0 && wheelAcc > 0)) wheelAcc = 0;
-    wheelAcc += e.deltaY;
-
-    clearTimeout(wheelResetTimer);
-    wheelResetTimer = setTimeout(() => { wheelAcc = 0; }, 140);
-
-    /* 先判断「这个方向到底会不会翻页」，再决定要不要拦。
-       之前的顺序反了：先 preventDefault 再判断方向，
-       导致内容屏顶部向下滚（本该正常浏览）也被吃掉，页面卡死。 */
-    const willFlipDown = e.deltaY > 0 && canFlipDown;
-    const willFlipUp = e.deltaY < 0 && canFlipUp;
-
-    if (!willFlipDown && !willFlipUp) {
-      wheelAcc = 0;
-      return;             // 放行，正常滚动
-    }
-
-    if (Math.abs(wheelAcc) >= WHEEL_TRIGGER) {
-      e.preventDefault();
-      wheelAcc = 0;
-      goTo(willFlipDown ? 1 : 0);
-      return;
-    }
-
-    // 还没攒够：压住原生滚动，避免「先滚一点再翻」的中间态
+  let wheel = 0;
+  let lastWheel = 0;
+  window.addEventListener("wheel", (e) => {
+    if (isSimpleLayout() || e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (frame) { e.preventDefault(); return; }
+    const down = e.deltaY > 0;
+    if (!canFlip(down)) { wheel = 0; return; }
     e.preventDefault();
-  };
-
-  const KEYS_DOWN = ["ArrowDown", "PageDown", " "];
-  const KEYS_UP = ["ArrowUp", "PageUp"];
-
-  const onKey = (e) => {
-    // 输入框里不劫持
-    const tag = (e.target.tagName || "").toLowerCase();
-    if (tag === "input" || tag === "textarea") return;
-
-    if (KEYS_DOWN.includes(e.key)) {
-      if (page === 0) { e.preventDefault(); goTo(1); }
-    } else if (KEYS_UP.includes(e.key)) {
-      if (page === 1 && window.scrollY <= hero.offsetHeight + 2) {
-        e.preventDefault(); goTo(0);
-      }
+    if (e.timeStamp - lastWheel > 140 || wheel * e.deltaY < 0) wheel = 0;
+    lastWheel = e.timeStamp;
+    wheel += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? height : 1);
+    if (Math.abs(wheel) >= 24) {
+      wheel = 0;
+      flip(down ? 1 : 0);
     }
-  };
+  }, { passive: false });
 
-  /* 触摸：轻扫即翻屏 */
-  let touchStartY = 0;
-  const onTouchStart = (e) => { touchStartY = e.touches[0].clientY; };
-  const onTouchEnd = (e) => {
-    if (animating) return;
-    const dy = touchStartY - e.changedTouches[0].clientY;
-    if (Math.abs(dy) < 30) return;
-    if (dy > 0 && page === 0) goTo(1);
-    else if (dy < 0 && page === 1 && window.scrollY <= hero.offsetHeight + 2) goTo(0);
-  };
-
-  window.addEventListener("wheel", onWheel, { passive: false });
-  window.addEventListener("keydown", onKey);
-  window.addEventListener("touchstart", onTouchStart, { passive: true });
-  window.addEventListener("touchend", onTouchEnd, { passive: true });
-
-  window.addEventListener("scroll", () => {
-    if (animating) return;
-    clearTimeout(idleTimer);
-    idleTimer = setTimeout(realign, 90);
-  }, { passive: true });
-
-  syncChrome(0);
-
-  /* ---------------- 卡片浮现 ---------------- */
-
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        e.target.classList.add("rise-target");
-        io.unobserve(e.target);
-      }
-    },
-    { rootMargin: "0px 0px -6% 0px", threshold: 0.01 }
-  );
-
-  requestAnimationFrame(() => {
-    document
-      .querySelectorAll(".cat-grid > .cat-card, .block-head, #sections > .category")
-      .forEach((el) => io.observe(el));
+  window.addEventListener("keydown", (e) => {
+    if (isSimpleLayout() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey ||
+        e.target.isContentEditable || e.target.closest?.("input, textarea, select, button")) return;
+    const down = ["ArrowDown", "PageDown", " "].includes(e.key) && !e.shiftKey;
+    const up = ["ArrowUp", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey);
+    if ((!down && !up) || (!frame && !canFlip(down))) return;
+    e.preventDefault();
+    flip(down ? 1 : 0);
   });
+
+  // 根据手势起点判断翻页方向，避免原生惯性把页面先推过中点。
+  let touch = null;
+  window.addEventListener("touchstart", (e) => {
+    touch = null;
+    if (isSimpleLayout() || e.touches.length !== 1 || window.scrollY > height + 2) return;
+    const { clientX, clientY } = e.touches[0];
+    touch = { x: clientX, y: clientY, scroll: window.scrollY };
+  }, { passive: true });
+  function swipe(point) {
+    if (!touch) return 0;
+    const dy = touch.y - point.clientY;
+    return Math.abs(dy) > Math.abs(touch.x - point.clientX) && canFlip(dy > 0, touch.scroll) ? dy : 0;
+  }
+  window.addEventListener("touchmove", (e) => {
+    if (e.cancelable && e.touches.length === 1 && swipe(e.touches[0])) e.preventDefault();
+  }, { passive: false });
+  window.addEventListener("touchend", (e) => {
+    const dy = swipe(e.changedTouches[0]);
+    if (Math.abs(dy) >= 30) flip(dy > 0 ? 1 : 0);
+    touch = null;
+  }, { passive: true });
+  window.addEventListener("touchcancel", () => { touch = null; });
+
+  function reset() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    touch = null;
+    wheel = 0;
+    height = hero.offsetHeight;
+    syncChrome();
+  }
+  window.addEventListener("resize", () => {
+    if (height === hero.offsetHeight) return;
+    if (frame || Math.abs(window.scrollY - height) <= 2) {
+      window.scrollTo(0, frame ? destination * hero.offsetHeight : hero.offsetHeight);
+    }
+    reset();
+  });
+  document.addEventListener("densitychange", reset);
+  window.addEventListener("scroll", syncChrome, { passive: true });
+  window.addEventListener("pageshow", syncChrome);
+  syncChrome();
 }
 
 async function init() {
   initCoverScroll();
   initChrome();
   // 数据到达前先给骨架屏，避免白屏
-  const catWrap = $("#cat-grid");
-  if (catWrap) catWrap.innerHTML = skeletonGrid(5);
+  const directory = $("#directory-sites");
+  directory.innerHTML = skeletonGrid(6);
 
   let data;
   try {
     [data] = await Promise.all([loadData(), loadIcons().then(setIconMap)]);
   } catch (e) {
-    $("#cat-grid").innerHTML = `<p class="empty">${escapeHtml(e.message)}</p>`;
+    directory.innerHTML = `<p class="empty">${escapeHtml(e.message)}</p>`;
     return;
   }
 
@@ -459,66 +368,43 @@ async function init() {
   countUp($("#stat-cats"), data.categories.length);
   countUp($("#stat-sites"), total);
 
-  renderBannerBlock(data);
-  renderFeatured(data);
-  renderCategoryCards(data);
+  initDirectory(data);
   renderTagCloud(data);
-  renderSections(data);
   renderRecent(data);
-  renderHot(data);
-  const updateRail = initRailSuggest(data);
+  const quick = $(".quick-links");
+  if (quick.open) renderBannerBlock(data);
+  else quick.addEventListener("toggle", () => renderBannerBlock(data), { once: true });
   initRecentTracking(data);
-  // 宽度变化改变速览条数，重排一次即可（不需要重建整页）
-  matchMedia("(min-width: 1081px)").addEventListener("change", () => renderHot(data));
 
   const search = $("#search");
   const searchCover = $("#search-cover-input");
 
-  // 两个搜索框共用同一套逻辑，输入内容互相同步
-  const onSearchInput = (value) => {
-    const query = value.trim();
-    renderSearch(data, query);
-    if (updateRail) updateRail(query);
-  };
-
-  search.addEventListener("input", (e) => {
-    if (searchCover) searchCover.value = e.target.value;
-    onSearchInput(e.target.value);
+  // 封面按钮与两个输入框回车使用同一地址，保留原来的编码规则。
+  function submitSearch(input) {
+    const query = input.value.trim();
+    if (query) location.href = "search.html?q=" + encodeURIComponent(query);
+    else input.focus();
+  }
+  $("#search-cover").addEventListener("submit", (e) => {
+    e.preventDefault();
+    submitSearch(searchCover);
   });
 
-  if (searchCover) {
-    searchCover.addEventListener("input", (e) => {
-      search.value = e.target.value;
-      onSearchInput(e.target.value);
+  // 两个输入共享筛选与提交；快捷键由 initShortcuts 统一处理。
+  for (const input of [search, searchCover]) {
+    const other = input === search ? searchCover : search;
+    input.addEventListener("input", () => {
+      other.value = input.value;
+      const query = input.value.trim();
+      renderSearch(data, query);
     });
-    searchCover.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && e.target.value.trim()) {
-        location.href = `search.html?q=${encodeURIComponent(e.target.value.trim())}`;
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        submitSearch(input);
       }
     });
   }
-
-  // 回车 / 点击结果 → 跳到独立搜索页（可分享链接）
-  search.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && search.value.trim()) {
-      location.href = `search.html?q=${encodeURIComponent(search.value.trim())}`;
-    }
-  });
-
-  // 按 "/" 聚焦当前可见的搜索框，Esc 清空
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "/" && document.activeElement !== search && document.activeElement !== searchCover) {
-      e.preventDefault();
-      const visible = document.body.classList.contains("on-content") || !searchCover ? search : searchCover;
-      visible.focus();
-    }
-    if (e.key === "Escape" && (document.activeElement === search || document.activeElement === searchCover)) {
-      search.value = "";
-      if (searchCover) searchCover.value = "";
-      renderSearch(data, "");
-      if (updateRail) updateRail("");
-    }
-  });
 }
 
 document.addEventListener("DOMContentLoaded", init);

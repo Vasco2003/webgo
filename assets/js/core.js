@@ -360,6 +360,99 @@ function syncThemeButton() {
   btn.setAttribute("aria-label", dark ? "切换到浅色模式" : "切换到深色模式");
 }
 
+/* ---------- 简洁布局 ----------
+ * 两种密度：
+ *   完整（默认，不写 data-density）：卡片带描述/标签、显示侧栏、轮播等
+ *   简洁（html[data-density="simple"]）：只留图标、名称和最必要的标题
+ * 只切换 html 上的属性，视觉全部交给 CSS，切回来零损耗。
+ */
+
+const DENSITY_KEY = "webgo-density";
+const SIMPLE = "simple";
+
+export const isSimpleLayout = () =>
+  document.documentElement.dataset.density === SIMPLE;
+
+/** 首帧前由页面内联脚本先打过一次；这里负责同步按钮状态 */
+export function applyStoredDensity() {
+  let saved = null;
+  try { saved = localStorage.getItem(DENSITY_KEY); } catch { /* 隐私模式 */ }
+  if (saved === SIMPLE) document.documentElement.dataset.density = SIMPLE;
+  else if (saved !== "full") delete document.documentElement.dataset.density;
+  syncDensityButton();
+}
+
+/* 切换布局时用哪个元素当「视口锚点」：
+   挑当前真正看得到的那一块（部分进入视口即可），让它在切换前后
+   停在同一个高度。不能用 #screen-2 整体当锚点 —— 它在两种密度下
+   都是从页头开始，高度差很大，拿它算会把用户送到错误的位置。 */
+const ANCHOR_SEL = [
+  ".category", ".card", ".cat-card", ".banner", ".block", ".rank-row",
+  ".log-item", ".col-row", ".collection-card", ".detail-section",
+].join(",");
+
+const topbarHeight = () => document.querySelector(".topbar")?.offsetHeight || 0;
+
+function pickAnchor() {
+  const vh = window.innerHeight;
+  const top = topbarHeight();
+  for (const el of document.querySelectorAll(ANCHOR_SEL)) {
+    const r = el.getBoundingClientRect();
+    // 只认「真的在屏幕上」的元素：已进入视口下方、且还没滑出顶部
+    if (r.height > 0 && r.bottom > top + 8 && r.top < vh) return el;
+  }
+  return null;
+}
+
+/** 正文开头（页头之后的第一屏内容）的文档坐标 */
+function contentTop() {
+  const main = document.querySelector("#screen-2") || document.querySelector("main");
+  return main ? main.getBoundingClientRect().top + window.scrollY - topbarHeight() : 0;
+}
+
+export function toggleDensity() {
+  /* 两种密度下内容高度差很多，页面会整体位移。
+     先记下视口锚点的位置，切完再滚回同样的高度，
+     否则用户在读某一个分类时一按按钮就被送到别处。 */
+  const anchor = pickAnchor();
+  const anchorTop = anchor ? anchor.getBoundingClientRect().top : 0;
+  const scrolled = window.scrollY > 8;
+
+  const next = isSimpleLayout() ? "full" : SIMPLE;
+  if (next === SIMPLE) document.documentElement.dataset.density = SIMPLE;
+  else delete document.documentElement.dataset.density;
+  try { localStorage.setItem(DENSITY_KEY, next); } catch { /* 写不进去就只影响本次 */ }
+  syncDensityButton();
+
+  /* 停在页顶就不补偿 —— 一切换应该从页头看起，
+     不要跳过页头直接掉进正文。 */
+  if (scrolled) {
+    const rect = anchor?.isConnected ? anchor.getBoundingClientRect() : null;
+    if (rect && rect.height > 0) {
+      // 锚点在新布局里还在：把它钉回原来的高度
+      const shift = rect.top - anchorTop;
+      if (Math.abs(shift) > 1) {
+        window.scrollTo(0, Math.max(0, window.scrollY + shift));
+      }
+    } else {
+      // 锚点在新布局里没了（比如轮播被收起）：落到正文开头，比任意位置可预测
+      window.scrollTo(0, Math.max(0, contentTop()));
+    }
+  }
+
+  // 布局变化后有些算宽高的逻辑要重算（首页翻页状态、导航折叠、轮播高度等）
+  document.dispatchEvent(new CustomEvent("densitychange", { detail: { simple: next === SIMPLE } }));
+}
+
+function syncDensityButton() {
+  const btn = document.querySelector("[data-density-toggle]");
+  if (!btn) return;
+  const simple = isSimpleLayout();
+  btn.setAttribute("aria-pressed", String(simple));
+  btn.setAttribute("aria-label", simple ? "切回完整布局" : "切换到简洁布局");
+  btn.title = simple ? "切回完整布局" : "简洁布局：只留图标和必要标题";
+}
+
 /* ---------- Toast ---------- */
 
 function toastHost() {
@@ -464,9 +557,9 @@ export function initShortcuts() {
 
     if (typing) return;
 
-    // "/" 聚焦搜索
-    if (e.key === "/") {
-      const input = document.querySelector("#search");
+    // 首页有两个搜索入口，只聚焦当前启用的那个。
+    if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const input = document.querySelector("#search:enabled, #search-cover-input:enabled");
       if (input) { e.preventDefault(); input.focus(); return; }
     }
 
@@ -520,12 +613,16 @@ export function initPrefetch() {
   }
 }
 
-/** 每页调用一次：应用主题 + 绑定切换按钮 + 绑定收藏 + 年份 */
+/** 每页调用一次：应用主题 + 应用布局密度 + 绑定切换按钮 + 绑定收藏 + 年份 */
 export function initChrome() {
   applyStoredTheme();
+  applyStoredDensity();
   document
     .querySelector("[data-theme-toggle]")
     ?.addEventListener("click", toggleTheme);
+  document
+    .querySelector("[data-density-toggle]")
+    ?.addEventListener("click", toggleDensity);
   initFavButtons();
   markYear();
   initBackToTop();
@@ -690,14 +787,8 @@ export function initNavCollapse() {
     const searchVisible = search && getComputedStyle(search).display !== "none";
     const searchW = searchVisible ? desiredSearch(barW) : 0;
 
-    /* 关键：把搜索框的实际宽度钉成 searchW。
-       否则它挂着 flex:1，会吃掉全部剩余空间（实测预算按 220 算、
-       实际却拿到 278），导致导航被压、折叠结果来回震荡。
-       maxWidth 一钉住，预算和实际就一致了，结果稳定且单调。 */
-    if (searchVisible) {
-      search.style.maxWidth = searchW + "px";
-    }
-
+    // searchW 只用于预留空间。折叠后由 flex 分配剩余宽度，
+    // 不把预算写成行内上限，否则在两个断点之间无法连续伸缩。
     const moreBtnW = 34;
 
     // gap 数量：brand | search | nav，其中 nav 内部不再额外算
